@@ -287,9 +287,10 @@ class DefectDetector:
         if high_tex <= max(12.0, low_tex * 1.45):
             return None, np.zeros_like(gray)
 
-        # Isolate only the largest filled textured array (e.g. circular metalens) and erode rim to reject outer substrate
+        # Isolate only the largest filled textured array (opening first prevents bridging to nearby test square!)
         tex_raw = lvar >= 0.45 * high_tex
-        tex_closed = ndimage.binary_closing(tex_raw, iterations=max(2, int(6 * scale)))
+        tex_clean = ndimage.binary_opening(tex_raw, iterations=max(1, int(2 * scale)))
+        tex_closed = ndimage.binary_closing(tex_clean, iterations=max(1, int(2 * scale)))
         lbl_t, n_t = ndimage.label(tex_closed)
         if n_t == 0:
             return None, np.zeros_like(gray)
@@ -298,7 +299,7 @@ class DefectDetector:
         disk_mask = ndimage.binary_fill_holes(lbl_t == largest_lbl)
         erode_px = max(8, int(22 * scale))
         disk_eroded = ndimage.binary_erosion(disk_mask, iterations=erode_px)
-        # If textured circle spans frame edges (e.g. clipped view), also erode away from image borders
+        # If textured region touches frame borders (all-textured high-mag view or slightly clipped disk), erode borders cleanly
         if float(np.mean(tex_raw)) < 0.65:
             disk_eroded[:erode_px, :] = False
             disk_eroded[h - erode_px :, :] = False
@@ -306,6 +307,13 @@ class DefectDetector:
             disk_eroded[:, w - erode_px :] = False
         if int(np.sum(disk_eroded)) < 200:
             disk_eroded = disk_mask
+
+        # Compute centroid & equivalent radius of the textured metalens disk when it sits inside the frame
+        ys_d, xs_d = np.where(disk_mask)
+        d_cx = float(np.mean(xs_d)) if xs_d.size else w / 2.0
+        d_cy = float(np.mean(ys_d)) if ys_d.size else h / 2.0
+        d_rad = math.sqrt(float(len(xs_d)) / math.pi) if xs_d.size else max(h, w) / 2.0
+        is_overview_disk = float(np.mean(disk_mask)) < 0.72
 
         disk_vals_var = lvar[disk_eroded]
         pil_med_var = float(np.median(disk_vals_var)) if disk_vals_var.size else high_tex
@@ -336,11 +344,13 @@ class DefectDetector:
             aspect = max(bw_h, bh_h) / max(1.0, min(bw_h, bh_h))
             if fill_ratio < 0.55 or aspect > 1.85:
                 continue
+            cx_h = 0.5 * (float(np.mean(xs_h)) + 0.5 * float(xs_h.min() + xs_h.max()))
+            cy_h = 0.5 * (float(np.mean(ys_h)) + 0.5 * float(ys_h.min() + ys_h.max()))
+            if is_overview_disk and math.hypot(cx_h - d_cx, cy_h - d_cy) > 0.86 * d_rad:
+                continue
             mean_flat = float(np.mean(flat_score[ys_h, xs_h]))
             score_h = area_h * fill_ratio * mean_flat
             if best_hole is None or score_h > best_hole[0]:
-                cx_h = float(np.mean(xs_h))
-                cy_h = float(np.mean(ys_h))
                 best_hole = (score_h, cx_h, cy_h, mean_flat, math.sqrt(area_h) * (DEFAULT_IMAGE_WIDTH / float(w)))
 
         smooth = ndimage.gaussian_filter(flat_score, sigma=max(2.0, 6.0 * scale))

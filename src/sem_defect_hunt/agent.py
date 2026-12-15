@@ -101,7 +101,7 @@ def _choose_search_profile(brief: str, cfg: HuntConfig) -> tuple[float, str, flo
     if any(k in text for k in ("nanocube", "100 nm", "100nm", "smaller than 1")):
         return max(cfg.coarse_mag, 1200.0), "512x384", max(cfg.verify_mag, 12000.0)
     if any(k in text for k in ("unetched", "flat film", "pillars are missing")):
-        return 250.0, "1024x768", 1200.0
+        return 250.0, "1024x768", 900.0
     if any(k in text for k in ("large loose particle",)):
         return cfg.coarse_mag, cfg.coarse_res, min(cfg.verify_mag, 2400.0)
     if any(k in text for k in ("resist", "grating", "0.5 um")):
