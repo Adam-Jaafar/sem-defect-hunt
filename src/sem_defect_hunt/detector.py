@@ -153,6 +153,9 @@ class DefectDetector:
     ) -> tuple[AnomalyCandidate | None, np.ndarray]:
         """Detect defect breaking 1D or 2D periodic symmetry via shift residuals."""
         gray = to_float_grayscale(frame, crop_hud=True)
+        # Anti-alias low-mag coarse frames slightly to suppress sub-pixel grain Moire beats.
+        if mag <= 700.0:
+            gray = ndimage.gaussian_filter(gray, sigma=0.9)
         h, w = gray.shape
         scale = w / float(DEFAULT_IMAGE_WIDTH)
 
@@ -222,11 +225,14 @@ class DefectDetector:
     ) -> tuple[AnomalyCandidate, np.ndarray]:
         """Detect isolated particles/bridges on non-periodic regions via background residual."""
         gray = to_float_grayscale(frame, crop_hud=True)
+        # 3x3 median kills single-pixel shot noise and 1-px horizontal SEM scan-line glitches at all mags.
+        gray = ndimage.median_filter(gray, size=3)
+        gray = ndimage.gaussian_filter(gray, sigma=0.9)
         h, w = gray.shape
         scale = w / float(DEFAULT_IMAGE_WIDTH)
-        bg = ndimage.gaussian_filter(gray, sigma=max(6.0, min(h, w) / 14.0))
+        bg = ndimage.gaussian_filter(gray, sigma=max(10.0, min(h, w) / 9.0))
         resid = np.abs(gray - bg)
-        smooth = ndimage.gaussian_filter(resid, sigma=max(1.5, 10.0 * scale))
+        smooth = ndimage.gaussian_filter(resid, sigma=max(1.5, 8.0 * scale))
 
         valid = smooth.copy()
         mx = min(40, w // 8)
@@ -254,14 +260,173 @@ class DefectDetector:
         )
         return cand, valid
 
+    def detect_smooth_patch_anomaly(
+        self,
+        frame: np.ndarray,
+        mag: float,
+        srot_rad: float = 0.0,
+    ) -> tuple[AnomalyCandidate | None, np.ndarray]:
+        """Detect flat unetched/missing-pillar square patches strictly inside high-texture pillar arrays."""
+        gray = to_float_grayscale(frame, crop_hud=True)
+        clean = ndimage.median_filter(gray, size=3)
+        sm = ndimage.gaussian_filter(clean, sigma=0.9)
+        h, w = gray.shape
+        scale = w / float(DEFAULT_IMAGE_WIDTH)
+        lmean = ndimage.uniform_filter(sm, size=9)
+        lsq = ndimage.uniform_filter(sm * sm, size=9)
+        lvar = np.maximum(0.0, lsq - lmean * lmean)
+
+        mx = min(24, w // 12)
+        my = min(20, h // 12)
+        inner = lvar[my : h - my, mx : w - mx]
+        high_tex = float(np.percentile(inner, 80.0)) if inner.size else float(np.percentile(lvar, 80.0))
+        low_tex = float(np.percentile(inner, 10.0)) if inner.size else float(np.percentile(lvar, 10.0))
+        if high_tex <= max(25.0, low_tex * 2.0):
+            return None, np.zeros_like(gray)
+
+        # Isolate only the largest filled textured array (e.g. circular metalens) and erode rim to reject outer substrate
+        tex_raw = lvar >= 0.35 * high_tex
+        tex_closed = ndimage.binary_closing(tex_raw, iterations=max(2, int(5 * scale)))
+        lbl_t, n_t = ndimage.label(tex_closed)
+        if n_t == 0:
+            return None, np.zeros_like(gray)
+        sizes = [int(np.sum(lbl_t == idx)) for idx in range(1, n_t + 1)]
+        largest_lbl = 1 + int(np.argmax(sizes))
+        disk_mask = ndimage.binary_fill_holes(lbl_t == largest_lbl)
+        disk_eroded = ndimage.binary_erosion(disk_mask, iterations=max(8, int(18 * scale)))
+        if int(np.sum(disk_eroded)) < 200:
+            disk_eroded = disk_mask
+
+        flat_score = np.maximum(0.0, high_tex - lvar) * disk_eroded.astype(np.float64)
+        flat_score[:my, :] = 0.0
+        flat_score[h - my :, :] = 0.0
+        flat_score[:, :mx] = 0.0
+        flat_score[:, w - mx :] = 0.0
+
+        smooth = ndimage.gaussian_filter(flat_score, sigma=max(2.0, 6.0 * scale))
+        ay, ax = np.unravel_index(np.argmax(smooth), smooth.shape)
+        peak = float(smooth[ay, ax])
+        if peak <= 1e-6:
+            return None, smooth
+        disk_vals = smooth[disk_eroded]
+        bg_med = float(np.median(disk_vals)) if disk_vals.size else 1.0
+        snr = peak / (bg_med + 1e-6)
+        above_half = smooth >= 0.5 * peak
+        lbls, _ = ndimage.label(above_half)
+        pmask = lbls == lbls[ay, ax]
+        wts = smooth * pmask
+        wsum = float(np.sum(wts))
+        if wsum > 0.0:
+            yy_i, xx_i = np.indices(smooth.shape)
+            cy = float(np.sum(yy_i * wts) / wsum)
+            cx = float(np.sum(xx_i * wts) / wsum)
+        else:
+            cx, cy = float(ax), float(ay)
+        span_px = float(np.sqrt(np.sum(pmask))) * (DEFAULT_IMAGE_WIDTH / float(w))
+        u_ref = cx * (DEFAULT_IMAGE_WIDTH / float(w))
+        v_ref = cy * (DEFAULT_IMAGE_HEIGHT / float(h))
+        dx, dy = pixel_to_stage_delta(u_ref, v_ref, mag=mag, srot_rad=srot_rad)
+        cand = AnomalyCandidate(
+            u=u_ref,
+            v=v_ref,
+            score=peak,
+            snr=snr,
+            method="smooth_patch_void",
+            pitch_px=None,
+            delta_stage_x_m=dx,
+            delta_stage_y_m=dy,
+            approx_span_px=span_px,
+        )
+        return cand, smooth
+
+    def detect_pad_crack_anomaly(
+        self,
+        frame: np.ndarray,
+        mag: float,
+        srot_rad: float = 0.0,
+    ) -> tuple[AnomalyCandidate | None, np.ndarray]:
+        """Detect narrow dark cracks inside bright gold contact-pad interiors, ignoring pad edges."""
+        gray = to_float_grayscale(frame, crop_hud=True)
+        clean = ndimage.median_filter(gray, size=3)
+        sm = ndimage.gaussian_filter(clean, sigma=1.0)
+        h, w = gray.shape
+        scale = w / float(DEFAULT_IMAGE_WIDTH)
+
+        lo, hi = float(np.percentile(sm, 15.0)), float(np.percentile(sm, 85.0))
+        if hi - lo < 8.0:
+            return None, np.zeros_like(gray)
+        pad_mask = ndimage.binary_fill_holes(sm >= 0.5 * (lo + hi))
+        pad_mask = ndimage.binary_opening(pad_mask, iterations=2)
+        erode_iters = max(6, int(14 * scale))
+        pad_int = ndimage.binary_erosion(pad_mask, iterations=erode_iters)
+        if int(np.sum(pad_int)) < 400:
+            return None, np.zeros_like(gray)
+
+        # Dark valley response strictly inside eroded contact-pad interior
+        local_pad_bg = ndimage.gaussian_filter(sm, sigma=max(5.0, 12.0 * scale))
+        dark_crack = np.maximum(0.0, local_pad_bg - clean) * pad_int.astype(np.float64)
+        smooth = ndimage.gaussian_filter(dark_crack, sigma=max(1.2, 4.0 * scale))
+
+        mx = min(24, w // 12)
+        my = min(20, h // 12)
+        smooth[:my, :] = 0.0
+        smooth[h - my :, :] = 0.0
+        smooth[:, :mx] = 0.0
+        smooth[:, w - mx :] = 0.0
+        # Compare peak crack response against typical pad-interior roughness (not zero background)
+        int_vals = smooth[pad_int]
+        int_med = float(np.median(int_vals)) if int_vals.size else 1.0
+        ay, ax = np.unravel_index(np.argmax(smooth), smooth.shape)
+        peak = float(smooth[ay, ax])
+        if peak <= 1e-6:
+            return None, smooth
+        snr = peak / (int_med + 1e-6)
+        above_half = smooth >= 0.5 * peak
+        lbls, _ = ndimage.label(above_half)
+        pmask = lbls == lbls[ay, ax]
+        wts = smooth * pmask
+        wsum = float(np.sum(wts))
+        if wsum > 0.0:
+            yy_i, xx_i = np.indices(smooth.shape)
+            cy = float(np.sum(yy_i * wts) / wsum)
+            cx = float(np.sum(xx_i * wts) / wsum)
+        else:
+            cx, cy = float(ax), float(ay)
+        span_px = float(np.sqrt(np.sum(pmask))) * (DEFAULT_IMAGE_WIDTH / float(w))
+        u_ref = cx * (DEFAULT_IMAGE_WIDTH / float(w))
+        v_ref = cy * (DEFAULT_IMAGE_HEIGHT / float(h))
+        dx, dy = pixel_to_stage_delta(u_ref, v_ref, mag=mag, srot_rad=srot_rad)
+        cand = AnomalyCandidate(
+            u=u_ref,
+            v=v_ref,
+            score=peak,
+            snr=snr,
+            method="pad_interior_crack",
+            pitch_px=None,
+            delta_stage_x_m=dx,
+            delta_stage_y_m=dy,
+            approx_span_px=span_px,
+        )
+        return cand, smooth
+
     def detect(
         self,
         frame: np.ndarray,
         mag: float,
         srot_rad: float = 0.0,
         periodic_snr_threshold: float = 3.5,
+        brief: str = "",
     ) -> tuple[AnomalyCandidate, np.ndarray]:
-        """Select 1D/2D periodic-residual anomaly if periodic structure exists; else local novelty."""
+        """Select task-aware smooth-void, pad-crack, 1D/2D periodic, or local novelty detector."""
+        text = brief.lower()
+        if "crack" in text and "pad" in text:
+            pad_cand, pad_map = self.detect_pad_crack_anomaly(frame, mag=mag, srot_rad=srot_rad)
+            if pad_cand is not None and pad_cand.snr >= 2.2:
+                return pad_cand, pad_map
+        if any(k in text for k in ("unetched", "flat film", "pillars are missing", "no pillars")):
+            void_cand, void_map = self.detect_smooth_patch_anomaly(frame, mag=mag, srot_rad=srot_rad)
+            if void_cand is not None and void_cand.snr >= 2.0 and void_cand.approx_span_px >= 12.0:
+                return void_cand, void_map
         periodic_cand, periodic_map = self.detect_periodic_anomaly(frame, mag=mag, srot_rad=srot_rad)
         if periodic_cand is not None and periodic_cand.snr >= periodic_snr_threshold:
             return periodic_cand, periodic_map
