@@ -1,6 +1,6 @@
-# Universal SEM Defect Hunt Agent — Prototype
+# SEM Defect Hunt · Sandbox practice
 
-Prototype codebase, quantitative SEM CV benchmarks, and pitch materials for **ML for Microscopy Hackathon 3 (Topic 3.2: Universal SEM Defect Hunt Agent)**.
+**Practice only.** Use unscored sandbox sessions on this branch. Leave all challenge entries untouched, including zero-point practice entries. The agent rejects challenge sessions and missing session metadata before moving the stage. It stops at a candidate for human inspection and has no submission step. This is a client-side restriction. The server key retains its normal permissions.
 
 - **Challenge portal:** https://virtual-sem-hackathon.bracara-photonics.com/guide?competition=sem-defect-hunt
 - **API & OpenAPI reference:** https://virtual-sem-hackathon.bracara-photonics.com/docs
@@ -21,8 +21,8 @@ Because scored competition runs disable built-in column automation (`autoFocus`,
 3. **Stage 3 — Task-Guided Defect Detection (`src/sem_defect_hunt/detector.py`)**
    - Selects `etd` (topography/bridges/cantilevers) vs. `bse` (high-Z particles) from the task brief.
    - Auto-detects periodic structures via 1D autocorrelation and flags symmetry-breaking defects via periodic shift residuals; falls back to local background residuals on non-periodic regions.
-4. **Stage 4 — Zoom, Stage Centering & Safe Submission (`src/sem_defect_hunt/kinematics.py`, `agent.py`)**
-   - Uses exact simulator kinematics (`hfw = 0.127 / mag`, `ΔstageX = -(u - 512) · pixel`, `ΔstageY = -(v - 384) · pixel`) to center the target, verify `≥ 15 px` span at high magnification, and submit once.
+4. **Stage 4 — Zoom and candidate review (`src/sem_defect_hunt/kinematics.py`, `agent.py`)**
+   - Uses exact simulator kinematics (`hfw = 0.127 / mag`, `ΔstageX = -(u - 512) · pixel`, `ΔstageY = -(v - 384) · pixel`) to center the candidate. The result records the position, candidate, number of tiles and a size or signal quality check. This check does not establish correctness.
 
 ---
 
@@ -47,21 +47,27 @@ python -m unittest discover -s tests -v
 python scripts/run_offline_poc.py
 ```
 
-### Live Hackathon Server Usage (Once `git` & Team `X-API-Key` Are Ready)
+### Unscored sandbox
+
+Set `SEMTWIN_URL` and `SEMTWIN_KEY` in the environment. Keep credentials out of source control and logs.
 
 ```bash
-pip install "semtwin[mcp,gym] @ git+https://github.com/daguiam/semtwin-hackathon"
+python -m pip install "semtwin @ git+https://github.com/daguiam/semtwin-hackathon"
 ```
 
 ```python
+import os
 from semtwin import Client
 from sem_defect_hunt import DefectHuntAgent
 
-client = Client("https://virtual-sem-hackathon.bracara-photonics.com", "<YOUR_API_KEY>")
-session = client.session("mems", seed=7)  # or client.start("<challenge_id>")
-agent = DefectHuntAgent()
-result = agent.run_locate_task(session, brief="Find the hidden particle defect")
-print(result)
+client = Client(os.environ["SEMTWIN_URL"], os.environ["SEMTWIN_KEY"])
+session = client.session("mems", seed=7)
+try:
+    result = DefectHuntAgent().run_locate_task(session, brief="Locate a particle")
+    print(result.stage_x_m, result.stage_y_m, result.passes_quality_check)
+finally:
+    session.close()
+    client.close()
 ```
 
 ---
