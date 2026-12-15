@@ -58,6 +58,8 @@ class RetryingSession:
         self._base_delay_s = base_delay_s
         self._dirty = True
         self._frame_time: float | None = None
+        self.last_controls: dict[str, Any] = {}
+        self.last_readouts: dict[str, Any] = {}
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self._inner, name)
@@ -69,10 +71,14 @@ class RetryingSession:
         return self._call(self._inner.schema)
 
     def get(self) -> Any:
-        return self._call(self._inner.get)
+        ctl = self._call(self._inner.get)
+        if isinstance(ctl, dict):
+            self.last_controls.update(ctl)
+        return ctl
 
     def set(self, **values: Any) -> Any:
         res = self._call(lambda: self._inner.set(**values))
+        self.last_controls.update(values)
         if any(k in self._FLUSH_KEYS for k in values):
             self._dirty = True
         if any(k in values for k in ("res", "dwell", "tvScan", "reduced", "rsize")):
@@ -85,12 +91,20 @@ class RetryingSession:
 
     def readouts(self) -> Any:
         ro = self._call(self._inner.readouts)
-        if isinstance(ro, dict) and "frameTime" in ro:
-            self._frame_time = float(ro["frameTime"])
+        if isinstance(ro, dict):
+            self.last_readouts = dict(ro)
+            if "frameTime" in ro:
+                self._frame_time = float(ro["frameTime"])
         return ro
 
     def state(self) -> Any:
-        return self._call(self._inner.state)
+        st = self._call(self._inner.state)
+        if isinstance(st, dict):
+            if isinstance(st.get("controls"), dict):
+                self.last_controls.update(st["controls"])
+            if isinstance(st.get("readouts"), dict):
+                self.last_readouts = dict(st["readouts"])
+        return st
 
     def wait(self, seconds: float) -> Any:
         return self._call(lambda: self._inner.wait(seconds))
@@ -112,12 +126,16 @@ class RetryingSession:
             if isinstance(clock, dict) and clock.get("mode") == "simulated":
                 dt = min(60.0, 2.0 * ft + 0.35)
                 ro = self._call(lambda: self._inner.wait(dt))["readouts"]
-                if isinstance(ro, dict) and "frameTime" in ro:
-                    self._frame_time = float(ro["frameTime"])
+                if isinstance(ro, dict):
+                    self.last_readouts = dict(ro)
+                    if "frameTime" in ro:
+                        self._frame_time = float(ro["frameTime"])
                 img = self._call(self._inner.image)
                 self._dirty = False
                 return img, ro
         res = self._call(lambda: self._inner.acquire(*args, **kwargs))
+        if isinstance(res, tuple) and len(res) == 2 and isinstance(res[1], dict):
+            self.last_readouts = dict(res[1])
         self._dirty = False
         return res
 

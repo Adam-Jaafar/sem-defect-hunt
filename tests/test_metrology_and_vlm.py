@@ -175,6 +175,28 @@ class TestMetrologyAndVLM(unittest.TestCase):
         img, _ = proxy.acquire()
         self.assertEqual(img.shape, (8, 8))
         self.assertAlmostEqual(raw.waits[-1], 1.35, places=6)
+        self.assertAlmostEqual(proxy.last_readouts["t"], 2.35, places=6)
+
+    def test_detect_dark_void_patch_etched_and_rejects_outer_rim(self) -> None:
+        rng = np.random.default_rng(19)
+        h, w = 256, 320
+        yy, xx = np.mgrid[0:h, 0:w]
+        pillars = 180.0 + 35.0 * np.sin(2.0 * np.pi * xx / 7.0) * np.cos(2.0 * np.pi * yy / 7.0)
+        pillars += rng.normal(0.0, 12.0, size=(h, w))
+        # Circular metalens interior with dark bare-Si square at (190, 130), plus dark outer substrate corners
+        disk = (xx - 165) ** 2 + (yy - 128) ** 2 <= 105 ** 2
+        img = np.where(disk, pillars, 105.0 + rng.normal(0.0, 10.0, size=(h, w)))
+        img[108:152, 168:212] = 112.0 + rng.normal(0.0, 8.0, size=(44, 44))
+        frame = np.clip(img, 0, 255).astype(np.uint8)
+
+        cand, _ = DefectDetector().detect(
+            frame,
+            mag=900.0,
+            brief="Find the centre of a square on the metalens where both the film and the pillars are missing.",
+        )
+        self.assertEqual(cand.method, "smooth_patch_void")
+        self.assertAlmostEqual(cand.u, 190.0 * (1024.0 / w), delta=25.0)
+        self.assertAlmostEqual(cand.v, 130.0 * (768.0 / h), delta=25.0)
 
 
 if __name__ == "__main__":

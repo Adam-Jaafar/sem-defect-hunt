@@ -262,19 +262,143 @@ class DefectDetector:
         )
         return cand, valid
 
+    def _build_void_candidate(
+        self,
+        cx: float,
+        cy: float,
+        w: int,
+        h: int,
+        area_px: float,
+        score: float,
+        snr: float,
+        mag: float,
+        srot_rad: float,
+        heatmap: np.ndarray,
+    ) -> tuple[AnomalyCandidate, np.ndarray]:
+        u_ref = cx * (DEFAULT_IMAGE_WIDTH / float(w))
+        v_ref = cy * (DEFAULT_IMAGE_HEIGHT / float(h))
+        dx, dy = pixel_to_stage_delta(u_ref, v_ref, mag=mag, srot_rad=srot_rad)
+        span_px = math.sqrt(max(1.0, area_px)) * (DEFAULT_IMAGE_WIDTH / float(w))
+        cand = AnomalyCandidate(
+            u=u_ref,
+            v=v_ref,
+            score=score,
+            snr=snr,
+            method="smooth_patch_void",
+            pitch_px=None,
+            delta_stage_x_m=dx,
+            delta_stage_y_m=dy,
+            approx_span_px=span_px,
+        )
+        return cand, heatmap
+
+    def _detect_dark_void_patch(
+        self,
+        clean: np.ndarray,
+        mag: float,
+        srot_rad: float,
+    ) -> tuple[AnomalyCandidate | None, np.ndarray]:
+        """Detect an etched bare-substrate square (dark smooth void) inside textured pillars."""
+        h, w = clean.shape
+        scale = w / float(DEFAULT_IMAGE_WIDTH)
+        mag_factor = max(1.0, min(2.4, math.sqrt(max(mag, 250.0) / 250.0)))
+        sm_int = ndimage.gaussian_filter(clean, sigma=max(2.2, 4.0 * scale * mag_factor))
+
+        pil_ref = float(np.percentile(sm_int, 70.0))
+        if pil_ref <= 1e-6:
+            return None, np.zeros_like(clean)
+
+        bright = ndimage.binary_closing(sm_int >= (0.90 * pil_ref), iterations=max(2, int(round(6 * scale))))
+        lbl_b, nb = ndimage.label(bright)
+        if nb == 0:
+            return None, np.zeros_like(clean)
+        sizes_b = [int(np.sum(lbl_b == idx)) for idx in range(1, nb + 1)]
+        main_pillars = lbl_b == (1 + int(np.argmax(sizes_b)))
+        disk_filled = ndimage.binary_fill_holes(main_pillars)
+        if float(np.mean(disk_filled)) < 0.15:
+            return None, np.zeros_like(clean)
+
+        dark_raw = sm_int <= (0.87 * pil_ref)
+        it = max(2, int(round(2 * scale * mag_factor)))
+        dark_raw = ndimage.binary_opening(dark_raw, iterations=it)
+        dark_raw = ndimage.binary_closing(dark_raw, iterations=it)
+        dlbl, n_d = ndimage.label(dark_raw)
+        if n_d == 0:
+            return None, np.zeros_like(clean)
+
+        min_area = max(80.0, 350.0 * scale * scale * (mag_factor ** 1.5))
+        edge_tol = max(10, int(round(12 * scale)))
+        best: tuple[float, float, float, float, float] | None = None
+        for d_idx in range(1, n_d + 1):
+            ys, xs = np.where(dlbl == d_idx)
+            area = float(len(ys))
+            if area < min_area:
+                continue
+            in_disk_frac = float(np.mean(disk_filled[ys, xs]))
+            x0, x1, y0, y1 = int(xs.min()), int(xs.max()), int(ys.min()), int(ys.max())
+            bw, bh = float(x1 - x0 + 1), float(y1 - y0 + 1)
+            fill_r = area / max(1.0, bw * bh)
+            asp = max(bw, bh) / max(1.0, min(bw, bh))
+            n_edges = int(x0 <= edge_tol) + int(x1 >= w - 1 - edge_tol) + int(y0 <= edge_tol) + int(y1 >= h - 1 - edge_tol)
+            if in_disk_frac < 0.70:
+                if n_edges >= 2 or bw >= 0.78 * w or bh >= 0.78 * h or fill_r < 0.70:
+                    continue
+            if fill_r < 0.42 or asp > 1.85:
+                continue
+            drop = (pil_ref - float(clean[ys, xs].mean())) / pil_ref
+            if drop < 0.10:
+                continue
+            cx = 0.5 * (float(xs.mean()) + 0.5 * float(x0 + x1))
+            cy = 0.5 * (float(ys.mean()) + 0.5 * float(y0 + y1))
+            rank = area * fill_r * drop
+            if best is None or rank > best[0]:
+                best = (rank, cx, cy, area, drop)
+
+        if best is None:
+            return None, np.zeros_like(clean)
+        _, cx, cy, area, drop = best
+        heatmap = np.maximum(0.0, pil_ref - sm_int) * disk_filled.astype(np.float64)
+        cand, _ = self._build_void_candidate(
+            cx=cx,
+            cy=cy,
+            w=w,
+            h=h,
+            area_px=area,
+            score=max(10.0, drop * 100.0),
+            snr=max(4.0, drop * 40.0),
+            mag=mag,
+            srot_rad=srot_rad,
+            heatmap=heatmap,
+        )
+        return cand, heatmap
+
     def detect_smooth_patch_anomaly(
         self,
         frame: np.ndarray,
         mag: float,
         srot_rad: float = 0.0,
+        brief: str = "",
     ) -> tuple[AnomalyCandidate | None, np.ndarray]:
         """Detect flat unetched/missing-pillar square patches strictly inside high-texture pillar arrays."""
         gray = to_float_grayscale(frame, crop_hud=True)
         clean = ndimage.median_filter(gray, size=3)
         h, w = gray.shape
         scale = w / float(DEFAULT_IMAGE_WIDTH)
-        sm = ndimage.gaussian_filter(clean, sigma=max(1.2, 2.2 * scale))
-        win = max(7, int(17 * scale) | 1)
+        mag_factor = max(1.0, min(2.4, math.sqrt(max(mag, 250.0) / 250.0)))
+        text_low = brief.lower()
+        expect_dark_void = (
+            ("both the film and" in text_low or "film and the pillars are missing" in text_low)
+            and "unetched" not in text_low
+            and "flat film" not in text_low
+        )
+        if expect_dark_void:
+            dark_cand, dark_map = self._detect_dark_void_patch(clean, mag=mag, srot_rad=srot_rad)
+            if dark_cand is not None:
+                return dark_cand, dark_map
+            return None, dark_map
+
+        sm = ndimage.gaussian_filter(clean, sigma=max(1.2, 2.2 * scale * mag_factor))
+        win = max(7, int(round(17 * scale * mag_factor)) | 1)
         lmean = ndimage.uniform_filter(sm, size=win)
         lsq = ndimage.uniform_filter(sm * sm, size=win)
         lvar = np.maximum(0.0, lsq - lmean * lmean)
@@ -325,12 +449,12 @@ class DefectDetector:
 
         # Prefer compact rectangular low-variance holes strictly inside disk_eroded
         hole_mask = disk_eroded & (lvar <= 0.74 * pil_med_var) & (flat_score > 0.0)
-        hole_mask = ndimage.binary_closing(hole_mask, iterations=max(1, int(3 * scale)))
+        hole_mask = ndimage.binary_closing(hole_mask, iterations=max(2, int(round(3 * scale * mag_factor))))
         hole_mask = ndimage.binary_fill_holes(hole_mask)
-        hole_mask = ndimage.binary_opening(hole_mask, iterations=max(1, int(2 * scale)))
+        hole_mask = ndimage.binary_opening(hole_mask, iterations=max(2, int(round(2 * scale * mag_factor))))
         h_lbls, n_h = ndimage.label(hole_mask)
         best_hole: tuple[float, float, float, float, float] | None = None
-        min_hole_area = max(60.0, 220.0 * scale * scale)
+        min_hole_area = max(60.0, 220.0 * scale * scale * (mag_factor ** 1.4))
         disk_vals = flat_score[disk_eroded]
         bg_med = float(np.median(disk_vals)) if disk_vals.size else 1.0
         for h_idx in range(1, n_h + 1):
@@ -342,7 +466,7 @@ class DefectDetector:
             bh_h = float(ys_h.max() - ys_h.min() + 1)
             fill_ratio = area_h / max(1.0, bw_h * bh_h)
             aspect = max(bw_h, bh_h) / max(1.0, min(bw_h, bh_h))
-            if fill_ratio < 0.55 or aspect > 1.85:
+            if fill_ratio < 0.42 or aspect > 1.85:
                 continue
             cx_h = 0.5 * (float(np.mean(xs_h)) + 0.5 * float(xs_h.min() + xs_h.max()))
             cy_h = 0.5 * (float(np.mean(ys_h)) + 0.5 * float(ys_h.min() + ys_h.max()))
@@ -351,11 +475,11 @@ class DefectDetector:
             mean_flat = float(np.mean(flat_score[ys_h, xs_h]))
             score_h = area_h * fill_ratio * mean_flat
             if best_hole is None or score_h > best_hole[0]:
-                best_hole = (score_h, cx_h, cy_h, mean_flat, math.sqrt(area_h) * (DEFAULT_IMAGE_WIDTH / float(w)))
+                best_hole = (score_h, cx_h, cy_h, mean_flat, area_h)
 
         smooth = ndimage.gaussian_filter(flat_score, sigma=max(2.0, 6.0 * scale))
         if best_hole is not None:
-            _, cx, cy, peak, span_px = best_hole
+            _, cx, cy, peak, area_px = best_hole
             snr = peak / (bg_med + 1e-6)
         else:
             ay, ax = np.unravel_index(np.argmax(smooth), smooth.shape)
@@ -374,23 +498,20 @@ class DefectDetector:
                 cx = float(np.sum(xx_i * wts) / wsum)
             else:
                 cx, cy = float(ax), float(ay)
-            span_px = float(np.sqrt(np.sum(pmask))) * (DEFAULT_IMAGE_WIDTH / float(w))
+            area_px = float(np.sum(pmask))
 
-        u_ref = cx * (DEFAULT_IMAGE_WIDTH / float(w))
-        v_ref = cy * (DEFAULT_IMAGE_HEIGHT / float(h))
-        dx, dy = pixel_to_stage_delta(u_ref, v_ref, mag=mag, srot_rad=srot_rad)
-        cand = AnomalyCandidate(
-            u=u_ref,
-            v=v_ref,
+        return self._build_void_candidate(
+            cx=cx,
+            cy=cy,
+            w=w,
+            h=h,
+            area_px=area_px,
             score=peak,
             snr=snr,
-            method="smooth_patch_void",
-            pitch_px=None,
-            delta_stage_x_m=dx,
-            delta_stage_y_m=dy,
-            approx_span_px=span_px,
+            mag=mag,
+            srot_rad=srot_rad,
+            heatmap=smooth,
         )
-        return cand, smooth
 
     def detect_pad_crack_anomaly(
         self,
@@ -479,7 +600,7 @@ class DefectDetector:
             if pad_cand is not None and pad_cand.snr >= 2.2:
                 return pad_cand, pad_map
         if any(k in text for k in ("unetched", "flat film", "pillars are missing", "no pillars")):
-            void_cand, void_map = self.detect_smooth_patch_anomaly(frame, mag=mag, srot_rad=srot_rad)
+            void_cand, void_map = self.detect_smooth_patch_anomaly(frame, mag=mag, srot_rad=srot_rad, brief=brief)
             if void_cand is not None and void_cand.snr >= 2.0 and void_cand.approx_span_px >= 12.0:
                 return void_cand, void_map
         periodic_cand, periodic_map = self.detect_periodic_anomaly(frame, mag=mag, srot_rad=srot_rad)

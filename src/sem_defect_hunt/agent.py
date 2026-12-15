@@ -613,7 +613,7 @@ class DefectHuntAgent:
 
         # Stage 1 (Skip blind pre-alignment on live server where stage.wd & stig=0 are anchored)
         wd_init = extract_focus_wd(controls, ro)
-        if self.config.pre_align:
+        if self.config.pre_align and caps.allowed_controls is None:
             safe_set(session, caps, mag=coarse_mag, res=coarse_res, dwell=self.config.coarse_dwell_s)
             frame0, ro = session.acquire()
             rep0 = analyze_image_quality(frame0, crop_hud=True)
@@ -742,6 +742,8 @@ class DefectHuntAgent:
 
         # Stage 4: Mid-zoom center -> High-mag alignment -> Sub-pixel center -> Submit
         best_final: tuple[float, float, AnomalyCandidate, AlignmentResult, np.ndarray] | None = None
+        stage4_res = "1024x768" if verify_mag <= 3000.0 else self.config.verify_res
+        stage4_mid_dwell = max(self.config.coarse_dwell_s, 1.5e-6) if verify_mag <= 3000.0 else self.config.coarse_dwell_s
         for cand_idx, (cand_x, cand_y, _) in enumerate(top_candidates):
             safe_set(
                 session,
@@ -749,8 +751,8 @@ class DefectHuntAgent:
                 stageX=cand_x,
                 stageY=cand_y,
                 mag=eff_mid_mag,
-                res=self.config.verify_res,
-                dwell=self.config.coarse_dwell_s,
+                res=stage4_res,
+                dwell=stage4_mid_dwell,
                 focus=base_focus,
                 stigX=base_sx,
                 stigY=base_sy,
@@ -765,7 +767,7 @@ class DefectHuntAgent:
                 stageX=cur_x,
                 stageY=cur_y,
                 mag=verify_mag,
-                res=self.config.verify_res,
+                res=stage4_res,
                 dwell=self.config.verify_dwell_s,
             )
             hi_frame, hi_ro = session.acquire()
@@ -798,6 +800,15 @@ class DefectHuntAgent:
             safe_set(session, caps, stageX=final_x, stageY=final_y)
             if answer_mode == "locate" and math.hypot(final_x - cur_x, final_y - cur_y) > 0.3e-6:
                 hi_frame, hi_ro = session.acquire()
+                if math.hypot(final_x - cur_x, final_y - cur_y) > 4.0e-6:
+                    post_cand, _ = self.detector.detect(hi_frame, mag=verify_mag, srot_rad=rotation, brief=brief)
+                    if post_cand.snr >= 2.0 and post_cand.approx_span_px >= self.config.min_target_span_px:
+                        refined = post_cand
+                        nxt_x, nxt_y = clamp_stage(final_x + post_cand.delta_stage_x_m, final_y + post_cand.delta_stage_y_m)
+                        if math.hypot(nxt_x - final_x, nxt_y - final_y) > 0.3e-6:
+                            final_x, final_y = nxt_x, nxt_y
+                            safe_set(session, caps, stageX=final_x, stageY=final_y)
+                            hi_frame, hi_ro = session.acquire()
 
             best_final = (final_x, final_y, refined, alignment, hi_frame)
             if refined.snr >= 2.2 or len(top_candidates) == 1:

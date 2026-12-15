@@ -137,9 +137,16 @@ def main() -> None:
                     raise
             session = RetryingSession(raw_session)
             res = agent.run_task(session, full_meta)
-            ro_end = session.readouts()
-            st_end = session.state()
             resp = res.submission_response or {}
+            try:
+                ro_end = session.readouts()
+                st_end = session.state()
+            except TwinError as post_exc:
+                # Live server deletes/closes the session immediately when submit() solves or exhausts attempts.
+                if post_exc.status != 404:
+                    raise
+                ro_end = dict(session.last_readouts)
+                st_end = {"controls": dict(session.last_controls)}
             if not bool(resp.get("correct", False)):
                 try:
                     session.give_up()
