@@ -121,6 +121,11 @@ def controls(x, y, mag, tip=False):
     }
 
 
+def quick_controls():
+    """One fixed low-dose view of the stage origin for the timing experiment."""
+    return dict(controls(0, 0, 100), res="512x384", dwell=0.30e-6)
+
+
 def readout(raw):
     """Only retain numeric instrument fields. Never copy a raw server response."""
     stage = {axis: float(raw["stage"][axis]) for axis in ("x", "y")}
@@ -165,6 +170,10 @@ class Sandbox:
             raise PermissionError("No active sandbox")
         elif op == "scan" and len(args) == 4:
             verb, path, body = "POST", self._path + "/controls", {"values": controls(*args)}
+        elif op == "quick_scan" and not args:
+            verb, path, body = "POST", self._path + "/controls", {"values": quick_controls()}
+        elif op == "quick_wait" and not args:
+            verb, path, body = "POST", self._path + "/wait", {"seconds": 0.65}
         elif op == "tilt" and args in ((30,), (45,)):
             verb, path, body = (
                 "POST",
@@ -182,7 +191,12 @@ class Sandbox:
         payload = json.dumps(body, allow_nan=False).encode() if body is not None else None
         headers = {"X-API-Key": self._key, "Content-Type": "application/json"}
         start = clock()
-        label = "controls" if op in ("scan", "tilt") else op
+        label = {
+            "quick_wait": "wait",
+            "quick_scan": "controls",
+            "scan": "controls",
+            "tilt": "controls",
+        }.get(op, op)
         try:
             for attempt in range(3):
                 self.requests += 1
@@ -211,6 +225,7 @@ class Sandbox:
                     time.sleep(delay)
                     continue
                 if response.status not in (200, 201, 204):
+                    self.log(op="refusal", id=self.frame, action=label, status=response.status)
                     raise RuntimeError(f"Sandbox {label} returned HTTP {response.status}")
                 if op == "image":
                     with Image.open(io.BytesIO(raw)) as image:

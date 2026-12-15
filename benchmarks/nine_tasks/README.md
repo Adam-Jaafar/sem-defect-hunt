@@ -1,5 +1,7 @@
 # Nine SEM practice tasks
 
+See [V3 results and reproduction steps](V3.md) for the nine-task comparison, the independent confirmation set, the frame viewer and optional unscored sandbox acquisition.
+
 The original benchmark and the final replay run offline. An optional collector connects only to unscored sandbox sessions. See [the final comparison and field maps](FINAL.md) for replay, timing and acquisition instructions. It compares a task-specific classical baseline, U-Net, JEPA-pretrained U-Net and a two-view JEPA policy. The data source matters. An offline pass does not establish an official result.
 
 ## Run from source
