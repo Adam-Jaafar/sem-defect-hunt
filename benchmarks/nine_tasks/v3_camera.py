@@ -6,14 +6,17 @@ The output directory must be new. Examples for a full run and a short pilot:
 
     python v3_camera.py --sandbox fixed --out live_fixed
     python v3_camera.py --sandbox fixed --out pilot --tasks 1 2 --quick-mems
+    python v3_camera.py --sandbox fixed --out shared --tasks 1 2 --efficient
 
 Arm fixed uses V3 checks and early stopping at fixed zoom. Arm V3 also enables
 learned zoom on eligible tasks. U and V2 are two-field baselines. A survey
 can span two tasks, and the contact pad task requires two surveys. Use the
 actual frame ledger rather than the replay estimate for acquisition totals.
 The model's step times include camera callbacks. Never add them to camera time.
-The optional quick survey applies only to the MEMS overview. All detail frames
-retain 1024 x 768 samples and 1.15 us dwell. The test patch for taper is an
+The optional quick survey applies only to the MEMS overview. All newly acquired
+detail frames retain 1024 x 768 samples and 1.15 us dwell. The experimental
+--efficient option can supply detail inputs from earlier captures in the same
+session, including sufficiently sampled survey crops. The test patch for taper is an
 unscored navigation example. No live specimen has a reference answer.
 """
 
@@ -27,10 +30,13 @@ START = clock()
 
 import numpy as np
 from PIL import Image
+from scipy import ndimage as ndi
 
 import live_routes as live
 from final_cases import KIND, SCALE, patch
-from v3_policy import STOP, A, Inspector, J, U
+from particle_policy import proposals
+from scenes import X, Y
+from v3_policy import CENTER, STOP, A, Inspector, J, U
 
 ARMS = {"fixed": STOP, "U": U, "V2": J, "V3": A}
 TIP = (-266, 88, 18300)
@@ -88,6 +94,89 @@ def tile(image, ro, scale, u=512, v=384, transpose=False):
     return arr.T.copy() if transpose else arr
 
 
+def survey_tile(image, ro, field, filtered):
+    """Match final_cases.patch while sharing its full-frame filter per survey scale."""
+    h, w = image.shape
+    ratio = field["scale"] / (ro["hfw"] * 1e6 / w)
+    key = field["source"], field["scale"]
+    if key not in filtered:
+        blur = (ratio**2 - 1) ** 0.5 * 0.38 if ratio > 1 else 0.0
+        filtered[key] = ndi.gaussian_filter(image, blur) if blur else image
+    u, v = field["u"] * w / 1024, field["v"] * h / 768
+    arr = ndi.map_coordinates(
+        filtered[key],
+        [v + (Y - 47.5) * ratio, u + (X - 47.5) * ratio],
+        order=1,
+        mode="nearest",
+    )
+    return arr.T.copy() if field["transpose"] else arr
+
+
+def survey_detail(image, ro, field, pose, crop=None):
+    """Return an untilted, fully sampled centered crop, or request a new scan."""
+    if tuple(pose) != CENTER or ro["stage"].get("tilt", 0) != 0:
+        return None
+    h, w = image.shape
+    pixel = ro["hfw"] * 1e6 / w
+    # A server-upscaled PNG does not create extra raster samples.
+    scale = field["scale"]
+    if scale / max(pixel, ro["pixel"] * 1e6) < 1.4:
+        return None
+    u, v = field["u"], field["v"]
+    x, y = u * w / 1024, v * h / 768
+    half = 48 * scale / pixel
+    if min(x, w - x, y, h - y) < half:
+        return None
+    if crop is None:
+        crop = tile(image, ro, scale, u, v, field["transpose"])
+    return np.uint8(np.clip(crop, 0, 255))
+
+
+def particle_fields(image, ro, fields):
+    """Choose four disjoint detail footprints on the current 100× survey."""
+    if ro["mag"] != 100:
+        raise ValueError("Particle proposals require a 100x MEMS survey")
+    # The server delivers 1024 columns even at the lower sampling resolution.
+    # proposals() uses the original 16-bit gray levels, before V3 normalization.
+    raw = image.astype("f") * 257 if image.dtype == np.uint8 else image
+    candidates = proposals(raw)
+    if not candidates:
+        low, high = np.percentile(raw, [1, 99.7])
+        if high > low:
+            candidates = proposals(np.clip((raw - low) / (high - low), 0, 1) * 65535)
+
+    scale = float(SCALE[0])
+    pixel = ro["hfw"] * 1e6 / 1024
+    mag = round(127000 * 0.75 / (scale * 96))
+    width = 127000 / mag / pixel
+    height = width * 0.75
+    kept = []
+    for c in candidates + fields_for(1, fields) + fields_for(2, fields):
+        u, v = c["u"], c["v"]
+        if not (
+            width / 2 <= u <= 1024 - width / 2 and height / 2 <= v <= 768 - height / 2
+        ):
+            continue
+        if any(abs(u - p["u"]) < width and abs(v - p["v"]) < height for p in kept):
+            continue
+        item = {
+            "source": "mems",
+            "u": u,
+            "v": v,
+            "transpose": c.get("transpose", False),
+            "scale": scale,
+            "origin": "rim" if "geom" in c else "registered",
+        }
+        if "geom" in c:
+            item["rim"] = {key: c[key] for key in ("r", "geom", "arc")}
+        if any(abs(a) > 600 for a in stage_position(item, ro)):
+            continue
+        kept.append(item)
+        if len(kept) == 4:
+            return kept
+    raise ValueError("Insufficient disjoint MEMS fields")
+
+
 def check_position(ro, target, expected_tilt, wait_s):
     stage = ro["stage"]
     actual = [ro["mag"], stage["x"], stage["y"], ro["dwell"]]
@@ -105,13 +194,18 @@ def check_position(ro, target, expected_tilt, wait_s):
 class Camera:
     """One shared survey cache per specimen, with an auditable sequence of callbacks."""
 
-    def __init__(self, client, folder, sample, quick, fields):
+    def __init__(self, client, folder, sample, quick, fields, efficient=False):
         self.client = client
         self.folder = folder
         self.sample = sample
         self.quick = quick
         self.fields = fields
         self.images = {}
+        self.filtered_surveys = {}
+        self.efficient = efficient
+        self.dynamic_particles = efficient and sample == "mems"
+        # This Camera lives for one open, unmodified specimen session only.
+        self.particle_details = {}
 
     def frame(self, tag, stage, role, *, tilt=None, tip=False, quick=False, **extra):
         x, y, mag = stage
@@ -165,23 +259,38 @@ class Camera:
         low, high = np.percentile(image, [1.0, 99.7])
         if high <= low:
             raise ValueError("Flat image")
+        if self.dynamic_particles and role == "survey":
+            self.particle_fields = particle_fields(image, ro, self.fields)
         return np.clip(34 + (image.astype("f") - low) * 133 / (high - low), 0, 239), ro
 
+    def survey(self, key):
+        if key not in self.images:
+            xyz = TIP if key == "test" else live.SURVEYS[self.sample][key]
+            self.images[key] = self.frame(
+                key,
+                xyz,
+                "survey",
+                tip=key == "test",
+                quick=self.quick and key == "mems",
+            )
+        return self.images[key]
+
     def preview(self):
+        if self.dynamic_particles:
+            self.survey("mems")
+            self.locations = [
+                dict(f, task=self.task, field=i)
+                for i, f in enumerate(self.particle_fields, 1)
+            ]
         panels = []
+        self.preview_crops = []
         for i, f in enumerate(self.locations, 1):
-            key = f["source"]
-            if key not in self.images:
-                xyz = TIP if key == "test" else live.SURVEYS[self.sample][key]
-                self.images[key] = self.frame(
-                    key,
-                    xyz,
-                    "survey",
-                    tip=key == "test",
-                    quick=self.quick and key == "mems",
-                )
-            image, ro = self.images[key]
-            arr = tile(image, ro, f["scale"], f["u"], f["v"], f["transpose"])
+            image, ro = self.survey(f["source"])
+            if self.efficient:
+                arr = survey_tile(image, ro, f, self.filtered_surveys)
+                self.preview_crops.append(arr)
+            else:
+                arr = tile(image, ro, f["scale"], f["u"], f["v"], f["transpose"])
             panels.append(arr.reshape(48, 2, 48, 2).mean((1, 3)))
             self.case["fields"].append(
                 {"field": i, "center_um": stage_position(f, ro), **f}
@@ -194,7 +303,7 @@ class Camera:
         if not 0 <= field < 4 or (second_angle and self.task != 9):
             raise ValueError("Unexpected field or tilt request")
         f = self.locations[field]
-        ro = self.images[f["source"]][1]
+        image, ro = self.images[f["source"]]
         x, y, zoom = pose
         xy = stage_position(f, ro, x, y)
         scale = f["scale"] / zoom
@@ -203,6 +312,36 @@ class Camera:
         tag = f"T{self.task}_D{n}"
         tip = self.task == 9
         tilt = 45 if second_angle else 30 if tip and n == 1 else None
+        if self.dynamic_particles:
+            key = (field, tuple(pose), xy, mag, scale, f["transpose"], tilt)
+            if self.task == 2 and key in self.particle_details:
+                original, detail = self.particle_details[key]
+                self.case["detail_ids"].append(original)
+                self.case["reused_detail_ids"].append(original)
+                self.client.log(
+                    op="reuse",
+                    task=self.task,
+                    id=original,
+                    field=field + 1,
+                    local_pose=pose,
+                )
+                return detail.copy()
+        if self.efficient and 3 <= self.task <= 8 and not second_angle:
+            detail = survey_detail(image, ro, f, pose, self.preview_crops[field])
+            if detail is not None:
+                tag += "_from_" + f["source"]
+                np.save(self.folder / "inputs" / f"{tag}.npy", detail)
+                self.case["detail_ids"].append(tag)
+                self.case["survey_detail_ids"].append(tag)
+                self.client.log(
+                    op="survey_detail",
+                    task=self.task,
+                    id=tag,
+                    source=f["source"],
+                    field=field + 1,
+                    local_pose=pose,
+                )
+                return detail
         im, ro = self.frame(
             tag,
             (*xy, mag),
@@ -220,12 +359,17 @@ class Camera:
         )
         self.case["detail_ids"].append(tag)
         np.save(self.folder / "inputs" / f"{tag}.npy", detail)
+        if self.dynamic_particles and self.task == 1:
+            self.particle_details[key] = tag, detail.copy()
         return detail
 
     def inspect(self, model, case):
         self.case = case
         self.task = case["task"]
         self.locations = fields_for(self.task, self.fields)
+        if self.efficient:
+            case["reused_detail_ids"] = []
+            case["survey_detail_ids"] = []
         begin = clock()
         try:
             row, times = model.inspect(self.task, self.preview, self.detail)
@@ -260,7 +404,7 @@ class Camera:
         )
 
 
-def run(client, folder, model, fields, tasks, quick, report):
+def run(client, folder, model, fields, tasks, quick, report, efficient=False):
     for sample, numbers in live.TASKS.items():
         requested = [task for task in numbers if task in tasks]
         if not requested:
@@ -273,7 +417,7 @@ def run(client, folder, model, fields, tasks, quick, report):
                 session.update(opened=True, open_s=clock() - before)
                 failure = None
                 try:
-                    camera = Camera(client, folder, sample, quick, fields)
+                    camera = Camera(client, folder, sample, quick, fields, efficient)
                     for task in requested:
                         case = {
                             "task": task,
@@ -307,7 +451,14 @@ def main(argv=None):
         "--tasks", nargs="+", type=int, choices=range(1, 10), default=list(range(1, 10))
     )
     parser.add_argument("--quick-mems", action="store_true")
+    parser.add_argument(
+        "--efficient",
+        action="store_true",
+        help="fixed only: propose MEMS fields, reuse T1 views for T2 and crop eligible T3–8 surveys",
+    )
     args = parser.parse_args(argv)
+    if args.efficient and args.arm != "fixed":
+        parser.error("--efficient requires the fixed arm")
     if len(set(args.tasks)) != len(args.tasks):
         parser.error("Repeated task numbers")
     folder = args.out
@@ -320,6 +471,7 @@ def main(argv=None):
         "seed": live.SEED,
         "tasks": args.tasks,
         "quick_mems": args.quick_mems,
+        "efficient": args.efficient,
         "sessions": [],
         "cases": [],
         "complete": False,
@@ -331,7 +483,16 @@ def main(argv=None):
         model = Inspector(ARMS[args.arm])
         report["load_s"] = clock() - before
         client = live.Sandbox(folder / "trace.jsonl")
-        run(client, folder, model, fields, args.tasks, args.quick_mems, report)
+        run(
+            client,
+            folder,
+            model,
+            fields,
+            args.tasks,
+            args.quick_mems,
+            report,
+            args.efficient,
+        )
         report["complete"] = True
     except Exception as exc:
         report["error_type"] = type(exc).__name__
