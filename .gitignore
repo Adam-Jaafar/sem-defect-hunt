@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.env
+*.key
+.pytest_cache/
+*.mp4
+*.mkv
+*.avi
+outputs/

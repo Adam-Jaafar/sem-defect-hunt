@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sem-defect-hunt"
+version = "0.1.0"
+description = "Autonomous 4-stage SEM alignment, search, and defect localization prototype for ML for Microscopy Hackathon 3 (Card 3.2)."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    { name = "Adam Jaafar", email = "rafaajmada@gmail.com" },
+]
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "pillow>=10.0",
+    "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+semtwin = [
+    "semtwin[mcp,gym] @ git+https://github.com/daguiam/semtwin-hackathon",
+]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
