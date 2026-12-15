@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'">
+<title>SEM | Inspection notebook</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f3;color:#172d35;font:14px/1.48 system-ui,Arial,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}h1{font:600 29px/1.15 Georgia,serif}h2{font-size:21px}h3{font-size:15px}small,.sub{color:#516269;font-size:13px}header,main{max-width:1400px;margin:auto;padding:20px 30px}header{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;border-bottom:1px solid #bdc9c7}main{padding-top:16px}nav,.line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+small.caps,.caps{font-size:11px;letter-spacing:1.4px;color:#12675f;font-weight:750;text-transform:uppercase}
+button,select,input,textarea{background:white;border:1px solid #bfcbc9;border-radius:5px;font:inherit;color:inherit;padding:7px 10px;cursor:pointer}button:hover,select:hover{border-color:#14746a}button[aria-pressed=true],button.active{background:#125b55;color:#fff;border-color:#125b55}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ef9d53}input{cursor:text}input[type=checkbox]{cursor:pointer;accent-color:#125b55;vertical-align:middle}button:disabled{opacity:.45;cursor:default}select{max-width:100%}
+.bar{display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.shell{display:grid;grid-template-columns:minmax(345px,.85fr) minmax(450px,1.4fr);gap:16px}.box{background:#fff;padding:18px;border-radius:9px;border:1px solid #d5dcd9;min-width:0}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 4px;border-bottom:1px solid #e6eae8;text-align:right}th{font-size:11.5px;color:#465d64;font-weight:600;vertical-align:bottom}td:first-child,th:first-child{text-align:left}td button.flat{background:none;border:0;color:#19333d;padding:4px 1px;text-align:left;font-weight:500}td button.rate{padding:6px 4px;border-radius:3px;border:1px solid transparent;min-width:45px;width:100%;color:#0d3432;font-weight:650}tr.selected td:first-child button{color:#0b645a;font-weight:750}
+.rate.chosen{outline:2px solid #14544d;outline-offset:1px}
+p.sub{margin:7px 0 14px}.note{padding-top:12px;font-size:12.5px;color:#42565d}.example{display:grid;grid-template-columns:minmax(185px,1fr) minmax(150px,.9fr);gap:14px;margin:13px 0}.visor{width:100%;aspect-ratio:1;display:block;background:#132932;border-radius:4px;cursor:crosshair;touch-action:manipulation}
+.canvaslabel{display:flex;justify-content:space-between;gap:4px;color:#56676c;font-size:12px;padding-top:4px}
+.pass{color:#0d6857;font-weight:700}.miss{color:#99421d;font-weight:700}.legend span{display:inline-block;margin-right:10px}#metrics tr[data-m]{cursor:pointer}#metrics tr[data-m]:hover,#metrics tr.current{background:#edf6f3}.space{margin-left:auto}.small{font-size:12.5px}#look{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:13px}figure{margin:0;min-width:0}figure canvas{display:block;width:100%;background:#1e3139;border-radius:4px}figcaption{margin:6px 0 0;color:#42565d;font-size:13px}#review{margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#review input{flex:1;min-width:160px}
+[hidden]{display:none!important}details{margin-top:15px;font-size:13px;color:#42565d}summary{cursor:pointer;font-weight:650;color:#16343c}details p{margin:9px 0}#taskdesc{min-height:20px}.overflow{overflow-x:auto}.foot{margin:12px 0 24px;color:#59676c;font-size:12px}
+@media(max-width:950px){.shell{grid-template-columns:1fr}header,main{padding:15px}.box{padding:13px}#scorebox{order:2}}@media(max-width:560px){.example,#look{grid-template-columns:1fr}td,th{padding:5px 2px}table{font-size:12px}.box{padding:10px}header,main{padding:10px}h1{font-size:24px}nav button{font-size:13px}}
+</style></head>
+<body><header><div><small class="caps">Virtual SEM · Practice only</small><h1>Inspection notebook</h1></div><nav><button id="trialtab" aria-pressed="true">Compare trials</button><button id="livetab" aria-pressed="false">Sandbox captures</button><button id="export">Export notes (0)</button></nav></header>
+<main><section id="trials">
+<div class="bar"><div class="line"><label for="set">Evidence</label><select id="set"><option value="test">Generated · standard</option><option value="stress">Generated · blur + noise</option><option value="blank">Generated · blank</option><option value="composite">Sandbox crops + inserted targets</option><option value="control">Sandbox crops · unchanged controls</option></select></div><div class="line"><label for="task">Task</label><select id="task"></select></div></div>
+<div class="shell"><div id="scorebox" class="box"><div class="caps" id="count"></div><h2 id="sTitle">Within tolerance</h2><p class="sub" id="explain"></p>
+<div class="overflow"><table id="scores"></table></div>
+<p class="note">Select any percentage to inspect that task and method. U-Net and JEPA + U-Net use the average of three fits. JEPA navigation uses the same pretrained detector on the two regions it chooses.</p>
+<details><summary>How to read the trials</summary><p>The four tiles are independent local fields assembled as a search grid. Positions outside the chosen field are hidden from the detector in the two-view policy. This viewer reveals all four for audit. The guide ranks downsampled views using features learned by predicting a sharper exposure.</p><p>A successful trial requires an alarm, the correct tile and a result inside tolerance. Amber crosses show estimates before the alarm threshold. A green ring marks the known center or the approximate extent of a size target. Blank tests count alarms. Controls may contain incidental features.</p><p>Particle size and location share the same scenes. Charged and repeated structures in the sandbox have no answer key. Inserted targets use real backgrounds with artificial changes. Taper uses simplified projected side profiles and has no inserted-target test.</p><p>The action count includes one overview, four or two detail scans and a second tilt for taper. JPEG previews are for inspection. Numbers use the uncompressed input arrays. A pick on a wrong tile fails regardless of its estimated size.</p></details></div>
+<div class="box"><div class="bar"><div><small class="caps" id="seed"></small><h2 id="title"></h2></div><div class="line"><button id="prev" aria-label="Previous example">‹</button><select id="example" aria-label="Example"></select><button id="next" aria-label="Next example">›</button></div></div>
+<div class="line small"><select id="filter" aria-label="Filter cases"><option value="all">All cases</option><option value="mixed">Methods disagree</option><option value="miss">Selected method fails</option><option value="pass">Selected method passes</option><option value="false">Any alarm</option></select><label><input type="checkbox" id="truth" checked> Reference</label><label><input type="checkbox" id="pick" checked> Pick</label><select id="angle" aria-label="Tilt"><option value="0">30° tilt</option><option value="1">45° tilt</option></select><button id="pair" hidden>Matched control</button></div>
+<div id="case"><div class="example"><div><canvas id="grid" class="visor" width="768" height="768" aria-label="Four tiles, click to inspect a tile"></canvas><div class="canvaslabel"><span>Choose a tile to enlarge</span><span id="seq"></span></div></div><div><canvas id="detail" class="visor" width="600" height="600" aria-label="Zoomed tile"></canvas><div class="canvaslabel"><span id="zoom"></span><span id="px"></span></div></div></div>
+<div class="line small"><span style="color:#0c6f60">◯ Reference</span><span style="color:#9c4b0c">✛ Estimated center</span><span class="space" id="trueval"></span></div>
+<div class="overflow"><table id="metrics"></table></div>
+<p id="taskdesc" class="note"></p></div><p id="empty" class="note" hidden>No matching trials. Choose another filter or method.</p>
+</div></div></section>
+<section id="sandbox" class="box" hidden><div class="bar"><div><small class="caps">Unscored · no answer key</small><h2>What the SEM actually showed</h2></div><select id="source" aria-label="Sandbox sequence"></select></div><p id="liveNote" class="sub"></p><div id="look"></div></section>
+<div class="box" id="review"><strong id="noteFor">Your assessment</strong><select id="verdict" aria-label="Judgment"><option value="">Unreviewed</option><option>Agree</option><option>Disagree</option><option>Inconclusive</option><option>Check again</option></select><input id="notes" aria-label="Your notes" placeholder="Record what you see"><button id="save">Save note</button><span id="saved" role="status"></span></div>
+<p class="foot">Entirely offline. Notes stay in this page while it is open. Export before closing to keep a CSV. Nothing is sent to the SEM.</p></main>
+<script id="dataset" type="application/json">__BUNDLED__</script>
+<script>
+const el=id=>document.getElementById(id),D=JSON.parse(el('dataset').textContent),A=['Classical','U-Net','JEPA + U-Net','JEPA nav.'],notes={};
+el('dataset').remove();
+let t=1,s='test',m=0,i=0,rows=[],row,focus,screen='trials',currentKey='',sequence=0;
+const blank=()=>s==='blank'||s==='control',fmt=(x,p=2)=>x==null?'—':Number(x).toFixed(p),perc=x=>fmt(x,1)+'%',csvSafe=x=>{let v=String(x);if(/^[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+const measure=()=>[2,7,9].includes(t),unit=()=>t===9?'°':' µm',qty=x=>x==null?'—':fmt(x*(t===9?180/Math.PI:1))+unit();
+function opts(id,arr){el(id).replaceChildren(...arr.map(([v,l])=>new Option(l,v)))}
+function taskMenu(){opts('task',Object.keys(D.rows[s]).map(k=>[k,k+'  '+D.tasks[k-1]]));if(!D.rows[s][t])t=1;el('task').value=t}
+function scores(){
+ const vals=D.summary[s],neg=blank();el('count').textContent=D.rows[s][t].length+' trials per task';
+ el('sTitle').textContent=neg?'Alarm rate (%)':'Success rate (%)';
+ el('explain').textContent=neg?'Lower is better. An alarm exceeds the method’s cutoff on a field without an added target.':'Higher is better. A pass requires the correct tile, an alarm and a result within tolerance.';
+ el('scores').innerHTML='<thead><tr><th>Task</th><th>Classical</th><th>U-Net</th><th>JEPA<br>+ U-Net</th><th>JEPA<br>nav.</th></tr></thead><tbody>'+vals.map((vs,j)=>'<tr class="'+(j===t-1?'selected':'')+'"><td><button class="flat" data-t="'+(j+1)+'">'+(j+1)+'  '+D.tasks[j]+'</button></td>'+vs.map((n,k)=>'<td><button class="rate '+(t===j+1&&m===k?'chosen':'')+'" style="background:rgba('+(neg?'207,130,79,':'32,159,139,')+(.045+.32*n/100)+')" data-t="'+(j+1)+'" data-m="'+k+'" aria-label="'+D.tasks[j]+', '+A[k]+', '+n+' percent">'+fmt(n,1)+'</button></td>').join('')+'</tr>').join('')+'</tbody>';
+ el('scores').querySelectorAll('button').forEach(b=>b.onclick=()=>{t=+b.dataset.t;m=+(b.dataset.m??m);el('task').value=t;refresh()})
+}
+function refresh(keep=null){
+ scores();const f=el('filter').value;
+ rows=D.rows[s][t].filter(r=>{let v=r[5].map(x=>blank()?1-x[4]:x[5]);return f==='all'||(f==='mixed'&&new Set(v).size>1)||(f==='miss'&&!v[m])||(f==='pass'&&v[m])||(f==='false'&&r[5].some(x=>x[4]))});
+ i=Math.max(0,rows.findIndex(r=>r[0]===keep));opts('example',rows.map((r,j)=>[j,(j+1)+' / '+rows.length]));show()
+}
+function show(){
+ el('case').hidden=!rows.length;el('empty').hidden=!!rows.length;el('review').hidden=!rows.length;
+ el('title').textContent=D.tasks[t-1];el('angle').hidden=t!==9;el('pair').hidden=!['control','composite'].includes(s);
+ el('pair').textContent=s==='control'?'With insertion':'Matched control';el('seed').textContent='';el('prev').disabled=el('next').disabled=rows.length<2;
+ if(!rows.length)return;el('example').value=i;row=rows[i];focus=row[5][m][0];el('seed').textContent='Seed '+row[0]+'   /   '+A[m];
+ const reveal=el('truth').checked,meas=measure(),neg=blank();
+ el('trueval').textContent=!reveal?'Reference hidden':neg?'No inserted target':'Tile '+row[1]+(meas?' · '+qty(row[4]):'');
+ el('metrics').innerHTML='<thead><tr><th>Method</th><th>Tile</th><th>'+(meas?'Estimate':'Local x, y (px)')+'</th><th>Error</th><th>Scans</th><th>Result</th></tr></thead><tbody>'+row[5].map((x,j)=>{
+ let err=meas?(x[11]?x[7]==null?'—':perc(x[7]):'wrong tile'):(x[11]?qty(x[6]):'wrong tile');
+ let state=neg?(x[4]?'Alarm':'Quiet'):x[5]?'Pass':!x[4]?'Abstain':!x[11]?'Wrong tile':'Miss';
+ return '<tr data-m="'+j+'" class="'+(m===j?'current':'')+'"><td><button class="flat">'+A[j]+'</button></td><td>'+x[0]+'</td><td>'+(meas?qty(x[3]):fmt(x[1],1)+', '+fmt(x[2],1))+'</td><td>'+(neg||!reveal?'—':err)+'</td><td>'+x[10]+'</td><td class="'+(!reveal?'':(neg?!x[4]:x[5])?'pass':'miss')+'">'+(reveal?state:x[4]?'Alarm':'Quiet')+'</td></tr>'}).join('')+'</tbody>';
+ el('metrics').querySelectorAll('tr[data-m]').forEach(tr=>tr.onclick=()=>{m=+tr.dataset.m;refresh(row[0])});
+ el('taskdesc').textContent=(neg?'The alarm gate was set on separate generated blanks. ':'Tolerance '+(meas?fmt(D.tol[t-1]*100,0)+'% relative error':D.tol[t-1]+' µm from center')+'. ')+(t===9?'The angle combines two side profiles. ':'')+'Click a method to inspect its pick. Tile coordinates start at the upper left.';
+ el('seq').textContent='Visited '+row[5][m][8].replaceAll('-',' → ');
+ noteKey([s,t,row[0],A[m]]);draw()
+}
+function img(src,fn){let im=new Image();im.onload=()=>fn(im);im.src='data:image/jpeg;base64,'+src}
+function mark(c,x,y,r,col,cross){
+ for(const [color,w] of [['#112528',5],[col,2.65]]){c.beginPath();c.lineWidth=w;c.strokeStyle=color;if(cross){c.moveTo(x-r,y);c.lineTo(x+r,y);c.moveTo(x,y-r);c.lineTo(x,y+r)}else c.arc(x,y,r,0,Math.PI*2);c.stroke()}
+}
+function draw(){
+ const seq=++sequence; const x=row[5][m],scale=D.scale[D.kind[t-1]];
+ img(D.images[s][row[0]][t===9?+el('angle').value:0],im=>{if(seq!==sequence)return;
+ for(let detail of [false,true]){
+ let a=el(detail?'detail':'grid'),c=a.getContext('2d'),w=a.width/(detail?1:2);
+ c.clearRect(0,0,a.width,a.height);c.imageSmoothingEnabled=true;
+ for(let idx=1;idx<=4;idx++){
+ if(detail&&idx!==focus)continue;
+ let u=(idx-1)%2,v=Math.floor((idx-1)/2),l=detail?0:u*w,h=detail?0:v*w;
+ c.drawImage(im,u*96,v*96,96,96,l,h,w,w);c.strokeStyle=idx===focus?'#90cabe':'#eee';c.lineWidth=idx===focus?5:2;c.strokeRect(l+1,h+1,w-2,w-2);
+ c.fillStyle='#0b2125cc';c.fillRect(l+7,h+7,32,32);c.font='bold 22px system-ui';c.fillStyle='#fff';c.fillText(idx,l+16,h+31);
+ if(row[1]===idx&&el('truth').checked){
+ let tx=l+(row[2]+.5)*w/96,ty=h+(row[3]+.5)*w/96;
+ if(t===7){let d=row[4]/scale*w/96;c.strokeStyle='#51ffe2';c.lineWidth=3;c.strokeRect(tx-d/2,ty-d/2,d,d)}
+ else mark(c,tx,ty,t===2?row[4]/(2*scale)*w/96:w*.05,'#52ffdf',false)}
+ if(x[0]===idx&&el('pick').checked)mark(c,l+(x[1]+.5)*w/96,h+(x[2]+.5)*w/96,w*.035,'#ffae4b',true);
+ }
+ if(detail){let len=[10,10,2,2,10,10,1,.2][D.kind[t-1]],d=len/scale*w/96;c.fillStyle='#071c22cc';c.fillRect(12,w-65,d+25,52);c.fillStyle='white';c.fillRect(24,w-26,d,5);c.font='20px system-ui';c.fillText(len+' µm',24,w-34)}}
+ el('zoom').textContent='Tile '+focus+' · '+fmt(96*scale,2)+' µm wide';el('px').textContent=fmt(scale*1000,0)+' nm/px'})
+}
+function live(){
+ let item=D.shots[+el('source').value];let k=item.k;
+ el('liveNote').textContent=k===0?'JEPA chose two parts of the diagonal structure. The extra ring search compares this view with two other seeds and requires a bright circular rim. That check uses more information.':k===7?'The tilt readout stopped at 45°. The first scans lack a reliable sidewall profile. Compare the focus and stigmation retries below.':'Boxes mark the two fields chosen from the overview, in order. The SEM has no supplied reference answer for this sandbox. A selected field is a request for inspection.';
+ el('look').replaceChildren();item.frames.forEach((f,j)=>{
+ let g=document.createElement('figure'),a=document.createElement('canvas');a.width=768;a.height=576;g.append(a);
+ let caption=document.createElement('figcaption');let desc=k===7?(f.n.startsWith('refocus')?'Focus retry':f.n.startsWith('settled')?'After focus settled':f.n.startsWith('aligned')?'After stigmation':'Initial')+' · '+f.tilt+'° '+f.kv+' kV':j===0?'Source field':j===3?'Cross-seed ring check':'JEPA choice '+j;
+ caption.textContent=desc+'   ·   '+f.mag.toLocaleString()+'×   ·   '+f.width+' µm wide   ·   stage ('+f.x+', '+f.y+') µm   ·   '+f.t+' s wall'+(f.rim?'   ·   rim ≈ '+fmt(f.rim[3],1)+' µm':'');g.append(caption);el('look').append(g);
+ img(f.src,im=>{let c=a.getContext('2d');c.drawImage(im,0,0);if(f.rim)mark(c,.75*f.rim[0],.75*f.rim[1],.75*f.rim[2],"#6dffda",false);(f.boxes||[]).forEach(([u,v,d],idx)=>{
+ let x=(u-d/2)*.75,y=(v-d/2)*.75;c.strokeStyle=idx===2?'#5dffdf':'#ffbe5c';c.lineWidth=3;c.strokeRect(x,y,d*.75,d*.75);c.fillStyle=c.strokeStyle;c.fillRect(x,Math.max(0,y-24),24,24);c.fillStyle='#11222b';c.font='bold 17px system-ui';c.fillText(idx===2?'R':idx+1,x+6,Math.max(0,y-24)+18)})})});
+ noteKey(['sandbox',item.name,'','sequence'])
+}
+function noteKey(parts){
+ currentKey=parts.join('|');let data=notes[currentKey]||['',''];el('verdict').value=data[0];el('notes').value=data[1];el('saved').textContent='';el('noteFor').textContent=screen==='trials'?'Review '+A[m]:'Review this sequence'
+}
+function tab(n){screen=n;el('trials').hidden=n!=='trials';el('sandbox').hidden=n!=='sandbox';el('review').hidden=false;el('livetab').setAttribute('aria-pressed',n==='sandbox');el('trialtab').setAttribute('aria-pressed',n==='trials');n==='sandbox'?live():show()}
+el('grid').onclick=e=>{let r=e.target.getBoundingClientRect();focus=1+Number(e.clientX-r.x>r.width/2)+2*Number(e.clientY-r.y>r.height/2);draw()};
+el('detail').onclick=()=>{focus=focus%4+1;draw()};
+el('save').onclick=()=>{notes[currentKey]=[el('verdict').value,el('notes').value];el('saved').textContent='Saved in this tab';el('export').textContent='Export notes ('+Object.keys(notes).length+')'};
+el('export').onclick=()=>{let csv=[['set','task_or_sequence','seed','method','judgment','notes'],...Object.keys(notes).map(k=>[...k.split('|'),...notes[k]])].map(r=>r.map(csvSafe).join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='SEM_review_notes.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+el('source').onchange=live;el('trialtab').onclick=()=>tab('trials');el('livetab').onclick=()=>tab('sandbox');
+el('set').onchange=()=>{s=el('set').value;taskMenu();el('filter').value='all';refresh()};
+el('task').onchange=()=>{t=+el('task').value;refresh()};
+el('filter').onchange=()=>refresh();el('example').onchange=()=>{i=+el('example').value;show()};
+for(let id of ['truth','pick','angle'])el(id).onchange=show;
+el('pair').onclick=()=>{let keep=row[0];s=s==='control'?'composite':'control';el('set').value=s;el('filter').value='all';refresh(keep)};
+for(let [id,step] of [['next',1],['prev',-1]])el(id).onclick=()=>{i=(i+step+rows.length)%rows.length;show()};
+opts('source',D.shots.map((x,j)=>[j,['Particle','Cracked pad','Open track','Short circuit','Missing pillars','Unetched film','Electrode gap','Pillar taper'][x.k]+' · seed '+x.name.split('_').at(-1)]));taskMenu();refresh();
+</script></body></html>
