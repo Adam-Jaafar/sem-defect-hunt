@@ -3,3 +3,7 @@ weights/
 results/
 captures/
 SEM_Review.html
+logs/
+checkpoints/
+payload.json
+SEM_Nine_Field_Viewer.html
