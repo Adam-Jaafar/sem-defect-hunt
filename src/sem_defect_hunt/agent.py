@@ -423,7 +423,7 @@ class DefectHuntAgent:
             "bsY": 0.0,
             "srot": 0.0,
             "rot": 0.0,
-            "fastMove": True,
+            "fastMove": False,
         }
         if caps.allowed_controls is not None:
             reset_vals["stigX"] = 0.0
@@ -681,7 +681,7 @@ class DefectHuntAgent:
             caps,
             mag=coarse_mag,
             res=coarse_res,
-            dwell=self.config.coarse_dwell_s,
+            dwell=max(self.config.coarse_dwell_s, 1.5e-6) if coarse_mag <= 300.0 else self.config.coarse_dwell_s,
             focus=safe_wd_guard(alignment.focus_m),
             detector=compatible_detector(plan_det, low_vac=bool(ro.get("lowVac", False))),
         )

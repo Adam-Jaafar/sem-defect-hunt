@@ -65,7 +65,7 @@ def main() -> None:
             coarse_mag=450.0,
             mid_mag=2000.0,
             coarse_res="512x384",
-            coarse_dwell_s=0.5e-6,
+            coarse_dwell_s=1.0e-6,
             verify_mag=4200.0,
             verify_res="512x384",
             verify_dwell_s=1.5e-6,
