@@ -100,7 +100,7 @@ def _choose_search_profile(brief: str, cfg: HuntConfig) -> tuple[float, str, flo
     if any(k in text for k in ("nanocube", "100 nm", "100nm", "smaller than 1")):
         return max(cfg.coarse_mag, 1200.0), "512x384", max(cfg.verify_mag, 12000.0)
     if any(k in text for k in ("unetched", "flat film", "pillars are missing")):
-        return 350.0, "1024x768", 1200.0
+        return 250.0, "1024x768", 1200.0
     if any(k in text for k in ("large loose particle",)):
         return cfg.coarse_mag, cfg.coarse_res, min(cfg.verify_mag, 2400.0)
     if any(k in text for k in ("resist", "grating", "0.5 um")):
@@ -115,6 +115,7 @@ def _discover_roi_waypoints(
     mag_120x: float,
     brief: str,
     coarse_mag: float,
+    srot_rad: float = 0.0,
 ) -> list[Waypoint] | None:
     """Use a 120x full-chip overview to focus waypoints onto active structures."""
     gray = to_float_grayscale(frame_120x, crop_hud=True)
@@ -165,13 +166,13 @@ def _discover_roi_waypoints(
         if len(interior) >= 2:
             _, cx, cy, _, _, _, _ = interior[1]
             dx, dy = pixel_to_stage_delta(
-                cx * (DEFAULT_IMAGE_WIDTH / w), cy * (DEFAULT_IMAGE_HEIGHT / h), mag=mag_120x
+                cx * (DEFAULT_IMAGE_WIDTH / w), cy * (DEFAULT_IMAGE_HEIGHT / h), mag=mag_120x, srot_rad=srot_rad
             )
             sx, sy = clamp_stage(dx, dy)
             return [Waypoint(x_m=sx, y_m=sy, ring=0)]
         return [Waypoint(x_m=-225e-6, y_m=0.0, ring=0)]
 
-    # Target the main circular metalens array cleanly: at 350x (363 um HFW) a single centered frame covers the whole metalens
+    # Target the main circular metalens array cleanly: at 250x (508 um HFW) a single centered frame covers the whole metalens
     if any(k in text for k in ("metalens", "unetched", "flat film", "pillars are missing", "no pillars")):
         interior_ml = [
             c
@@ -181,7 +182,7 @@ def _discover_roi_waypoints(
         if interior_ml:
             _, cx, cy, _, _, _, _ = interior_ml[0]
             center_dx, center_dy = pixel_to_stage_delta(
-                cx * (DEFAULT_IMAGE_WIDTH / w), cy * (DEFAULT_IMAGE_HEIGHT / h), mag=mag_120x
+                cx * (DEFAULT_IMAGE_WIDTH / w), cy * (DEFAULT_IMAGE_HEIGHT / h), mag=mag_120x, srot_rad=srot_rad
             )
             center_dx, center_dy = clamp_stage(center_dx, center_dy)
         else:
@@ -212,16 +213,16 @@ def _discover_roi_waypoints(
             y_list = edge_y_fractions if edge_u < 0.5 * w else (0.52,)
             for yf in y_list:
                 dx, dy = pixel_to_stage_delta(
-                    edge_u * (DEFAULT_IMAGE_WIDTH / w), yf * DEFAULT_IMAGE_HEIGHT, mag=mag_120x
+                    edge_u * (DEFAULT_IMAGE_WIDTH / w), yf * DEFAULT_IMAGE_HEIGHT, mag=mag_120x, srot_rad=srot_rad
                 )
                 # Step slightly outward onto pad center
-                dx_out = dx + (35e-6 if dx > 0 else -35e-6)
+                dx_out = dx + (35e-6 if abs(dx) > 50e-6 and dx > 0 else (-35e-6 if abs(dx) > 50e-6 else 0.0))
                 sx, sy = clamp_stage(dx_out, dy)
                 wps.append(Waypoint(x_m=sx, y_m=sy, ring=0))
         for _, px_c, py_c, x0, x1, y0, y1 in comps[1:5]:
             if (x1 - x0) * px_ov < 200e-6 and (y1 - y0) * px_ov < 200e-6:
                 dx, dy = pixel_to_stage_delta(
-                    px_c * (DEFAULT_IMAGE_WIDTH / w), py_c * (DEFAULT_IMAGE_HEIGHT / h), mag=mag_120x
+                    px_c * (DEFAULT_IMAGE_WIDTH / w), py_c * (DEFAULT_IMAGE_HEIGHT / h), mag=mag_120x, srot_rad=srot_rad
                 )
                 sx, sy = clamp_stage(dx, dy)
                 wps.append(Waypoint(x_m=sx, y_m=sy, ring=1))
@@ -235,7 +236,7 @@ def _discover_roi_waypoints(
     box_w_m = max(120e-6, (xmax - xmin) * px_ov)
     box_h_m = max(120e-6, (ymax - ymin) * px_ov)
     center_dx, center_dy = pixel_to_stage_delta(
-        cx * (DEFAULT_IMAGE_WIDTH / w), cy * (DEFAULT_IMAGE_HEIGHT / h), mag=mag_120x
+        cx * (DEFAULT_IMAGE_WIDTH / w), cy * (DEFAULT_IMAGE_HEIGHT / h), mag=mag_120x, srot_rad=srot_rad
     )
 
     if any(k in text for k in ("fingers", "comb")):
@@ -279,6 +280,7 @@ def _discover_loose_particle_waypoints(
     caps: SessionCapabilities,
     wd: float,
     prefer_detector: str = "etd",
+    srot_rad: float = 0.0,
 ) -> list[Waypoint] | None:
     """Cover 100% of [-600, +600] um stage with two 100x frames to spot loose particles."""
     if not caps.can_set("mag"):
@@ -301,7 +303,8 @@ def _discover_loose_particle_waypoints(
         frame, _ = session.acquire()
         gray = to_float_grayscale(frame, crop_hud=True)
         h, w = gray.shape
-        med = ndimage.median_filter(gray, size=3)
+        # 5x5 median suppresses 1-2 px thin alignment crosshairs & horizontal streaks while preserving >=5 um particles
+        med = ndimage.median_filter(gray, size=5)
         sm = ndimage.gaussian_filter(med, sigma=1.1)
         bg = ndimage.gaussian_filter(med, sigma=11.0)
         resid = np.abs(sm - bg)
@@ -346,8 +349,11 @@ def _discover_loose_particle_waypoints(
         resid[:, :26] = 0.0
         resid[:, w - 26 :] = 0.0
         yy, xx = np.indices((h, w))
-        stage_x_map = -(xx - w / 2.0) * px_m
-        stage_y_map = sy_ov - (yy - h / 2.0) * px_m
+        du_px = xx - w / 2.0
+        dv_px = yy - h / 2.0
+        c_r, s_r = math.cos(srot_rad), math.sin(srot_rad)
+        stage_x_map = (-du_px * c_r - dv_px * s_r) * px_m
+        stage_y_map = sy_ov + (du_px * s_r - dv_px * c_r) * px_m
         resid[(np.abs(stage_x_map) > 565e-6) | (np.abs(stage_y_map) > 565e-6)] = 0.0
 
         # Extract top local compact maxima
@@ -361,6 +367,7 @@ def _discover_loose_particle_waypoints(
                 float(ax) * (DEFAULT_IMAGE_WIDTH / w),
                 float(ay) * (DEFAULT_IMAGE_HEIGHT / h),
                 mag=100.0,
+                srot_rad=srot_rad,
             )
             sx, sy = clamp_stage(dx, sy_ov + dy)
             # Measure local compact area around peak to downrank 1-px crosshair streaks
@@ -455,37 +462,62 @@ class DefectHuntAgent:
     ) -> HuntResult:
         """Measure pillar sidewall taper angle [rad] using tilted side-profile imaging."""
         controls, ro = self._prepare_session_geometry(session, caps, prefer_detector="etd", keep_tilt=False)
+        # Proactive low landing energy (1.5 kV) prevents dielectric charging at high mag/tilt
+        if caps.can_set("hv"):
+            safe_set(session, caps, hv=1500.0)
         safe_set(session, caps, stageX=0.0, stageY=0.0, mag=120.0, res="512x384", dwell=1e-6)
         ov_frame, _ = session.acquire()
-        wps = _discover_roi_waypoints(ov_frame, mag_120x=120.0, brief=brief, coarse_mag=1500.0)
+        rotation = _image_rotation(session, ro)
+        wps = _discover_roi_waypoints(
+            ov_frame, mag_120x=120.0, brief=brief, coarse_mag=1500.0, srot_rad=rotation
+        )
         tx, ty = (wps[0].x_m, wps[0].y_m) if wps else (-225e-6, 0.0)
 
-        # Scan inside test square flat first to locate dense pillars (avoiding blank strip)
-        safe_set(session, caps, stageX=tx, stageY=ty, mag=2500.0, res="512x384", dwell=1e-6)
-        flat_frame, _ = session.acquire()
-        g_flat = to_float_grayscale(flat_frame, crop_hud=True)
-        row_energy = np.std(g_flat, axis=1)
-        best_v = float(np.argmax(ndimage.uniform_filter1d(row_energy, size=48)))
-        _, dy_p = pixel_to_stage_delta(g_flat.shape[1] / 2.0, best_v, mag=2500.0, image_width=g_flat.shape[1], image_height=g_flat.shape[0])
-        ty = clamp_stage(tx, ty + dy_p)[1]
-
-        # Tilt to ~40 deg (0.70 rad), verify pillar band at 5000x, mitigate charging, then 15 kx
+        # Tilt first at 500x (254 um HFW) and re-center the square directly under tilt (tilt shifts stageY & stageX)
         tilt_rad = 0.70
-        safe_set(session, caps, stageX=tx, stageY=ty, tilt=tilt_rad, mag=5000.0, res="512x384", dwell=1.5e-6)
-        tilt5k, ro_5k = session.acquire()
-        ro_5k, _ = ensure_uncharged(session, caps, ro_5k, preferred_detector="etd")
-        g5 = to_float_grayscale(tilt5k, crop_hud=True)
-        r_e5 = ndimage.uniform_filter1d(np.std(g5, axis=1), size=48)
-        best_v5 = float(np.argmax(r_e5))
-        _, dy_t = pixel_to_stage_delta(
-            g5.shape[1] / 2.0, best_v5, mag=5000.0, image_width=g5.shape[1], image_height=g5.shape[0]
-        )
-        ty = clamp_stage(tx, ty + dy_t)[1]
+        safe_set(session, caps, stageX=tx, stageY=ty, tilt=tilt_rad, mag=500.0, res="512x384", dwell=1.5e-6)
+        tilt500, _ = session.acquire()
+        g500 = ndimage.median_filter(to_float_grayscale(tilt500, crop_hud=True), size=3)
+        sm500 = ndimage.gaussian_filter(g500, sigma=1.5)
+        sq_thr = 0.5 * (float(np.percentile(sm500, 25.0)) + float(np.percentile(sm500, 85.0)))
+        lbl5, n5 = ndimage.label(sm500 >= sq_thr)
+        best_sq: tuple[float, float, float] | None = None
+        for idx in range(1, n5 + 1):
+            ys5, xs5 = np.where(lbl5 == idx)
+            area5 = float(len(ys5))
+            # Square at 500x is ~220x170 px (vs metalens arc touching left border)
+            if 1000.0 <= area5 <= 80000.0 and int(xs5.min()) > int(0.35 * g500.shape[1]):
+                fill5 = area5 / max(1.0, float((xs5.max() - xs5.min() + 1) * (ys5.max() - ys5.min() + 1)))
+                score5 = area5 * fill5
+                if best_sq is None or score5 > best_sq[0]:
+                    best_sq = (score5, float(xs5.mean()), float(ys5.mean()))
+        if best_sq is not None:
+            dx_sq, dy_sq = pixel_to_stage_delta(
+                best_sq[1] * (DEFAULT_IMAGE_WIDTH / g500.shape[1]),
+                best_sq[2] * (DEFAULT_IMAGE_HEIGHT / g500.shape[0]),
+                mag=500.0,
+                srot_rad=rotation,
+            )
+            tx, ty = clamp_stage(tx + dx_sq, ty + dy_sq)
 
+        # Center dense pillar rows inside tilted test square at 2500x -> 5000x
+        safe_set(session, caps, stageX=tx, stageY=ty, mag=2500.0, res="512x384", dwell=1.5e-6)
+        tilt2k, ro_2k = session.acquire()
+        ro_2k, _ = ensure_uncharged(session, caps, ro_2k, preferred_detector="etd")
+        g2k = to_float_grayscale(tilt2k, crop_hud=True)
+        r_e2 = ndimage.uniform_filter1d(np.std(g2k, axis=1), size=48)
+        best_v2 = float(np.argmax(r_e2))
+        dx_t, dy_t = pixel_to_stage_delta(
+            g2k.shape[1] / 2.0, best_v2, mag=2500.0, srot_rad=rotation, image_width=g2k.shape[1], image_height=g2k.shape[0]
+        )
+        tx, ty = clamp_stage(tx + dx_t, ty + dy_t)
+
+        # Zoom to 15 kx and sweep focus +/-250 um around wd (tilt shifts focus ~100 um)
         safe_set(session, caps, stageX=tx, stageY=ty, mag=15000.0, res="512x384", dwell=1.5e-6)
         _, ro_15k = session.acquire()
         ro_15k, _ = ensure_uncharged(session, caps, ro_15k, preferred_detector="etd")
-        alignment = self.calibrator.align_column(session, init_readouts=ro_15k, caps=caps)
+        tilt_cal = ColumnCalibrator(focus_span_m=0.25e-3, focus_points=7, stig_span=0.06, stig_points=3)
+        alignment = tilt_cal.align_column(session, init_readouts=ro_15k, caps=caps)
         safe_set(
             session,
             caps,
@@ -617,7 +649,7 @@ class DefectHuntAgent:
         )
         if self.config.use_overview_roi and is_loose_particle and caps.allowed_controls is not None:
             waypoints = _discover_loose_particle_waypoints(
-                session, caps, wd=alignment.focus_m, prefer_detector=plan_det
+                session, caps, wd=alignment.focus_m, prefer_detector=plan_det, srot_rad=rotation
             )
             tiles_scanned += 2
             if waypoints:
@@ -629,7 +661,9 @@ class DefectHuntAgent:
             safe_set(session, caps, stageX=0.0, stageY=0.0, mag=120.0, res="512x384", dwell=1e-6)
             ov_frame, _ = session.acquire()
             tiles_scanned += 1
-            waypoints = _discover_roi_waypoints(ov_frame, mag_120x=120.0, brief=brief, coarse_mag=coarse_mag)
+            waypoints = _discover_roi_waypoints(
+                ov_frame, mag_120x=120.0, brief=brief, coarse_mag=coarse_mag, srot_rad=rotation
+            )
 
         if not waypoints:
             waypoints = self.explorer.generate_spiral_waypoints(mag=coarse_mag, max_radius_m=520e-6)

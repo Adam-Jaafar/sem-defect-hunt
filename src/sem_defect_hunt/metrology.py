@@ -79,34 +79,65 @@ def measure_feature(
     # 1b. Side length of a flat unetched square (e.g., flat film region inside patterned metalens)
     if any(k in text for k in ("unetched", "flat film", "side length", "square")):
         clean = ndimage.median_filter(gray, size=3)
-        sm = ndimage.gaussian_filter(clean, sigma=0.8)
-        lmean = ndimage.uniform_filter(sm, size=9)
-        lsq = ndimage.uniform_filter(sm * sm, size=9)
-        # Local variance scales linearly across the flat/pillar boundary -> 50% var threshold has zero edge bias!
+        scale = w / float(DEFAULT_IMAGE_WIDTH)
+        sm = ndimage.gaussian_filter(clean, sigma=max(0.9, 1.8 * scale))
+        win = max(7, int(13 * scale) | 1)
+        lmean = ndimage.uniform_filter(sm, size=win)
+        lsq = ndimage.uniform_filter(sm * sm, size=win)
+        # Local variance scales linearly across the flat/pillar boundary -> 50% var threshold has zero edge bias
         lvar = np.maximum(0.0, lsq - lmean * lmean)
         margin_x, margin_y = max(12, w // 20), max(12, h // 20)
         inner = lvar[margin_y : h - margin_y, margin_x : w - margin_x]
         p_lo, p_hi = float(np.percentile(inner, 10.0)), float(np.percentile(inner, 80.0))
-        thr = p_lo + 0.50 * max(1e-3, p_hi - p_lo)
-        raw_mask = ndimage.binary_fill_holes(lvar <= thr)
-        mask = ndimage.binary_opening(raw_mask, iterations=1)
+        pil_med = float(np.percentile(inner, 65.0))
+        thr_init = max(p_lo + 0.62 * max(1e-3, p_hi - p_lo), 0.72 * pil_med)
+        raw_mask = ndimage.binary_closing(lvar <= thr_init, iterations=max(1, int(2 * scale)))
+        raw_mask = ndimage.binary_fill_holes(raw_mask)
+        mask = ndimage.binary_opening(raw_mask, iterations=max(1, int(2 * scale)))
         labels, n_lbl = ndimage.label(mask)
         if n_lbl > 0:
             cy, cx = h / 2.0, w / 2.0
             best_side = 0.0
             best_score = -1.0
-            for lbl in range(1, n_lbl + 1):
-                ys, xs = np.where(labels == lbl)
-                area = float(len(ys))
-                if area < 400.0:
-                    continue
-                dist = float(np.hypot(ys.mean() - cy, xs.mean() - cx))
-                score = area / (1.0 + dist * 0.08)
-                if score > best_score:
-                    best_score = score
-                    side_area = float(np.sqrt(area))
-                    side_bbox = 0.5 * float((xs.max() - xs.min() + 1) + (ys.max() - ys.min() + 1))
-                    best_side = 0.5 * (side_area + side_bbox)
+            for allow_edge in (False, True):
+                for lbl in range(1, n_lbl + 1):
+                    ys, xs = np.where(labels == lbl)
+                    area = float(len(ys))
+                    if area < 400.0:
+                        continue
+                    touches_border = int(xs.min()) <= 2 or int(xs.max()) >= w - 3 or int(ys.min()) <= 2 or int(ys.max()) >= h - 3
+                    if touches_border and not allow_edge:
+                        continue
+                    bw = float(xs.max() - xs.min() + 1)
+                    bh = float(ys.max() - ys.min() + 1)
+                    fill_ratio = area / max(1.0, bw * bh)
+                    if fill_ratio < 0.55 and not allow_edge:
+                        continue
+                    dist = float(np.hypot(ys.mean() - cy, xs.mean() - cx))
+                    score = area * fill_ratio / (1.0 + dist * 0.08)
+                    if score > best_score:
+                        best_score = score
+                        # Refine boundary once using actual inside-flat vs surrounding-pillar variance
+                        yc, xc = int(ys.mean()), int(xs.mean())
+                        r_in = max(4, int(0.25 * min(bw, bh)))
+                        var_in = float(np.median(lvar[max(0, yc - r_in) : min(h, yc + r_in), max(0, xc - r_in) : min(w, xc + r_in)]))
+                        ring = ndimage.binary_dilation(labels == lbl, iterations=max(6, int(14 * scale))) & (~ndimage.binary_dilation(labels == lbl, iterations=max(2, int(4 * scale))))
+                        var_out = float(np.median(lvar[ring])) if np.any(ring) else p_hi
+                        if var_out > var_in * 1.15:
+                            ref_mask = ndimage.binary_fill_holes(lvar <= 0.5 * (var_in + var_out))
+                            ref_lbl, n_ref = ndimage.label(ndimage.binary_opening(ref_mask, iterations=1))
+                            if n_ref > 0 and ref_lbl[yc, xc] > 0:
+                                rys, rxs = np.where(ref_lbl == ref_lbl[yc, xc])
+                                r_area = float(len(rys))
+                                r_bw = float(rxs.max() - rxs.min() + 1)
+                                r_bh = float(rys.max() - rys.min() + 1)
+                                best_side = 0.5 * (float(np.sqrt(r_area)) + 0.5 * (r_bw + r_bh))
+                                continue
+                        side_area = float(np.sqrt(area))
+                        side_bbox = 0.5 * (bw + bh)
+                        best_side = 0.5 * (side_area + side_bbox)
+                if best_side > 0.0:
+                    break
             if best_side > 0.0:
                 return MetrologyResult(
                     value_m=best_side * px_m,

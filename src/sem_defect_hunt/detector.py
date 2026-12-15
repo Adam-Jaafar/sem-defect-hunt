@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 import numpy as np
 from scipy import ndimage
 
 from .kinematics import DEFAULT_IMAGE_HEIGHT, DEFAULT_IMAGE_WIDTH, pixel_to_stage_delta
+from .line_operators import compute_line_response_map
 from .metrics import to_float_grayscale
 
 
@@ -269,11 +271,12 @@ class DefectDetector:
         """Detect flat unetched/missing-pillar square patches strictly inside high-texture pillar arrays."""
         gray = to_float_grayscale(frame, crop_hud=True)
         clean = ndimage.median_filter(gray, size=3)
-        sm = ndimage.gaussian_filter(clean, sigma=0.9)
         h, w = gray.shape
         scale = w / float(DEFAULT_IMAGE_WIDTH)
-        lmean = ndimage.uniform_filter(sm, size=9)
-        lsq = ndimage.uniform_filter(sm * sm, size=9)
+        sm = ndimage.gaussian_filter(clean, sigma=max(1.2, 2.2 * scale))
+        win = max(7, int(17 * scale) | 1)
+        lmean = ndimage.uniform_filter(sm, size=win)
+        lsq = ndimage.uniform_filter(sm * sm, size=win)
         lvar = np.maximum(0.0, lsq - lmean * lmean)
 
         mx = min(24, w // 12)
@@ -281,48 +284,88 @@ class DefectDetector:
         inner = lvar[my : h - my, mx : w - mx]
         high_tex = float(np.percentile(inner, 80.0)) if inner.size else float(np.percentile(lvar, 80.0))
         low_tex = float(np.percentile(inner, 10.0)) if inner.size else float(np.percentile(lvar, 10.0))
-        if high_tex <= max(25.0, low_tex * 2.0):
+        if high_tex <= max(12.0, low_tex * 1.45):
             return None, np.zeros_like(gray)
 
         # Isolate only the largest filled textured array (e.g. circular metalens) and erode rim to reject outer substrate
-        tex_raw = lvar >= 0.35 * high_tex
-        tex_closed = ndimage.binary_closing(tex_raw, iterations=max(2, int(5 * scale)))
+        tex_raw = lvar >= 0.45 * high_tex
+        tex_closed = ndimage.binary_closing(tex_raw, iterations=max(2, int(6 * scale)))
         lbl_t, n_t = ndimage.label(tex_closed)
         if n_t == 0:
             return None, np.zeros_like(gray)
         sizes = [int(np.sum(lbl_t == idx)) for idx in range(1, n_t + 1)]
         largest_lbl = 1 + int(np.argmax(sizes))
         disk_mask = ndimage.binary_fill_holes(lbl_t == largest_lbl)
-        disk_eroded = ndimage.binary_erosion(disk_mask, iterations=max(8, int(18 * scale)))
+        erode_px = max(8, int(22 * scale))
+        disk_eroded = ndimage.binary_erosion(disk_mask, iterations=erode_px)
+        # If textured circle spans frame edges (e.g. clipped view), also erode away from image borders
+        if float(np.mean(tex_raw)) < 0.65:
+            disk_eroded[:erode_px, :] = False
+            disk_eroded[h - erode_px :, :] = False
+            disk_eroded[:, :erode_px] = False
+            disk_eroded[:, w - erode_px :] = False
         if int(np.sum(disk_eroded)) < 200:
             disk_eroded = disk_mask
 
-        flat_score = np.maximum(0.0, high_tex - lvar) * disk_eroded.astype(np.float64)
+        disk_vals_var = lvar[disk_eroded]
+        pil_med_var = float(np.median(disk_vals_var)) if disk_vals_var.size else high_tex
+        flat_score = np.maximum(0.0, pil_med_var - lvar) * disk_eroded.astype(np.float64)
         flat_score[:my, :] = 0.0
         flat_score[h - my :, :] = 0.0
         flat_score[:, :mx] = 0.0
         flat_score[:, w - mx :] = 0.0
 
-        smooth = ndimage.gaussian_filter(flat_score, sigma=max(2.0, 6.0 * scale))
-        ay, ax = np.unravel_index(np.argmax(smooth), smooth.shape)
-        peak = float(smooth[ay, ax])
-        if peak <= 1e-6:
-            return None, smooth
-        disk_vals = smooth[disk_eroded]
+        # Prefer compact rectangular low-variance holes strictly inside disk_eroded
+        hole_mask = disk_eroded & (lvar <= 0.74 * pil_med_var) & (flat_score > 0.0)
+        hole_mask = ndimage.binary_closing(hole_mask, iterations=max(1, int(3 * scale)))
+        hole_mask = ndimage.binary_fill_holes(hole_mask)
+        hole_mask = ndimage.binary_opening(hole_mask, iterations=max(1, int(2 * scale)))
+        h_lbls, n_h = ndimage.label(hole_mask)
+        best_hole: tuple[float, float, float, float, float] | None = None
+        min_hole_area = max(60.0, 220.0 * scale * scale)
+        disk_vals = flat_score[disk_eroded]
         bg_med = float(np.median(disk_vals)) if disk_vals.size else 1.0
-        snr = peak / (bg_med + 1e-6)
-        above_half = smooth >= 0.5 * peak
-        lbls, _ = ndimage.label(above_half)
-        pmask = lbls == lbls[ay, ax]
-        wts = smooth * pmask
-        wsum = float(np.sum(wts))
-        if wsum > 0.0:
-            yy_i, xx_i = np.indices(smooth.shape)
-            cy = float(np.sum(yy_i * wts) / wsum)
-            cx = float(np.sum(xx_i * wts) / wsum)
+        for h_idx in range(1, n_h + 1):
+            ys_h, xs_h = np.where(h_lbls == h_idx)
+            area_h = float(len(ys_h))
+            if area_h < min_hole_area:
+                continue
+            bw_h = float(xs_h.max() - xs_h.min() + 1)
+            bh_h = float(ys_h.max() - ys_h.min() + 1)
+            fill_ratio = area_h / max(1.0, bw_h * bh_h)
+            aspect = max(bw_h, bh_h) / max(1.0, min(bw_h, bh_h))
+            if fill_ratio < 0.55 or aspect > 1.85:
+                continue
+            mean_flat = float(np.mean(flat_score[ys_h, xs_h]))
+            score_h = area_h * fill_ratio * mean_flat
+            if best_hole is None or score_h > best_hole[0]:
+                cx_h = float(np.mean(xs_h))
+                cy_h = float(np.mean(ys_h))
+                best_hole = (score_h, cx_h, cy_h, mean_flat, math.sqrt(area_h) * (DEFAULT_IMAGE_WIDTH / float(w)))
+
+        smooth = ndimage.gaussian_filter(flat_score, sigma=max(2.0, 6.0 * scale))
+        if best_hole is not None:
+            _, cx, cy, peak, span_px = best_hole
+            snr = peak / (bg_med + 1e-6)
         else:
-            cx, cy = float(ax), float(ay)
-        span_px = float(np.sqrt(np.sum(pmask))) * (DEFAULT_IMAGE_WIDTH / float(w))
+            ay, ax = np.unravel_index(np.argmax(smooth), smooth.shape)
+            peak = float(smooth[ay, ax])
+            if peak <= 1e-6:
+                return None, smooth
+            snr = peak / (bg_med + 1e-6)
+            above_half = smooth >= 0.5 * peak
+            lbls, _ = ndimage.label(above_half)
+            pmask = lbls == lbls[ay, ax]
+            wts = smooth * pmask
+            wsum = float(np.sum(wts))
+            if wsum > 0.0:
+                yy_i, xx_i = np.indices(smooth.shape)
+                cy = float(np.sum(yy_i * wts) / wsum)
+                cx = float(np.sum(xx_i * wts) / wsum)
+            else:
+                cx, cy = float(ax), float(ay)
+            span_px = float(np.sqrt(np.sum(pmask))) * (DEFAULT_IMAGE_WIDTH / float(w))
+
         u_ref = cx * (DEFAULT_IMAGE_WIDTH / float(w))
         v_ref = cy * (DEFAULT_IMAGE_HEIGHT / float(h))
         dx, dy = pixel_to_stage_delta(u_ref, v_ref, mag=mag, srot_rad=srot_rad)
@@ -356,15 +399,17 @@ class DefectDetector:
         if hi - lo < 8.0:
             return None, np.zeros_like(gray)
         pad_mask = ndimage.binary_fill_holes(sm >= 0.5 * (lo + hi))
-        pad_mask = ndimage.binary_opening(pad_mask, iterations=2)
-        erode_iters = max(6, int(14 * scale))
+        pad_mask = ndimage.binary_opening(pad_mask, iterations=max(2, int(4 * scale)))
+        erode_iters = max(12, int(28 * scale))
         pad_int = ndimage.binary_erosion(pad_mask, iterations=erode_iters)
         if int(np.sum(pad_int)) < 400:
             return None, np.zeros_like(gray)
 
-        # Dark valley response strictly inside eroded contact-pad interior
+        # Dark valley combined with steerable AnalyticLineBank response inside deep pad interior
         local_pad_bg = ndimage.gaussian_filter(sm, sigma=max(5.0, 12.0 * scale))
-        dark_crack = np.maximum(0.0, local_pad_bg - clean) * pad_int.astype(np.float64)
+        dark_valley = np.maximum(0.0, local_pad_bg - clean)
+        line_map = compute_line_response_map(clean)
+        dark_crack = dark_valley * (0.35 + line_map) * pad_int.astype(np.float64)
         smooth = ndimage.gaussian_filter(dark_crack, sigma=max(1.2, 4.0 * scale))
 
         mx = min(24, w // 12)
