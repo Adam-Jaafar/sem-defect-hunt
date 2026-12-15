@@ -1,8 +1,8 @@
-"""Stage 4 end-to-end DefectHuntAgent orchestrating alignment, search, zoom & submit."""
+"""Practice-only SEM alignment, search and localization in the unscored sandbox."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 import numpy as np
@@ -13,13 +13,14 @@ from .explorer import CoarseExplorer
 from .kinematics import clamp_stage, safe_wd_guard
 
 
-class FullSession(Protocol):
-    """Protocol matching `semtwin.Client.start()` / `Client.session()`."""
+class PracticeSession(Protocol):
+    """The sandbox fields and operations used by this agent."""
+
+    challenge: None
 
     def set(self, **controls: Any) -> Any: ...
     def wait(self, seconds: float) -> Any: ...
     def acquire(self) -> tuple[np.ndarray, dict[str, Any]]: ...
-    def submit(self, **kwargs: Any) -> dict[str, Any]: ...
 
 
 @dataclass(frozen=True)
@@ -41,17 +42,19 @@ class HuntConfig:
 class HuntResult:
     """Outcome summary returned by `DefectHuntAgent.run_locate_task`."""
 
-    submitted: bool
     stage_x_m: float
     stage_y_m: float
     alignment: AlignmentResult
     candidate: AnomalyCandidate | None
-    submission_response: dict[str, Any] | None
     tiles_scanned: int
+    passes_quality_check: bool = False
+    # Read-only compatibility fields for callers that inspect old results.
+    submitted: bool = field(default=False, init=False)
+    submission_response: None = field(default=None, init=False)
 
 
 class DefectHuntAgent:
-    """Unified 4-stage agent replacing locked Auto actions on the Virtual SEM."""
+    """Localize in a sandbox and return the candidate for review."""
 
     def __init__(
         self,
@@ -65,8 +68,13 @@ class DefectHuntAgent:
         self.explorer = explorer or CoarseExplorer()
         self.detector = detector or DefectDetector()
 
-    def run_locate_task(self, session: FullSession, brief: str = "") -> HuntResult:
-        """Execute Stage 1 (Align) -> Stage 2 (Sweep) -> Stage 3 (Detect) -> Stage 4 (Zoom/Submit)."""
+    def run_locate_task(self, session: PracticeSession, brief: str = "") -> HuntResult:
+        """Align, sweep, detect and zoom. Only sandbox sessions are accepted."""
+        # semtwin.Session.challenge is None only for a sandbox. Refuse missing
+        # metadata and even an empty challenge description before any action.
+        if getattr(session, "challenge", ...) is not None:
+            raise PermissionError("Practice only. Open a sandbox with Client.session().")
+
         det_mode = select_detector_for_brief(brief)
         session.set(detector=det_mode, mag=self.config.coarse_mag)
         frame0, ro0 = session.acquire()
@@ -101,16 +109,14 @@ class DefectHuntAgent:
 
         if best_cand is None:
             return HuntResult(
-                submitted=False,
                 stage_x_m=0.0,
                 stage_y_m=0.0,
                 alignment=alignment,
                 candidate=None,
-                submission_response=None,
                 tiles_scanned=tiles_scanned,
             )
 
-        # Stage 4: Center, zoom >= 15 px, fine-focus, re-center, and submit once
+        # Stage 4 centers the candidate and leaves the image available for inspection.
         cur_x, cur_y = best_pos
         session.set(
             stageX=cur_x,
@@ -125,24 +131,14 @@ class DefectHuntAgent:
         final_x, final_y = clamp_stage(cur_x + refined.delta_stage_x_m, cur_y + refined.delta_stage_y_m)
         session.set(stageX=final_x, stageY=final_y)
 
-        if refined.approx_span_px < self.config.min_target_span_px and refined.snr < 2.5:
-            return HuntResult(
-                submitted=False,
-                stage_x_m=final_x,
-                stage_y_m=final_y,
-                alignment=alignment,
-                candidate=refined,
-                submission_response=None,
-                tiles_scanned=tiles_scanned,
-            )
-
-        resp = session.submit(x=final_x, y=final_y)
         return HuntResult(
-            submitted=True,
             stage_x_m=final_x,
             stage_y_m=final_y,
             alignment=alignment,
             candidate=refined,
-            submission_response=resp,
             tiles_scanned=tiles_scanned,
+            passes_quality_check=(
+                refined.approx_span_px >= self.config.min_target_span_px
+                or refined.snr >= 2.5
+            ),
         )
