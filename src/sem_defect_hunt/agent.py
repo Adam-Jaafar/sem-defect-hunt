@@ -33,6 +33,22 @@ from .session_utils import (
 from .vlm_gemini import GeminiSEMVerifier
 
 
+def _image_rotation(session: Any, readouts: dict[str, Any]) -> float:
+    """Rotation [rad] between stage axes and image axes: scan rotation srot + stage rotation rot.
+
+    Both rotate the image (sandbox, mems, 2026-12-15). srot is a control, not a read-out: the
+    live readouts() has no srot key, so it is read from the controls (session.get()). rot is in
+    readouts()["stage"]["rot"].
+    """
+    if "srot" in readouts:
+        srot = float(readouts["srot"])
+    else:
+        getter = getattr(session, "get", None)
+        srot = float(getter().get("srot", 0.0)) if callable(getter) else 0.0
+    rot = float((readouts.get("stage") or {}).get("rot", 0.0))
+    return srot + rot
+
+
 class FullSession(Protocol):
     """Protocol matching `semtwin.Client.start()` / `Client.session()`."""
 
@@ -552,6 +568,9 @@ class DefectHuntAgent:
         controls, ro = self._prepare_session_geometry(session, caps, prefer_detector=plan_det)
         coarse_mag, coarse_res, verify_mag = _choose_search_profile(brief, self.config)
 
+        # Compute actual image rotation (srot + stage rot) after Stage 0 reset in case rot/srot are locked
+        rotation = _image_rotation(session, ro)
+
         # Stage 1 (Skip blind pre-alignment on live server where stage.wd & stig=0 are anchored)
         wd_init = extract_focus_wd(controls, ro)
         if self.config.pre_align:
@@ -632,8 +651,7 @@ class DefectHuntAgent:
             safe_set(session, caps, stageX=wp.x_m, stageY=wp.y_m)
             frame, ro = session.acquire()
             tiles_scanned += 1
-            srot = float(controls.get("srot", ro.get("srot", 0.0)))
-            cand, _ = self.detector.detect(frame, mag=coarse_mag, srot_rad=srot, brief=brief)
+            cand, _ = self.detector.detect(frame, mag=coarse_mag, srot_rad=rotation, brief=brief)
             px, py = clamp_stage(wp.x_m + cand.delta_stage_x_m, wp.y_m + cand.delta_stage_y_m)
             size_weight = min(3.0, max(cand.approx_span_px, 4.0) / 10.0) if prefer_large_blob else 1.0
             rank_val = cand.snr * min(cand.score, 80.0) * size_weight
@@ -695,7 +713,7 @@ class DefectHuntAgent:
                 stigY=base_sy,
             )
             mid_frame, mid_ro = session.acquire()
-            mid_cand, _ = self.detector.detect(mid_frame, mag=self.config.mid_mag, brief=brief)
+            mid_cand, _ = self.detector.detect(mid_frame, mag=self.config.mid_mag, srot_rad=rotation, brief=brief)
             cur_x, cur_y = clamp_stage(cand_x + mid_cand.delta_stage_x_m, cand_y + mid_cand.delta_stage_y_m)
 
             safe_set(
@@ -712,7 +730,7 @@ class DefectHuntAgent:
             max_dn = 65535.0 if np.asarray(hi_frame).dtype == np.uint16 else 255.0
             if (hi_rep.p99 - hi_rep.p1) / max_dn < 0.03 and hi_rep.std / max_dn < 0.015 and cand_idx + 1 < len(top_candidates):
                 continue
-            pre_hi, _ = self.detector.detect(hi_frame, mag=verify_mag, brief=brief)
+            pre_hi, _ = self.detector.detect(hi_frame, mag=verify_mag, srot_rad=rotation, brief=brief)
             if pre_hi.snr < 1.6 and cand_idx + 1 < len(top_candidates):
                 continue
 
@@ -729,7 +747,7 @@ class DefectHuntAgent:
                     stigY=alignment.stig_y,
                 )
                 hi_frame, hi_ro = session.acquire()
-                refined, _ = self.detector.detect(hi_frame, mag=verify_mag, brief=brief)
+                refined, _ = self.detector.detect(hi_frame, mag=verify_mag, srot_rad=rotation, brief=brief)
             else:
                 refined = pre_hi
 
