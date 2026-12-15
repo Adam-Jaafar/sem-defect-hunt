@@ -29,6 +29,7 @@ class _SyntheticSEMSession:
     """Offline mock session with physical defocus/astigmatism blur and a hidden defect."""
 
     def __init__(self, target_x_m: float = 120e-6, target_y_m: float = -85e-6) -> None:
+        self.challenge = None
         self.target_x = target_x_m
         self.target_y = target_y_m
         self.true_focus = 0.00992
@@ -85,14 +86,7 @@ class _SyntheticSEMSession:
         return np.clip(img, 0, 255).astype(np.uint8), dict(self.controls)
 
     def submit(self, **kwargs: float) -> dict[str, object]:
-        self.submitted = {k: float(v) for k, v in kwargs.items()}
-        err = float(
-            np.hypot(
-                self.submitted["x"] - self.target_x,
-                self.submitted["y"] - self.target_y,
-            )
-        )
-        return {"correct": err < 5e-6, "error_m": err, "score": 920.0}
+        raise AssertionError("No practice run may call submit()")
 
 
 class TestAlignmentAndDetector(unittest.TestCase):
@@ -137,16 +131,33 @@ class TestAlignmentAndDetector(unittest.TestCase):
         self.assertGreaterEqual(res.focus_m, WD_MIN_SAFE_M)
         self.assertLess(abs(res.focus_m - sess.true_focus), 6e-5)
 
-    def test_end_to_end_agent_finds_and_submits_defect(self) -> None:
+    def test_end_to_end_agent_localizes_without_submitting(self) -> None:
         sess = _SyntheticSEMSession(target_x_m=120e-6, target_y_m=-85e-6)
         agent = DefectHuntAgent(config=HuntConfig(coarse_mag=250.0, verify_mag=6000.0, max_search_tiles=20))
         result = agent.run_locate_task(sess, brief="Locate the particle defect on MEMS shuttle")
 
-        self.assertTrue(result.submitted)
-        self.assertIsNotNone(result.submission_response)
-        self.assertTrue(bool(result.submission_response["correct"]))
+        self.assertFalse(result.submitted)
+        self.assertIsNone(result.submission_response)
+        self.assertIsNone(sess.submitted)
+        self.assertIsNotNone(result.candidate)
+        self.assertTrue(result.passes_quality_check)
         self.assertLess(abs(result.stage_x_m - 120e-6), 5e-6)
         self.assertLess(abs(result.stage_y_m - (-85e-6)), 5e-6)
+
+    def test_rejects_challenge_and_unknown_sessions_before_any_control(self) -> None:
+        agent = DefectHuntAgent()
+        for marker in ("practice-1", {"id": "locate"}, {}, "", False, 0, ...):
+            with self.subTest(challenge=marker):
+                sess = _SyntheticSEMSession(0.0, 0.0)
+                if marker is ...:
+                    del sess.challenge
+                else:
+                    sess.challenge = marker
+                before = sess.controls.copy()
+                with self.assertRaises(PermissionError):
+                    agent.run_locate_task(sess)
+                self.assertEqual(sess.controls, before)
+                self.assertIsNone(sess.submitted)
 
 
 if __name__ == "__main__":
