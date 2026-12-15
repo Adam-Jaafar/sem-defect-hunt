@@ -104,7 +104,9 @@ Frames / focus error / stigmator error:
 | 130 µm | ×1 | 32 / 9.70 µm / 0.043 | 11 / 5.81 µm / 0.058 | 9 / 3.71 µm / 0.028 |
 | 130 µm | ×2 | 32 / 11.97 µm / 0.043 | 12 / 7.45 µm / 0.071 | 9 / 4.76 µm / 0.032 |
 
-With a wide depth of field, the fixed 50 µm refinement step is too small. In that case v1 focuses better than v2, although v2 still focuses better than the provider.
+With a wide depth of field (130 µm), the fixed 150 µm and 50 µm steps are too small. v2's median focus error rises from 1.2 µm to 3.7–4.8 µm, although it is still the lowest of the three methods. Its stigmator tail becomes worse than the provider's: the 90th percentile is 0.171, against 0.129 for the provider (see [report/README.md](../../report/README.md)).
+
+*Correction (15 Dec 2026):* an earlier version of this paragraph said that v1 focuses better than v2 at 130 µm. The table above shows that this is wrong: v1's median focus error is 5.81 and 7.45 µm, against 3.71 and 4.76 µm for v2.
 
 ## 5. Limitations and next steps
 
