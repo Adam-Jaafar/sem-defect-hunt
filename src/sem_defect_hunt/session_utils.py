@@ -27,12 +27,37 @@ def call_with_503_retry(fn: Callable[[], _T], max_attempts: int = 8, base_delay_
 
 
 class RetryingSession:
-    """Transparent proxy around `semtwin.Session` retrying transient HTTP 503 busy errors."""
+    """Proxy around `semtwin.Session` handling 503/timeout retries and fresh post-`set` frame flush."""
+
+    _FLUSH_KEYS = frozenset(
+        {
+            "stageX",
+            "stageY",
+            "mag",
+            "tilt",
+            "rot",
+            "srot",
+            "bsX",
+            "bsY",
+            "focus",
+            "stigX",
+            "stigY",
+            "hv",
+            "detector",
+            "res",
+            "dwell",
+            "lowVac",
+            "pres",
+            "reduced",
+        }
+    )
 
     def __init__(self, inner: Any, max_attempts: int = 8, base_delay_s: float = 2.0) -> None:
         self._inner = inner
         self._max_attempts = max_attempts
         self._base_delay_s = base_delay_s
+        self._dirty = True
+        self._frame_time: float | None = None
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self._inner, name)
@@ -47,13 +72,22 @@ class RetryingSession:
         return self._call(self._inner.get)
 
     def set(self, **values: Any) -> Any:
-        return self._call(lambda: self._inner.set(**values))
+        res = self._call(lambda: self._inner.set(**values))
+        if any(k in self._FLUSH_KEYS for k in values):
+            self._dirty = True
+        if any(k in values for k in ("res", "dwell", "tvScan", "reduced", "rsize")):
+            self._frame_time = None
+        return res
 
     def act(self, name: str) -> Any:
+        self._dirty = True
         return self._call(lambda: self._inner.act(name))
 
     def readouts(self) -> Any:
-        return self._call(self._inner.readouts)
+        ro = self._call(self._inner.readouts)
+        if isinstance(ro, dict) and "frameTime" in ro:
+            self._frame_time = float(ro["frameTime"])
+        return ro
 
     def state(self) -> Any:
         return self._call(self._inner.state)
@@ -62,7 +96,30 @@ class RetryingSession:
         return self._call(lambda: self._inner.wait(seconds))
 
     def acquire(self, *args: Any, **kwargs: Any) -> Any:
-        return self._call(lambda: self._inner.acquire(*args, **kwargs))
+        # On live semtwin sessions, flush >= 2 full frame times after stage/mag/scan changes
+        # because the continuous raster scan buffer can lag one frame immediately after `set()`.
+        if (
+            self._dirty
+            and hasattr(self._inner, "wait")
+            and hasattr(self._inner, "image")
+            and hasattr(self._inner, "readouts")
+        ):
+            ft = self._frame_time
+            if ft is None:
+                ro0 = self.readouts()
+                ft = float(ro0.get("frameTime", 0.35))
+            clock = getattr(self._inner, "clock", None)
+            if isinstance(clock, dict) and clock.get("mode") == "simulated":
+                dt = min(60.0, 2.0 * ft + 0.35)
+                ro = self._call(lambda: self._inner.wait(dt))["readouts"]
+                if isinstance(ro, dict) and "frameTime" in ro:
+                    self._frame_time = float(ro["frameTime"])
+                img = self._call(self._inner.image)
+                self._dirty = False
+                return img, ro
+        res = self._call(lambda: self._inner.acquire(*args, **kwargs))
+        self._dirty = False
+        return res
 
     def image(self) -> Any:
         return self._call(self._inner.image)

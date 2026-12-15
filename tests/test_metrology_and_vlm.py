@@ -147,6 +147,35 @@ class TestMetrologyAndVLM(unittest.TestCase):
         self.assertAlmostEqual(cand.u, 130.0 * (1024.0 / 256.0), delta=25.0)
         self.assertAlmostEqual(cand.v, 121.0 * (768.0 / 256.0), delta=25.0)
 
+    def test_retrying_session_flushes_frame_after_set(self) -> None:
+        class _LiveMock:
+            clock = {"mode": "simulated", "scale": 1.0}
+
+            def __init__(self) -> None:
+                self.waits: list[float] = []
+
+            def set(self, **kw) -> dict:
+                return {"ok": True}
+
+            def readouts(self) -> dict:
+                return {"frameTime": 0.5, "t": 1.0}
+
+            def wait(self, sec: float) -> dict:
+                self.waits.append(sec)
+                return {"readouts": {"frameTime": 0.5, "t": 1.0 + sec}}
+
+            def image(self) -> np.ndarray:
+                return np.ones((8, 8), dtype=np.uint16)
+
+            def acquire(self):
+                raise AssertionError("should use wait(2*ft+0.35)+image when dirty")
+
+        raw = _LiveMock()
+        proxy = RetryingSession(raw)
+        img, _ = proxy.acquire()
+        self.assertEqual(img.shape, (8, 8))
+        self.assertAlmostEqual(raw.waits[-1], 1.35, places=6)
+
 
 if __name__ == "__main__":
     unittest.main()

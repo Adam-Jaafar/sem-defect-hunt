@@ -23,6 +23,7 @@ from .kinematics import (
 from .metrology import MetrologyResult, measure_feature
 from .metrics import analyze_image_quality, to_float_grayscale
 from .session_utils import (
+    RetryingSession,
     SessionCapabilities,
     compatible_detector,
     ensure_uncharged,
@@ -568,6 +569,13 @@ class DefectHuntAgent:
 
     def run_task(self, session: FullSession, challenge_meta: dict[str, Any] | None = None) -> HuntResult:
         """Unified entrypoint dispatching `locate`, `measure`, or `align` tasks."""
+        if (
+            not isinstance(session, RetryingSession)
+            and hasattr(session, "image")
+            and hasattr(session, "readouts")
+            and hasattr(session, "wait")
+        ):
+            session = RetryingSession(session)
         meta = challenge_meta or {}
         brief = str(meta.get("brief", ""))
         specimen = str(meta.get("specimen", ""))
@@ -705,6 +713,7 @@ class DefectHuntAgent:
                 break
 
         # Stage 3b: Gather zoomed crops for optional Gemini Vision candidate disambiguation
+        eff_mid_mag = min(self.config.mid_mag, max(600.0, 0.7 * verify_mag))
         used_gemini = plan_used_gemini
         base_focus = safe_wd_guard(alignment.focus_m)
         base_sx, base_sy = alignment.stig_x, alignment.stig_y
@@ -716,7 +725,7 @@ class DefectHuntAgent:
                     caps,
                     stageX=cx,
                     stageY=cy,
-                    mag=self.config.mid_mag,
+                    mag=eff_mid_mag,
                     res=self.config.verify_res,
                     dwell=self.config.coarse_dwell_s,
                     focus=base_focus,
@@ -739,7 +748,7 @@ class DefectHuntAgent:
                 caps,
                 stageX=cand_x,
                 stageY=cand_y,
-                mag=self.config.mid_mag,
+                mag=eff_mid_mag,
                 res=self.config.verify_res,
                 dwell=self.config.coarse_dwell_s,
                 focus=base_focus,
@@ -747,7 +756,7 @@ class DefectHuntAgent:
                 stigY=base_sy,
             )
             mid_frame, mid_ro = session.acquire()
-            mid_cand, _ = self.detector.detect(mid_frame, mag=self.config.mid_mag, srot_rad=rotation, brief=brief)
+            mid_cand, _ = self.detector.detect(mid_frame, mag=eff_mid_mag, srot_rad=rotation, brief=brief)
             cur_x, cur_y = clamp_stage(cand_x + mid_cand.delta_stage_x_m, cand_y + mid_cand.delta_stage_y_m)
 
             safe_set(
