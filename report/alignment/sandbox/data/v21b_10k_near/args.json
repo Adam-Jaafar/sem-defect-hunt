@@ -1,0 +1,27 @@
+{
+ "specimens": [
+  "cpu",
+  "mems",
+  "pic"
+ ],
+ "seed": 11,
+ "trials": 5,
+ "mag": 10000.0,
+ "settle": 0.0,
+ "margin": 0.05,
+ "methods": [
+  "provider",
+  "v21",
+  "v21_np"
+ ],
+ "tag": "v21b_10k_near",
+ "skip_sweeps": true,
+ "defocus_um": [
+  20.0,
+  80.0
+ ],
+ "stig_range": [
+  0.05,
+  0.15
+ ]
+}

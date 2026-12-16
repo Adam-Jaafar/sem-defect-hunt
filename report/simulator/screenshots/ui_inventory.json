@@ -1,0 +1,794 @@
+[
+ {
+  "id": "camOverview",
+  "kind": "button",
+  "text": "Overview",
+  "title": "Whole chamber"
+ },
+ {
+  "id": "camSample",
+  "kind": "button",
+  "text": "Sample",
+  "title": "Zoom to the stub and specimen"
+ },
+ {
+  "id": "maxChamber",
+  "kind": "button",
+  "text": "⤢",
+  "title": "Maximise this view (toggle)"
+ },
+ {
+  "id": "fsChamber",
+  "kind": "button",
+  "text": "⛶",
+  "title": "Full screen this view (toggle)"
+ },
+ {
+  "id": "tbHome",
+  "kind": "button",
+  "text": "⌂ Home",
+  "title": "Move stage to home position [Home]"
+ },
+ {
+  "id": "tbReduced",
+  "kind": "button",
+  "text": "▭ Reduced",
+  "title": "Reduced-area scan for focusing [X]"
+ },
+ {
+  "id": "tbRedDraw",
+  "kind": "button",
+  "text": "⬚ Draw area",
+  "title": "Draw the reduced-area rectangle on the image"
+ },
+ {
+  "id": "tbFreeze",
+  "kind": "button",
+  "text": "❚❚ Freeze",
+  "title": "Freeze / resume the scan [P]"
+ },
+ {
+  "id": "btnHunt",
+  "kind": "button",
+  "text": "◎ Defect hunt",
+  "title": "Start / end a defect hunt on the mounted sample"
+ },
+ {
+  "id": "maxMonitor",
+  "kind": "button",
+  "text": "⤢",
+  "title": "Maximise this view (toggle)"
+ },
+ {
+  "id": "fsMonitor",
+  "kind": "button",
+  "text": "⛶",
+  "title": "Full screen this view (toggle)"
+ },
+ {
+  "id": "tbFloat",
+  "kind": "button",
+  "text": "⧉",
+  "title": "Switch to free floating windows"
+ },
+ {
+  "id": "sideToggle",
+  "kind": "button",
+  "text": "☰",
+  "title": "Show / hide control panel"
+ },
+ {
+  "id": "armX",
+  "kind": "button",
+  "text": "✕",
+  "title": "Stop adjusting this setting"
+ },
+ {
+  "id": "keysToggle",
+  "kind": "button",
+  "text": "⌨ Hotkeys [H]",
+  "title": ""
+ },
+ {
+  "id": "btnCollapseAll",
+  "kind": "button",
+  "text": "⇕",
+  "title": "Collapse / expand all sections on this page"
+ },
+ {
+  "id": "btnTour",
+  "kind": "button",
+  "text": "▶ Tutorial",
+  "title": "Interactive step-by-step walkthroughs"
+ },
+ {
+  "id": "btnConnect",
+  "kind": "button",
+  "text": "⇄ Play on this server",
+  "title": "Play the challenges of a competition server with this same interface"
+ },
+ {
+  "id": "btnConnectOther",
+  "kind": "button",
+  "text": "another server…",
+  "title": "Connect to another competition server"
+ },
+ {
+  "id": "btnSop",
+  "kind": "button",
+  "text": "SOP",
+  "title": "Standard operating procedure with screenshots"
+ },
+ {
+  "id": "btnGuide",
+  "kind": "button",
+  "text": "? Guide",
+  "title": "Full user guide [F1]"
+ },
+ {
+  "id": "btnVent",
+  "kind": "button",
+  "text": "Pump",
+  "title": ""
+ },
+ {
+  "id": "btnLoad",
+  "kind": "button",
+  "text": "Unload sample",
+  "title": ""
+ },
+ {
+  "id": "btnClearDose",
+  "kind": "button",
+  "text": "Clear sample history",
+  "title": "Forget the contamination / charging left by earlier scans"
+ },
+ {
+  "id": "btnBeam",
+  "kind": "button",
+  "text": "Beam On",
+  "title": ""
+ },
+ {
+  "id": "btnAF",
+  "kind": "button",
+  "text": "Auto focus",
+  "title": ""
+ },
+ {
+  "id": "btnSpotView",
+  "kind": "button",
+  "text": "Show beam-spot viewer",
+  "title": "Probe-shape viewer — a training aid, not fitted to every SEM"
+ },
+ {
+  "id": "btnAutoStig",
+  "kind": "button",
+  "text": "Auto stigmator",
+  "title": ""
+ },
+ {
+  "id": "btnDegauss",
+  "kind": "button",
+  "text": "Zero stigmator",
+  "title": ""
+ },
+ {
+  "id": "btnBsZero",
+  "kind": "button",
+  "text": "Beam shift reset",
+  "title": ""
+ },
+ {
+  "id": "btnAC",
+  "kind": "button",
+  "text": "Auto contrast",
+  "title": ""
+ },
+ {
+  "id": "btnAB",
+  "kind": "button",
+  "text": "Auto brightness",
+  "title": ""
+ },
+ {
+  "id": "btnABC",
+  "kind": "button",
+  "text": "ABC",
+  "title": ""
+ },
+ {
+  "id": "btnFreeze",
+  "kind": "button",
+  "text": "Freeze [P]",
+  "title": "Stop scanning and keep the last image"
+ },
+ {
+  "id": "btnCapture",
+  "kind": "button",
+  "text": "Photo · slow scan [Space]",
+  "title": ""
+ },
+ {
+  "id": "btnSave",
+  "kind": "button",
+  "text": "Save PNG",
+  "title": ""
+ },
+ {
+  "id": "btnHome",
+  "kind": "button",
+  "text": "⌂ Home stage [Home]",
+  "title": ""
+ },
+ {
+  "id": "btnDice",
+  "kind": "button",
+  "text": "New",
+  "title": "New random seed"
+ },
+ {
+  "id": "btnAutoLens",
+  "kind": "button",
+  "text": "Auto",
+  "title": ""
+ },
+ {
+  "id": "btnAutoStigC",
+  "kind": "button",
+  "text": "Auto",
+  "title": ""
+ },
+ {
+  "id": "btnAutoSrc",
+  "kind": "button",
+  "text": "Auto",
+  "title": ""
+ },
+ {
+  "id": "btnMisalign",
+  "kind": "button",
+  "text": "Misalign (practice)",
+  "title": "Randomly misalign the source to practise"
+ },
+ {
+  "id": "btnIdent",
+  "kind": "button",
+  "text": "Identify [I]",
+  "title": "Identify the defect in the current image [I]"
+ },
+ {
+  "id": "btnHint",
+  "kind": "button",
+  "text": "Hint",
+  "title": ""
+ },
+ {
+  "id": "btnReveal",
+  "kind": "button",
+  "text": "Reveal",
+  "title": "Give up: drive the stage to this defect"
+ },
+ {
+  "id": "btnLeave",
+  "kind": "button",
+  "text": "⇄ Leave server",
+  "title": "Return to the standalone simulator (your run stays on the server)"
+ },
+ {
+  "id": "btnTheme",
+  "kind": "button",
+  "text": "◐",
+  "title": "Switch light / dark theme"
+ },
+ {
+  "id": "btnAbout",
+  "kind": "button",
+  "text": "About",
+  "title": "About this simulator"
+ },
+ {
+  "id": "huntPopOk",
+  "kind": "button",
+  "text": "OK",
+  "title": ""
+ },
+ {
+  "id": "helpPopClose",
+  "kind": "button",
+  "text": "✕",
+  "title": "Close"
+ },
+ {
+  "id": "helpPopMore",
+  "kind": "button",
+  "text": "Open full guide →",
+  "title": ""
+ },
+ {
+  "id": "tourBack",
+  "kind": "button",
+  "text": "◀ Back",
+  "title": ""
+ },
+ {
+  "id": "tourNext",
+  "kind": "button",
+  "text": "Next ▶",
+  "title": ""
+ },
+ {
+  "id": "tourExit",
+  "kind": "button",
+  "text": "Exit",
+  "title": ""
+ },
+ {
+  "id": "splashClose",
+  "kind": "button",
+  "text": "✕ Close [Esc]",
+  "title": "Close introduction"
+ },
+ {
+  "id": "splashConnect",
+  "kind": "button",
+  "text": "⇄ Play on this server",
+  "title": ""
+ },
+ {
+  "id": "splashConnectOther",
+  "kind": "button",
+  "text": "another server…",
+  "title": ""
+ },
+ {
+  "id": "tabGuide",
+  "kind": "button",
+  "text": "User guide",
+  "title": ""
+ },
+ {
+  "id": "tabSop",
+  "kind": "button",
+  "text": "SOP · operating procedure",
+  "title": ""
+ },
+ {
+  "id": "tabAbout",
+  "kind": "button",
+  "text": "About",
+  "title": ""
+ },
+ {
+  "id": "guideClose",
+  "kind": "button",
+  "text": "✕ Close [Esc]",
+  "title": "Close guide"
+ },
+ {
+  "id": "sopStartTour",
+  "kind": "button",
+  "text": "▶ Start interactive walkthrough",
+  "title": ""
+ },
+ {
+  "id": "vmHi",
+  "kind": "input:radio",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "vmLo",
+  "kind": "input:radio",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "nb-pres",
+  "kind": "input:number",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "in-pres",
+  "kind": "input:range",
+  "text": "Chamber Pressure (LoVac)",
+  "title": ""
+ },
+ {
+  "id": "coatSel",
+  "kind": "select:select-one",
+  "text": "Sputter coating (vented only)",
+  "title": ""
+ },
+ {
+  "id": "nb-spot",
+  "kind": "input:number",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "in-spot",
+  "kind": "input:range",
+  "text": "Spot",
+  "title": ""
+ },
+ {
+  "id": "nb-hv",
+  "kind": "input:number",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "in-hv",
+  "kind": "input:range",
+  "text": "High Voltage",
+  "title": ""
+ },
+ {
+  "id": "nb-mag",
+  "kind": "input:number",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "in-mag",
+  "kind": "input:range",
+  "text": "Magnification [wheel]",
+  "title": ""
+ },
+ {
+  "id": "nb-focus",
+  "kind": "input:number",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "in-focus",
+  "kind": "input:range",
+  "text": "Focus · WD [W/S, right-drag]",
+  "title": ""
+ },
+ {
+  "id": "in-ffine",
+  "kind": "input:range",
+  "text": "Focus fine (mag-scaled jog)",
+  "title": ""
+ },
+ {
+  "id": "nb-stigX",
+  "kind": "input:number",
+  "text": "",
+  "title": "Stigmator X"
+ },
+ {
+  "id": "nb-stigY",
+  "kind": "input:number",
+  "text": "",
+  "title": "Stigmator Y"
+ },
+ {
+  "id": "nb-bsX",
+  "kind": "input:number",
+  "text": "",
+  "title": "Beam shift X"
+ },
+ {
+  "id": "nb-bsY",
+  "kind": "input:number",
+  "text": "",
+  "title": "Beam shift Y"
+ },
+ {
+  "id": "wobble",
+  "kind": "input:checkbox",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "wobbleTV",
+  "kind": "input:checkbox",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "nb-srot",
+  "kind": "input:number",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "in-srot",
+  "kind": "input:range",
+  "text": "Rotation",
+  "title": ""
+ },
+ {
+  "id": "nb-bias",
+  "kind": "input:number",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "in-bias",
+  "kind": "input:range",
+  "text": "Stage Bias",
+  "title": ""
+ },
+ {
+  "id": "bdOn",
+  "kind": "input:checkbox",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "nb-contrast",
+  "kind": "input:number",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "in-contrast",
+  "kind": "input:range",
+  "text": "Contrast",
+  "title": ""
+ },
+ {
+  "id": "nb-brightness",
+  "kind": "input:number",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "in-brightness",
+  "kind": "input:range",
+  "text": "Brightness",
+  "title": ""
+ },
+ {
+  "id": "nb-dwell",
+  "kind": "input:number",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "in-dwell",
+  "kind": "input:range",
+  "text": "Dwell time",
+  "title": ""
+ },
+ {
+  "id": "reduced",
+  "kind": "input:checkbox",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "nb-rsize",
+  "kind": "input:number",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "in-rsize",
+  "kind": "input:range",
+  "text": "Reduced area size",
+  "title": ""
+ },
+ {
+  "id": "labL1",
+  "kind": "input:text",
+  "text": "Data bar label",
+  "title": ""
+ },
+ {
+  "id": "labL2",
+  "kind": "input:text",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "fastMove",
+  "kind": "input:checkbox",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "res",
+  "kind": "select:select-one",
+  "text": "Scan resolution (pixels)",
+  "title": "Pixels in a frame. Fewer pixels: faster frames, less data, a coarser image. The frame time is proportional to the number of pixels."
+ },
+ {
+  "id": "tvScan",
+  "kind": "input:checkbox",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "tvres",
+  "kind": "select:select-one",
+  "text": "TV scan resolution (pixels)",
+  "title": ""
+ },
+ {
+  "id": "nb-stageX",
+  "kind": "input:number",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "in-stageX",
+  "kind": "input:range",
+  "text": "X [drag]",
+  "title": ""
+ },
+ {
+  "id": "nb-stageY",
+  "kind": "input:number",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "in-stageY",
+  "kind": "input:range",
+  "text": "Y [drag]",
+  "title": ""
+ },
+ {
+  "id": "nb-wd",
+  "kind": "input:number",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "in-wd",
+  "kind": "input:range",
+  "text": "Z · WD [↑/↓]",
+  "title": ""
+ },
+ {
+  "id": "nb-rot",
+  "kind": "input:number",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "in-rot",
+  "kind": "input:range",
+  "text": "R · rotation [R/F]",
+  "title": ""
+ },
+ {
+  "id": "nb-tilt",
+  "kind": "input:number",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "in-tilt",
+  "kind": "input:range",
+  "text": "T · tilt [T/G]",
+  "title": ""
+ },
+ {
+  "id": "specimen",
+  "kind": "select:select-one",
+  "text": "Specimen",
+  "title": ""
+ },
+ {
+  "id": "nb-seed",
+  "kind": "input:number",
+  "text": "Random seed (geometry, texture, misalignments, noise)",
+  "title": ""
+ },
+ {
+  "id": "detector",
+  "kind": "select:select-one",
+  "text": "Detector",
+  "title": ""
+ },
+ {
+  "id": "tint",
+  "kind": "select:select-one",
+  "text": "Display colormap",
+  "title": ""
+ },
+ {
+  "id": "alignSel",
+  "kind": "select:select-one",
+  "text": "",
+  "title": "Alignment procedure"
+ },
+ {
+  "id": "nb-apX",
+  "kind": "input:number",
+  "text": "",
+  "title": "Lens align X"
+ },
+ {
+  "id": "nb-apY",
+  "kind": "input:number",
+  "text": "",
+  "title": "Lens align Y"
+ },
+ {
+  "id": "lensMod",
+  "kind": "input:checkbox",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "nb-wamp",
+  "kind": "input:number",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "in-wamp",
+  "kind": "input:range",
+  "text": "Amplitude",
+  "title": ""
+ },
+ {
+  "id": "nb-scX",
+  "kind": "input:number",
+  "text": "",
+  "title": "Stigmator centre X"
+ },
+ {
+  "id": "nb-scY",
+  "kind": "input:number",
+  "text": "",
+  "title": "Stigmator centre Y"
+ },
+ {
+  "id": "smodX",
+  "kind": "input:checkbox",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "smodY",
+  "kind": "input:checkbox",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "nb-gtX",
+  "kind": "input:number",
+  "text": "",
+  "title": "Source tilt X"
+ },
+ {
+  "id": "nb-gtY",
+  "kind": "input:number",
+  "text": "",
+  "title": "Source tilt Y"
+ },
+ {
+  "id": "nb-gsX",
+  "kind": "input:number",
+  "text": "",
+  "title": "Source shift X"
+ },
+ {
+  "id": "nb-gsY",
+  "kind": "input:number",
+  "text": "",
+  "title": "Source shift Y"
+ },
+ {
+  "id": "xover",
+  "kind": "input:checkbox",
+  "text": "",
+  "title": ""
+ },
+ {
+  "id": "srcMod",
+  "kind": "input:checkbox",
+  "text": "",
+  "title": ""
+ }
+]
