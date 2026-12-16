@@ -1,0 +1,144 @@
+{
+ "_about": "Live parameters per hunt (nj policies). Sources: Fable request 01 seed 731 (asic, soimems), real-frame thresholds in lab.recog; one seed only until the seed-7 sessions. hv/spot/contrast/brightness go into the first write: the track starts (3-3.5 kV spot 7) charge the insulator.",
+ "hunt-track-crack": {
+  "policy": "nj_fsm",
+  "params": {
+   "detect_mode": "reffree",
+   "hunt_hv": 5500,
+   "hunt_spot": 5,
+   "hunt_contrast": 60.0,
+   "hunt_brightness": 11.0,
+   "survey_dwell": 1e-06,
+   "survey_res": "1024x768",
+   "pre_focus": true,
+   "survey_mag": 2350.0,
+   "golden_min_snr": 8.0,
+   "survey_points_um": "-462.0,-131.05;-462.0,-90.55;-462.0,-50.05;-462.0,-9.55;-462.0,30.95;-462.0,71.45;-462.0,111.95;-462.0,152.45;-462.0,192.95;-462.0,233.45",
+   "candidate_boxes_um": "-486,-438,-148,250",
+   "pre_focus_away_um": "65,0",
+   "focus_away_fields": 2.5,
+   "focus_away_axis": "x"
+  },
+  "charging": "Request 04 (2026-12-15): asic charges at 5.5 kV spot 5 on every re-exposure (fresh 0.31 -> 0.73 in 5 frames; 9400x second frame 0.94). Survey tiles do not overlap; both focus brackets run on the neighbouring band; the candidate gets one zoom and one verify frame."
+ },
+ "hunt-track-short": {
+  "policy": "nj_fsm",
+  "params": {
+   "detect_mode": "reffree",
+   "hunt_hv": 5500,
+   "hunt_spot": 5,
+   "hunt_contrast": 60.0,
+   "hunt_brightness": 11.0,
+   "survey_dwell": 1e-06,
+   "survey_res": "1024x768",
+   "pre_focus": true,
+   "survey_mag": 2350.0,
+   "golden_min_snr": 8.0,
+   "survey_points_um": "-414.5,-131.05;-414.5,-90.55;-414.5,-50.05;-414.5,-9.55;-414.5,30.95;-414.5,71.45;-414.5,111.95;-414.5,152.45;-414.5,192.95;-414.5,233.45",
+   "candidate_boxes_um": "-437,-392,-148,250",
+   "expected_diam_um": 1.2,
+   "pre_focus_away_um": "-65,0",
+   "focus_away_fields": -2.5,
+   "focus_away_axis": "x"
+  },
+  "charging": "Request 04 (2026-12-15): asic charges at 5.5 kV spot 5 on every re-exposure (fresh 0.31 -> 0.73 in 5 frames; 9400x second frame 0.94). Survey tiles do not overlap; both focus brackets run on the neighbouring band; the candidate gets one zoom and one verify frame."
+ },
+ "hunt-pad-crack": {
+  "policy": "nj_fsm",
+  "params": {
+   "detect_mode": "reffree",
+   "hunt_hv": 5500,
+   "hunt_spot": 5,
+   "hunt_contrast": 60.0,
+   "hunt_brightness": 11.0,
+   "survey_dwell": 1e-06,
+   "survey_res": "1024x768",
+   "pre_focus": true,
+   "survey_mag": 1000.0,
+   "golden_min_snr": 7.0,
+   "survey_points_um": "520.3,250.6;520.3,150.4;520.3,50.4;520.3,-49.6;520.3,-149.5;520.3,-249.7;-520.2,0.6",
+   "candidate_boxes_um": "489.7,550.9,220,281.2;489.7,550.9,119.8,181;489.7,550.9,19.8,81;489.7,550.9,-80.2,-19;489.7,550.9,-180.1,-118.9;489.7,550.9,-280.3,-219.1;-550.8,-489.6,-30,31.2",
+   "focus_away_fields": 1.0,
+   "focus_away_axis": "x_out"
+  }
+ },
+ "hunt-gap-particle": {
+  "policy": "nj_fsm",
+  "params": {
+   "detect_mode": "reffree",
+   "hunt_hv": 5500,
+   "hunt_spot": 5,
+   "hunt_contrast": 60.0,
+   "hunt_brightness": 11.0,
+   "survey_dwell": 1e-06,
+   "survey_res": "1024x768",
+   "pre_focus": true,
+   "survey_mag": 1650.0,
+   "golden_min_snr": 8.0,
+   "survey_points_um": "141.9,-77.9;141.9,-26;141.9,26;141.9,77.9;211.1,-77.9;211.1,-26;211.1,26;211.1,77.9;-211.1,-77.9;-211.1,-26;-211.1,26;-211.1,77.9;-141.9,-77.9;-141.9,-26;-141.9,26;-141.9,77.9",
+   "candidate_boxes_um": "112,241,-100,100;-241,-112,-100,100",
+   "survey2_mag": 2500.0,
+   "survey2_points_um": "130.78,-85.72;176.5,-85.72;222.22,-85.72;130.78,-51.43;176.5,-51.43;222.22,-51.43;130.78,-17.14;176.5,-17.14;222.22,-17.14;130.78,17.15;176.5,17.15;222.22,17.15;130.78,51.44;176.5,51.44;222.22,51.44;130.78,85.72;176.5,85.72;222.22,85.72;-222.22,-85.72;-176.5,-85.72;-130.78,-85.72;-222.22,-51.43;-176.5,-51.43;-130.78,-51.43;-222.22,-17.14;-176.5,-17.14;-130.78,-17.14;-222.22,17.15;-176.5,17.15;-130.78,17.15;-222.22,51.44;-176.5,51.44;-130.78,51.44;-222.22,85.72;-176.5,85.72;-130.78,85.72",
+   "focus_away_fields": 1.5,
+   "focus_away_axis": "x_box"
+  }
+ },
+ "hunt-particle-find": {
+  "policy": "nj_particle",
+  "note": "Fable REPORT 4.1: specimen varies (practice: find on asic, size on soimems; 5.6 um particle). Specimen from the (0,0) overview picks the mask (mems only); survey bse 150x 3x3; size measured in the start detector (etd).",
+  "params": {
+   "survey_mag": 150.0,
+   "survey_points_um": "0,0;-300,-400;0,-400;300,-400;-300,0;300,0;-300,400;0,400;300,400",
+   "survey_detector": "bse",
+   "measure_detector": "same",
+   "specimen_masks": {
+    "mems": "~/nano_jacket/data/live_captures_fable/01_overview/mems_s7::hunt_{det}_m300"
+   }
+  }
+ },
+ "hunt-particle-size": {
+  "policy": "nj_particle",
+  "note": "Fable REPORT 4.1: specimen varies (practice: find on asic, size on soimems; 5.6 um particle). Specimen from the (0,0) overview picks the mask (mems only); survey bse 150x 3x3; size measured in the start detector (etd).",
+  "params": {
+   "survey_mag": 150.0,
+   "survey_points_um": "0,0;-300,-400;0,-400;300,-400;-300,0;300,0;-300,400;0,400;300,400",
+   "survey_detector": "bse",
+   "measure_detector": "start",
+   "specimen_masks": {
+    "mems": "~/nano_jacket/data/live_captures_fable/01_overview/mems_s7::hunt_{det}_m300"
+   }
+  }
+ },
+ "hunt-patch-etched": {
+  "policy": "nj_fsm",
+  "provisional": "Fable babcc57 lens_patch_candidates, tested on Olivia's practice frames only; lens position on our seeds unknown until request 01 metalens. Overview of the whole lens at 150x, then one frame at about 800x on the patch; no focus or stigmator bracket on the patch (every frame there adds charging).",
+  "params": {
+   "detect_mode": "reffree",
+   "survey_mag": 150.0,
+   "survey_points_um": "0,0",
+   "golden_min_snr": 6.5,
+   "hunt_contrast": 40.0,
+   "hunt_brightness": 0.0,
+   "pre_focus": true,
+   "fine_focus_points": 0,
+   "stig_points": 0,
+   "survey_dwell": 1e-06,
+   "auto_level_steps": 4
+  },
+  "note_05": "Request 05 s7/s11: whole lens in the 150x field at (0,0); levelled frames had one non-square candidate at SNR 6.0, so 6.5. Charge drift up to 13.8 um on metalens: answer needs the drift correction."
+ },
+ "hunt-patch-unetched": {
+  "policy": "nj_square",
+  "provisional": "Fable d49aa81/babcc57 measure_square_level; checked on Olivia practice frames only (22.74 um against her accepted 22.77). Lens position on our seeds unknown until a metalens overview.",
+  "params": {
+   "survey_mag": 150.0,
+   "survey_points_um": "0,0",
+   "measure_mag": 800.0,
+   "hunt_contrast": 40.0,
+   "hunt_brightness": 0.0,
+   "pre_focus": true,
+   "auto_level_steps": 4
+  }
+ },
+ "_metalens": "metalens hunts keep the start voltage and spot (the only accepted answer, Olivia, was at them), contrast 40 / brightness 0 and the levelling rule; revise after request 05."
+}

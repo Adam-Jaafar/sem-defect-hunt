@@ -13,3 +13,5 @@ venv/
 *.mkv
 *.avi
 outputs/
+# challenge descriptions (from the server, not published here)
+lab/data/challenges.json
