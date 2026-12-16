@@ -330,7 +330,10 @@ class _Run:
         return int(self.task.action_budget - self.s.actions)
 
     def time_left(self) -> float:
-        return float(min(self.p["max_time_s"], self.task.time_budget_s) - self.s.t)
+        # live sessions also give wall_t: the budget counts wall time (less the server's engine wait), and under
+        # server load it ran 4-7 times the instrument clock (sandbox cone, 2026-12-16); the larger one is used
+        used = max(float(self.s.t), float(getattr(self.s, "wall_t", 0.0)))
+        return float(min(self.p["max_time_s"], self.task.time_budget_s) - used)
 
     def _init_golden(self, session: LabSession, task: TaskInfo, p: dict[str, Any]) -> None:
         from ..recog.golden import GoldenDetector  # noqa: PLC0415

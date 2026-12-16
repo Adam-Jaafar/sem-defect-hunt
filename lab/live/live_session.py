@@ -64,6 +64,12 @@ class LiveLabSession:
             return float(self._t_inst - self._t0_inst)
         return time.time() - self._t0_wall
 
+    @property
+    def wall_t(self) -> float:
+        """Wall-clock seconds since this session object was made. The score and the time budget count wall time
+        minus the server's wait for the engine page, so this is an upper bound of the time that counts."""
+        return time.time() - self._t0_wall
+
     def _clock(self, ro: dict[str, Any] | None) -> None:
         t = (ro or {}).get("t")
         if t is None:

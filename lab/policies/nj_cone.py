@@ -75,6 +75,9 @@ DEFAULTS: dict[str, Any] = {
     "measure_res": "1024x768",
     "measure_dwell": 1e-6,
     "measure_frames": 3,
+    "time_reserve_s": 90.0,        # stop aligning with this much time left (wall or instrument clock, the larger),
+                                   # and measure with what is set: 3 frames took up to 25 s under server load
+    "time_reserve_final_s": 20.0,  # stop measuring with this much left and answer (the prior when nothing was read)
     "focus_walk_fields": 1.0,
     "area_margin_um": 3.0,         # keep the walk this far inside the test area (60 um side: 14 fine frames fit)
     "detector": "bse",             # engine: the secondary electron frame at 30000x on the lattice saturates and
@@ -182,7 +185,8 @@ class _Run(FsmRun):
             ks = np.array(sorted(ks, key=lambda k: (abs(k), k)))   # over the bracket) cannot pose as a slope
         vals = []
         for k in ks:
-            if self.actions_left() <= self.p["reserve_actions"] + int(self.p["measure_frames"]) + 1:
+            if self.actions_left() <= self.p["reserve_actions"] + int(self.p["measure_frames"]) + 1 \
+                    or self.time_left() < self.p["time_reserve_s"]:
                 break
             self.write(phase, **{key: centre + k * step}, **self._walk_next())
             img, ro = self.frame(phase)
@@ -239,7 +243,8 @@ class _Run(FsmRun):
         cx, cy = float(self.c.get("stigX", 0.0)), float(self.c.get("stigY", 0.0))
         best, bv, vals = (cx, cy), -1.0, []
         for i in range(n):
-            if self.actions_left() <= self.p["reserve_actions"] + int(self.p["measure_frames"]) + 1:
+            if self.actions_left() <= self.p["reserve_actions"] + int(self.p["measure_frames"]) + 1 \
+                    or self.time_left() < self.p["time_reserve_s"]:
                 break
             a = 2.0 * math.pi * i / n
             sx, sy = float(np.clip(cx + radius * math.cos(a), -1, 1)), float(np.clip(cy + radius * math.sin(a), -1, 1))
@@ -342,7 +347,7 @@ class _Run(FsmRun):
         if int(p["fine_points"]) >= 3:
             self.w_bracket("focus", float(self.c.get("focus", fc)), p["fine_step_um"] * 1e-6, int(p["fine_points"]))
         for _ in range(int(p["measure_frames"])):
-            if self.actions_left() <= p["reserve_actions"]:
+            if self.actions_left() <= p["reserve_actions"] or self.time_left() < p["time_reserve_final_s"]:
                 break
             self.write("measure", **self._walk_next())
             img, ro = self.frame("measure")
@@ -386,7 +391,8 @@ class _Run(FsmRun):
         ks = np.array(sorted(np.arange(n) - (n - 1) / 2.0, key=lambda k: (abs(k), k)))
         pts = []
         for k in ks:
-            if self.actions_left() <= self.p["reserve_actions"] + int(self.p["measure_frames"]) + 1:
+            if self.actions_left() <= self.p["reserve_actions"] + int(self.p["measure_frames"]) + 1 \
+                    or self.time_left() < self.p["time_reserve_s"]:
                 break
             self.write(phase, **{key: centre + k * step}, **self._walk_next())
             img, ro = self.frame(phase)
@@ -412,7 +418,8 @@ class _Run(FsmRun):
     def measure_area_v2(self, tx: float, ty: float) -> float | None:
         p = self.p
         for mag, step in ((p["focus_mag"], p["focus_step_um"]), (p["measure_mag"], p["measure_step_um"])):
-            if self.actions_left() <= p["reserve_actions"] + int(p["fine_focus_points"]) + int(p["measure_frames"]) + 1:
+            if self.actions_left() <= p["reserve_actions"] + int(p["fine_focus_points"]) + int(p["measure_frames"]) + 1 \
+                    or self.time_left() < p["time_reserve_s"]:
                 break
             self.pending.update(stageX=tx, stageY=ty, mag=float(mag))
             if mag == p["measure_mag"]:
@@ -439,7 +446,7 @@ class _Run(FsmRun):
                 self.stig()
         vals = []
         for _ in range(int(p["measure_frames"])):
-            if self.actions_left() <= p["reserve_actions"]:
+            if self.actions_left() <= p["reserve_actions"] or self.time_left() < p["time_reserve_final_s"]:
                 break
             self.write("measure", **self._walk_next())
             img, ro = self.frame("measure")

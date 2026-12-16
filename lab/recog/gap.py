@@ -149,8 +149,18 @@ def comb_context(gap: np.ndarray, u0: int, v0: int, across: int, pixel_m: float,
         return None
     pos = v0 if across == 0 else u0
     h = int(round(0.5 * window_m / pixel_m))
-    seg = line[max(0, pos - h):pos + h + 1].astype(np.int8)
-    return int(seg[0] + np.count_nonzero(np.diff(seg) == 1))
+
+    def runs(lo: int, hi: int) -> int:
+        seg = line[max(0, lo):max(0, hi)].astype(np.int8)
+        return int(seg[0] + np.count_nonzero(np.diff(seg) == 1)) if len(seg) else 0
+
+    n = runs(pos - h, pos + h + 1)
+    if n < min_runs:
+        # The outermost gap of a comb, or a gap within h of the frame edge, has the comb on one side only:
+        # the centred window then holds too few runs (synthetic grains injected into the sandbox frames,
+        # 2026-12-16: recall 0 there). Look the full window length to each side as well.
+        n = max(n, runs(pos - 2 * h, pos + 1), runs(pos, pos + 2 * h + 1))
+    return n
 
 
 def gap_candidates(frame: np.ndarray, pixel_m: float, size_m: float = 0.5e-6, k_sigma: float = 8.0,

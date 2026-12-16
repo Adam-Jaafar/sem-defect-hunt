@@ -141,6 +141,29 @@ class TestCone(unittest.TestCase):
         r.run()
         self.assertEqual(s.submission["answer"]["value"], nj_cone.DEFAULTS["prior_angle_rad"])
 
+    def test_slow_server_answers_inside_the_budget(self):
+        # sandbox 2026-12-16 under server load: 4-5 s of wall time per frame against 1 s on the instrument
+        # clock (310-530 s of wall time per cone run). With 8 s of wall time per frame, the policy stops
+        # aligning when the wall clock nears the budget and still answers a measured value in time.
+        task = load_tasks()["hunt-cone-angle"]
+        env = FakeEnv(task)
+
+        class Slow(LabSession):
+            @property
+            def wall_t(self):
+                return 8.0 * len(env.trace)
+
+        s = Slow(task, env, TM)
+        r = nj_cone._Run(s, task, dict(nj_cone.DEFAULTS))
+        r._find_area = lambda img, px: types.SimpleNamespace(u=0.0, v=0.0, dx_m=0.0, dy_m=0.0, info={"side_m": 60e-6})
+        r._measure = lambda img, px: types.SimpleNamespace(value=0.118, ok=True, reason="", info={"w1090_m": 43e-9})
+        r._contrast = lambda img, px: 0.5
+        r.run()
+        self.assertIsNotNone(s.submission)
+        self.assertLessEqual(s.wall_t, nj_cone.DEFAULTS["max_time_s"] if "max_time_s" in nj_cone.DEFAULTS else 520.0)
+        self.assertAlmostEqual(s.submission["answer"]["value"], 0.118, places=3)
+        self.assertLess(sum(1 for t in env.trace if t[0] == 30000), 7 + 7 + 7 + 3)
+
     def test_no_area_submits_prior(self):
         s, env, r = self._run(area=False)
         self.assertEqual(s.submission["answer"]["value"], nj_cone.DEFAULTS["prior_angle_rad"])
