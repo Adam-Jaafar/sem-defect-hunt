@@ -1,0 +1,73 @@
+{
+ "autos": [
+  {
+   "name": "autoCB",
+   "waits": 3,
+   "result": {
+    "focus": 0.0112,
+    "stigX": 0.0,
+    "stigY": 0.0,
+    "brightness": 33.937320688,
+    "contrast": 62.340500064
+   }
+  },
+  {
+   "name": "autoFocus",
+   "waits": 4,
+   "result": {
+    "focus": 0.0099130209,
+    "stigX": 0.0,
+    "stigY": 0.0,
+    "brightness": 33.937320688,
+    "contrast": 62.340500064
+   }
+  },
+  {
+   "name": "autoStig",
+   "waits": 3,
+   "result": {
+    "focus": 0.0099130209,
+    "stigX": -0.2280205821,
+    "stigY": -0.2820137217,
+    "brightness": 33.937320688,
+    "contrast": 62.340500064
+   }
+  },
+  {
+   "name": "autoFocus",
+   "waits": 4,
+   "result": {
+    "focus": 0.0099136228,
+    "stigX": -0.2280205821,
+    "stigY": -0.2820137217,
+    "brightness": 33.937320688,
+    "contrast": 62.340500064
+   }
+  }
+ ],
+ "auto": {
+  "focus": 0.009913622768569275,
+  "stigX": -0.2280205821147291,
+  "stigY": -0.2820137216796398,
+  "brightness": 33.937320688045766,
+  "contrast": 62.340500064036746
+ },
+ "check_sharp_ref": [
+  0.0004231810162075599,
+  0.0004044608396410003
+ ],
+ "setup_wall_s": 11.687056064605713,
+ "readouts_end": {
+  "charging": true,
+  "t": 10.15,
+  "hfw": 1.2699999999999999e-05,
+  "pixel": 1.2402343749999999e-08,
+  "stage": {
+   "x": 0,
+   "y": 0,
+   "wd": 0.01,
+   "tilt": 0,
+   "rot": 0
+  }
+ }
+}
