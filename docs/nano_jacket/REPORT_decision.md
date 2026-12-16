@@ -1,0 +1,110 @@
+# Decision optimisation (Prompt 3): what was built and how far it goes
+
+Yilong, decision module · 16 December 2026 · branch `nj/integration-v1`
+
+**Summary.** Every one of the 9 hunt types now has a complete decision flow that runs end to end in the sandbox, and four approaches to the decision problem (rule-based state machine, Bayesian optimisation, reinforcement learning, LLM) have each been tried or assessed. All evidence below comes from sandbox sessions, the public simulator in engine mode, or the offline proxy. **No scored challenge was started and nothing was submitted**, so the hit rate on real defects is still unknown.
+
+Code: `lab/policies/` (one policy per hunt family), `lab/recog/` (detectors and estimators), `src/sem_defect_hunt/reffree_detector.py` (adapter for `agent.py`). Tests: `lab/tests/` (set `SEM_CHALLENGES` to a saved copy of `GET /v1/challenges`; it is not in git).
+
+## 1. Complete flows for the 9 hunt types
+
+Each decision (where to look, when to stop surveying, when and how far to zoom, when to refocus or stigmate, when a target counts as confirmed, when to change region) is a readable rule whose numbers come from sandbox frames. Each step is skipped when the remaining actions or seconds cannot finish it.
+
+![Actions used per hunt type](figures/fig1_actions.png)
+
+| Hunt | Sandbox seeds | Actions / time | Highest false score vs threshold | Result |
+|---|---|---|---|---|
+| pad-crack | 7, 11, 731 | 27 / 35 s | 5.7 vs 7 | 7 pads surveyed, no false hit |
+| track-crack | 7, 11, 731 | 30 / 41 s | 5.4, 5.7 vs 8 | Sharp survey of all 10 rows |
+| track-short | 7, 11 | 30 / 41 s | 6.0 vs 8 | Same |
+| gap-particle | 7, 11, 731 | 59-83 / 78-111 s | 6.0, 7.7 vs 8 | Both comb boxes found on every seed |
+| particle-find | asic 7, mems 11 | 13-14 / 18-19 s | | mems: sharp 116 px particle at 2002x |
+| particle-size | soimems 11, mems 7 | 11-21 / 15-30 s | | mems: 12.07 µm at 1226x |
+| patch-etched | 11 | 6 / 7 s | 4.7 vs 6.5 | Lens found (360 µm across) |
+| patch-unetched | 7 | 8 / 8 s | | 22.8 µm (the accepted practice answer was 22.77 µm) |
+| cone-angle | 7, 11, 731 | 60-69 / 69-78 s | | 24/24 frames at 30000x usable; readings 2.5-2.6° |
+
+**Limits.**
+- The sandbox seeds contain no hunt defect. These runs show that each flow finishes, fits the budget and raises no false alarm; they do not show that a real defect is found and confirmed.
+- Confirm thresholds are set just above the largest false score on 3 defect-free seeds per specimen. They may be too high or too low for real defects.
+- The sandbox seeds and the scored seeds differ; layouts can move between seeds.
+
+## 2. Findings from the sandbox rehearsals, and what changed
+
+| # | Finding | Change in the policy | Limits |
+|---|---|---|---|
+| 1 | asic charges on every re-exposure at 5.5 kV, spot 5. A focus bracket on one field measured the charging: sharpness 0.28 → 0.08 over five frames, focus chosen 120 µm off | Every bracket frame on a fresh field; a flat bracket keeps the prior focus. The bracket then peaks clearly (1.33 vs 0.19-0.58) | Measured at this beam setting and on a few sandbox seeds only |
+| 2 | 15 focus/stigmator frames charged a dark box round a particle that was already sharp | Answer from the zoom frame when it passes every gate: 40 actions → 13 on mems seed 11 | One sandbox case |
+| 3 | A border-cut layout edge outranked real round objects in a noisy survey | Whole objects ranked first, nearest the expected 5-10 µm size | One sandbox case (asic seed 7) |
+| 4 | Comb finger ends score like gap anomalies (12.3) | Candidates within 8 µm of a comb box end are dropped | Seen on seed 731 only; a real grain within 8 µm of a box end would be missed |
+| 5 | Charge drift moves the image 1.1-1.4 µm during a track hunt in the engine (tolerance 0.6 µm) | Locate answers corrected from the readouts: error 0.05-0.16 µm on 4 engine seeds | Engine only; sandbox drift stayed below 0.05 µm, so the correction never acted there |
+| 6 | The half-level particle diameter reads 2-12 % low | Outline diameter / 0.979 (backscattered) or / 0.989 (secondary): within 1 % on 36 engine frames (tolerance 4 %) | Engine frames only; no known answer in the sandbox |
+
+### Cone-angle: joint focus and stigmator under strong astigmatism
+
+The sandbox column carries a hidden astigmatism of about 0.3 (stigmator units) on all three metalens seeds. A focus sweep then shows two peaks, the two focal lines, and frames there show stripes instead of pillars. The flow:
+
+1. Focus sweep at 5000x on the test area; focus at the midpoint of the two peaks; the peak spacing gives the size of the astigmatism (fig. 2a).
+2. A 12-frame scan around a ring of that radius finds its direction (fig. 2b), then 1D scans refine StigX and StigY.
+3. At 30000x, StigX, StigY and focus are each set to the narrowest pillar edge, since blur can only widen it (fig. 3).
+4. The answer is the median of the frames with the narrowest edges; a frame whose narrowest edge is over 65 nm is treated as blurred and the prior (7°) is answered.
+
+![Cone-angle focal lines and ring scan](figures/fig2_cone_astigmatism.png)
+
+![Cone-angle fine stage](figures/fig3_cone_fine_stage.png)
+
+Three estimator failures found on real sandbox frames were fixed: bright frame-border artefacts (border crop), background gradients (flattening along both axes), and wrong centres on wide pillars with a bright rim (point-symmetry centring). After each fix the engine calibration was rechecked: 7.4-7.7 % RMS error, 10 of 12 seeds within the 10 % tolerance.
+
+**Limits.**
+- Tested on 3 sandbox seeds of one specimen, no scored run. It relies on the periodic pillar lattice as the sharpness target; other specimens and tasks are untested.
+- The sandbox pillars read 2.5-2.6°, as straight pillars do in the engine (1.9-2.3°; every tapered engine seed read 4.7° or more), so the final angle has not been checked on a tapered sandbox sample.
+- The estimator error (7-8 %) is close to the 10 % tolerance, small angles read high (+18 % at 4.3°), and the calibration is from the public engine only.
+- The estimator is calibrated at 5.5 kV and spot 5. A lower beam voltage would bias it.
+
+## 3. Four approaches to the decision problem
+
+| Approach | What was done | Result | Limits |
+|---|---|---|---|
+| Rule-based state machine | Used as the policy (section 1) | Runs every hunt type in 6-83 actions | Thresholds from few defect-free seeds; hit rate unknown |
+| Bayesian optimisation (optuna, tree-structured Parzen estimator) | Tuned the policy's parameters on the offline proxy, training and validation seeds kept apart | 47-100 % of seeds solved per task on the proxy (fig. 4) | The proxy's layouts and image look differ from the competition; these numbers do not predict live scores; live parameters come from sandbox frames instead |
+| Reinforcement learning | Not tried | | A judgement, not an experimental result: the sandbox is too slow for the episodes it needs (one per operator, about 1.3 s per frame), and the proxy is not faithful. The team's earlier RL baseline was not reproduced |
+| LLM in the control loop | Not tried; used offline to review frames and logs | | Also a judgement: latency of seconds per step and non-deterministic choices. Not measured |
+
+![Bayesian optimisation on the offline proxy](figures/fig4_bo_offline.png)
+
+## 4. Expectations under the current conditions
+
+- **Rule-based policy.** Expected to finish every hunt inside the budget with few false alarms. Whether it finds and confirms real defects is unknown until a scored run.
+- **Bayesian optimisation.** The most likely route to further gains, because the policy is a few dozen parameters. Gains measured on the offline proxy may not carry over to the competition.
+- **Reinforcement learning.** Unlikely to beat the rule policy reliably in the time left. Worth trying only with a fast and faithful environment.
+- **LLM.** Best used offline (reviewing frames, logs and failures), not for real-time control.
+
+The bottleneck for the last three is the environment, not the method:
+
+| Environment | Faithful to the competition | Fast | Current use |
+|---|---|---|---|
+| Sandbox on the competition server | Yes | No (one per operator, about 1.3 s per frame) | Rehearsals and parameter checks |
+| Public simulator, engine mode, run offline | Probably (its astigmatism model predicted the sandbox behaviour above), not proven | Yes | Detector and estimator tests only |
+| Offline proxy | No | Yes | Bayesian optimisation and policy comparison |
+
+## 5. Questions for the team
+
+1. **Tune the policy on the public simulator engine?** It is the only environment that is both fast and probably faithful. Bayesian optimisation there could tune the policy's parameters, and reinforcement learning could be tried if time allows. Before that: is this use allowed by the organisers, and is a gain there worth the CPU time with the time left? Parameters tuned there may still not transfer.
+2. **Test coating, low voltage and low vacuum in our flows?** In the challenge definitions coating is locked only in cone-angle, and voltage and vacuum are locked in none. This could reduce charging on asic. It has not been tested in our flows. For cone-angle a lower voltage would need a new estimator calibration.
+3. **Scored run.** Which hunt to start first, and when. Nothing is started without an explicit go.
+4. **Merge.** This branch has no pull request yet; review and merge path to be decided with Adam.
+
+## 6. Integration with `agent.py` and Jie's DecisionAgent
+
+`src/sem_defect_hunt/reffree_detector.py`: `RefFreeDetector(task_id)` has the interface of the team's `DefectDetector`, so `DefectHuntAgent` and `DecisionAgent` use the reference-free detectors without changes (6 unit tests; wiring in `docs/integration/README.md`). On Jie's WireScene (`scripts/bench_jie_reffree.py`, 24 runs per row, 6 without a target):
+
+| Beam | Agent | Detector | Confirmed right | Confirmed wrong | Right place, not confirmed |
+|---|---|---|---|---|---|
+| strong astigmatism | V1 + ColumnCalibrator | DefectDetector | 0 | 0 | 8 |
+| strong astigmatism | V1 + ColumnCalibrator | RefFreeDetector | 17 | 0 | 1 |
+| strong astigmatism | V2.1 + ColumnCalibrator | RefFreeDetector | 0 | 0 | 18 |
+| mild or none | V2.1 + ColumnCalibrator | either | 18 | 0 | 0 |
+
+Two observations on V2.1 (cd3f92d), for Jie to judge: its final check calls a frame blurred when any side frame has 4 % more edge energy than the centre frame, even when the estimated blur (0.046 µm) is far below its own limit (0.18 µm); and the check exposes the target 7 times, which charges asic fields.
+
+**Limits.** WireScene is a synthetic scene, not the sandbox. Jie's code was not changed.
