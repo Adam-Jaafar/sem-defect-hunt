@@ -77,10 +77,10 @@ def _frame_geometry(readouts: dict) -> tuple[float, float, float] | None:
         return None
 
 
-def _edges(a: np.ndarray) -> np.ndarray:
-    """Gradient magnitude of the frame smoothed over one pixel, normalised: the same for both signs of the contrast, so a
-    field whose contrast inverted while it charged still registers."""
-    s = ndi.gaussian_filter(a, 1.0)
+def _edges(a: np.ndarray, sigma: float = 1.0) -> np.ndarray:
+    """Gradient magnitude of the frame smoothed over sigma pixels, normalised: the same for both signs of the
+    contrast, so a field whose contrast inverted while it charged still registers."""
+    s = ndi.gaussian_filter(a, sigma)
     g = np.hypot(ndi.sobel(s, 0), ndi.sobel(s, 1))
     g -= float(np.median(g))
     sd = float(g.std())
@@ -128,16 +128,20 @@ def register(img_a: np.ndarray, ro_a: dict, img_b: np.ndarray, ro_b: dict, max_s
         vv, uu = np.meshgrid(v, u, indexing="ij")
         return ndi.map_coordinates(src, [vv, uu], order=1, mode="nearest")
 
-    A = _edges(sample(a, pa, sax, say))
-    B = _edges(sample(b, pb, sbx, sby))
+    sa, sb = sample(a, pa, sax, say), sample(b, pb, sbx, sby)
     lim = 0.25 * min(nx, ny)
     if max_shift_m is not None:
         lim = min(lim, max_shift_m / g + 3.0)
-    info = xcorr_shift_info(A, B, max_shift=max(4.0, lim))
+    # Smoothing over one pixel first; a noisy frame with few edges (asic window corner at 2350x, 1 us dwell: two thin
+    # lines, correlation 0.04) is undetermined there and registers after smoothing over 3 pixels (correlation 0.46).
+    for sigma in (1.0, 3.0):
+        info = xcorr_shift_info(_edges(sa, sigma), _edges(sb, sigma), max_shift=max(4.0, lim))
+        if info["ok_u"] and info["ok_v"]:
+            break
     # the content at grid index i of A is at i + du in B; index grows as apparent stage decreases
     sx, sy = -info["du"] * g, -info["dv"] * g
     return {"shift_m": (sx, sy), "grid_m": g, "ok": bool(info["ok_u"] and info["ok_v"]), "ncc": info["ncc"],
-            "alias_u": info["alias_u"], "alias_v": info["alias_v"], "size_px": (nx, ny)}
+            "alias_u": info["alias_u"], "alias_v": info["alias_v"], "size_px": (nx, ny), "sigma_px": sigma}
 
 
 def _combine(rows: list[dict], max_dev_deg: float = 20.0) -> tuple[tuple[float, float] | None, float | None]:

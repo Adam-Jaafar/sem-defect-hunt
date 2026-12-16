@@ -243,3 +243,208 @@ def render_pillar(shape: tuple[int, int], pixel_m: float, rb_m: float, theta: fl
     img = ndi.gaussian_filter(img, blur_m / pixel_m)
     img = img + rng.normal(0.0, noise, img.shape) * np.sqrt(np.clip(img, 0.02, None) / 0.5)
     return np.clip(img, 0.0, 1.0).astype(np.float32)
+
+
+# ----------------------------------------------------------------------------- lattice estimator (hunt-cone-angle)
+# The organisers' simulator draws the test-area pillars as a height map, not as geometry, so a tilted view shows no
+# true outline. Top-down, the sidewall appears as a fall of the grey level from the pillar top to a dark band; its
+# width grows with the taper. cone_angle measures that fall along the fast scan axis, averaged over every whole
+# pillar of a frame, and converts it with a calibration from public-simulator frames (engine mode).
+
+
+def lattice_period(frame: np.ndarray, pixel_m: float) -> float:
+    """Distance [m] to the nearest neighbour of the pillar lattice, from the autocorrelation of the frame."""
+    a = as_float(frame)
+    a = destreak(a, native_step(a))
+    b = a - float(a.mean())
+    ac = np.fft.fftshift(np.fft.irfft2(np.abs(np.fft.rfft2(b)) ** 2, s=b.shape))
+    cy, cx = ac.shape[0] // 2, ac.shape[1] // 2
+    yy, xx = np.mgrid[: ac.shape[0], : ac.shape[1]]
+    r = np.hypot(yy - cy, xx - cx)
+    ri = r.astype(int)
+    rad = np.bincount(ri.ravel(), ac.ravel()) / np.maximum(np.bincount(ri.ravel()), 1)
+    k = 3                                         # end of the central lobe: first local minimum of the radial mean
+    while k < rad.size - 2 and not (rad[k] <= rad[k - 1] and rad[k] <= rad[k + 1]):
+        k += 1
+    m = (r > k) & (r < min(cy, cx) - 2)
+    if not m.any():
+        return float("nan")
+    j = int(np.argmax(np.where(m, ac, -np.inf)))
+    return float(r.ravel()[j]) * pixel_m
+
+
+def _mirror_shift(line: np.ndarray, max_s: float) -> float:
+    """Shift s [px] of the centre of ``line`` (from its middle) that makes it most nearly mirror-symmetric."""
+    n = line.size
+    idx = np.arange(n, dtype=float)
+    c = (n - 1) / 2.0
+    lo, hi = int(max_s) + 1, n - int(max_s) - 1
+    best, bs = -np.inf, 0.0
+    for s in np.arange(-max_s, max_s + 0.125, 0.25):
+        mir = np.interp(2.0 * (c + s) - idx, idx, line)
+        q = -float(np.mean((mir[lo:hi] - line[lo:hi]) ** 2))
+        if q > best:
+            best, bs = q, float(s)
+    return bs
+
+
+def pillar_profile(frame: np.ndarray, pixel_m: float, period_m: float | None = None, rows: int = 3):
+    """(x [m], grey level, number of pillars, period [m]): half-profile along the fast scan axis from the pillar centre
+    outwards, averaged over both sides of every whole pillar. None when fewer than two pillars are whole in the frame.
+
+    Centres: local maxima of the frame smoothed at a tenth of the period, refined twice by mirror symmetry of the
+    line through the centre along each axis. Only the fast-axis line enters the profile: charging distorts the slow
+    axis."""
+    a = as_float(frame)
+    a = destreak(a, native_step(a))
+    period_m = period_m or lattice_period(a, pixel_m)
+    if not np.isfinite(period_m):
+        return None
+    p = period_m / pixel_m
+    if p < 12:
+        return None
+    g = ndi.gaussian_filter(a, max(1.0, p / 10))
+    mx = ndi.maximum_filter(g, int(0.7 * p) | 1)
+    vs, us = np.nonzero((g == mx) & (g > np.percentile(g, 40)))
+    if us.size:                                   # pillar tops, not maxima of the background between pillars
+        gc = g[vs, us]
+        med = float(np.median(g))
+        keep = gc >= med + 0.25 * (float(np.percentile(gc, 95)) - med)
+        vs, us = vs[keep], us[keep]
+    half = int(0.5 * p)
+    H, W = a.shape
+    xq = np.arange(0, half + 0.01, 0.5)
+    lines = []
+    for u, v in zip(us.astype(float), vs.astype(float)):
+        whole = True
+        for _ in range(2):
+            ui, vi = int(round(u)), int(round(v))
+            if ui - half < 0 or ui + half >= W or vi - half < 0 or vi + half >= H:
+                whole = False
+                break
+            hl = a[vi - 2: vi + 3, ui - half: ui + half + 1].mean(0)
+            vl = a[vi - half: vi + half + 1, ui - 2: ui + 3].mean(1)
+            u = ui + _mirror_shift(hl, max(2, half // 4))
+            v = vi + _mirror_shift(vl, max(2, half // 4))
+        if not whole:
+            continue
+        ui, vi = int(math.floor(u)), int(round(v))
+        if ui - half < 1 or ui + half + 2 >= W or vi - rows < 0 or vi + rows + 1 > H:
+            continue
+        seg = a[vi - rows: vi + rows + 1, ui - half - 1: ui + half + 3].mean(0)
+        xs = np.arange(-half - 1, half + 3) - (u - ui)
+        lines.append(0.5 * (np.interp(xq, xs, seg) + np.interp(-xq, xs, seg)))
+    if len(lines) < 2:
+        return None
+    return xq * pixel_m, np.mean(lines, 0), len(lines), period_m
+
+
+def fall_widths(x_m: np.ndarray, prof: np.ndarray) -> dict:
+    """Radii [m] where the profile falls from its top (maximum inside the dark band) to the dark band (minimum):
+    x10, x50, x90 at 10, 50 and 90 % of the fall; w1090 = x90 - x10; x_min; x_out where it has come back half way to the
+    background; contrast of the fall and of the recovery."""
+    f = ndi.gaussian_filter1d(np.asarray(prof, float), 1.0)
+    n = f.size
+    i_min = int(np.argmin(f[: max(3, int(0.95 * n))]))
+    i_top = int(np.argmax(f[: i_min + 1]))
+    T, M = float(f[i_top]), float(f[i_min])
+    B = float(np.median(f[i_min + (n - i_min) // 2:])) if n - i_min > 4 else float(f[-1])
+
+    def cross(level, lo, hi, falling=True):
+        seg = f[lo: hi + 1]
+        idx = np.nonzero(seg <= level)[0] if falling else np.nonzero(seg >= level)[0]
+        if not idx.size:
+            return float("nan")
+        k = lo + int(idx[0])
+        if k == lo:
+            return float(x_m[k])
+        return float(x_m[k - 1] + (level - f[k - 1]) / (f[k] - f[k - 1]) * (x_m[k] - x_m[k - 1]))
+
+    x10 = cross(T - 0.1 * (T - M), i_top, i_min)
+    x50 = cross(T - 0.5 * (T - M), i_top, i_min)
+    x90 = cross(T - 0.9 * (T - M), i_top, i_min)
+    xo = cross(M + 0.5 * (B - M), i_min, n - 1, falling=False)
+    # bright rim just inside the top edge: parabola through the maximum and its neighbours
+    dx = float(x_m[1] - x_m[0]) if n > 1 else 0.0
+    if 0 < i_top < n - 1:
+        f0, f1, f2 = f[i_top - 1], f[i_top], f[i_top + 1]
+        den = f0 - 2.0 * f1 + f2
+        xtop = float(x_m[i_top] + (0.5 * (f0 - f2) / den * dx if den < 0 else 0.0))
+    else:
+        xtop = float(x_m[i_top])
+    # centre of the dark band: weighted centre of the part within 15 % of the fall above the minimum
+    lev = M + 0.15 * (T - M)
+    lo = i_min
+    while lo > 0 and f[lo - 1] <= lev:
+        lo -= 1
+    hi = i_min
+    while hi < n - 1 and f[hi + 1] <= lev:
+        hi += 1
+    w = lev - f[lo: hi + 1]
+    xband = float(np.sum(w * x_m[lo: hi + 1]) / max(float(np.sum(w)), 1e-12))
+    return {"x10_m": x10, "x50_m": x50, "x90_m": x90, "w1090_m": x90 - x10, "xmin_m": float(x_m[i_min]),
+            "xout_m": xo, "xtop_m": xtop, "xband_m": xband, "rim_band_m": xband - xtop,
+            "contrast_fall": T - M, "contrast_rise": B - M}
+
+
+# Calibration (public simulator, engine mode, fable/work/cone_fit.py and cone_loo.py): 12 seeds (501-512) with the
+# cone flaw, 4.3 to 9.2 degrees, test pitch 300 to 760 nm, 30000x (pixel 4.13 nm), backscattered electron detector,
+# tilt 0, 5.5 kV, spot 5, dwell 1 us (the slope shading depends on the beam voltage: measure at these settings).
+# The horizontal run h tan(cone) is the mean of two straight-line fits [m]: one on the 10-90 % fall width and
+# one on the distance from the bright rim (just inside the top edge) to the centre of the dark band. Leave-one-seed-out
+# angle error: root mean square 10.4 %, largest 24 %, 9 of 12 seeds within 10 %. Pixel-size dependent: valid at about
+# 30000x only. At 60000x a frame holds too few whole pillars when the pitch is 0.5 um or more.
+CONE_CAL = {"w1090": (2.1812, -12.6068e-9), "rim_band": (1.3885, -25.9052e-9), "rel_sigma": 0.104,
+            "pixel_range_m": (3.5e-9, 4.8e-9)}
+
+
+def cone_angle(frame: np.ndarray, pixel_m: float, detector: str = "bse", height_m: float = 0.6e-6,
+               min_pillars: int = 4, min_contrast: float = 0.03) -> Measurement:
+    """Sidewall angle [rad] of the test-area pillars from a top-down frame (tilt 0) at about 30000x (pixel 3.5 to
+    4.8 nm), backscattered electron detector. info: period_m, pillars, radius_m (x50: the middle of the fall lies at
+    the pillar radius), run_m (h tan(cone)), the fall widths and the two runs it averages."""
+    det = (detector or "").lower()
+    if det not in ("bse", ""):
+        return Measurement(float("nan"), 1.0, False, "detector_not_calibrated", {"detector": det})
+    pp = pillar_profile(frame, pixel_m)
+    if pp is None:
+        return Measurement(float("nan"), 1.0, False, "no_lattice")
+    x, f, n, period = pp
+    fw = fall_widths(x, f)
+    info = {"period_m": period, "pillars": n, "radius_m": fw["x50_m"], "pixel_m": pixel_m, **fw}
+    if not (np.isfinite(fw["w1090_m"]) and np.isfinite(fw["rim_band_m"])) or fw["contrast_fall"] < min_contrast:
+        return Measurement(float("nan"), 1.0, False, "no_sidewall", info)
+    a1, b1 = CONE_CAL["w1090"]
+    a2, b2 = CONE_CAL["rim_band"]
+    r1, r2 = a1 * fw["w1090_m"] + b1, a2 * fw["rim_band_m"] + b2
+    run = 0.5 * (r1 + r2)
+    info.update(run_m=run, run_w1090_m=r1, run_rim_band_m=r2)
+    theta = math.atan(max(run, 0.0) / height_m)
+    lo, hi = CONE_CAL["pixel_range_m"]
+    if n < min_pillars:
+        return Measurement(theta, CONE_CAL["rel_sigma"], False, "few_pillars", info)
+    if not lo <= pixel_m <= hi:
+        return Measurement(theta, CONE_CAL["rel_sigma"], False, "outside_calibration", info)
+    if run <= 0:
+        return Measurement(theta, 1.0, False, "no_sidewall", info)
+    return Measurement(theta, CONE_CAL["rel_sigma"], True, "", info)
+
+
+def lattice_contrast(frame: np.ndarray, pixel_m: float, period_range_m: tuple[float, float] = (0.25e-6, 0.9e-6)) -> tuple[float, float]:
+    """(contrast, period [m]) of a pillar lattice: the highest normalised autocorrelation at a shift of 0.25 to 0.9 um,
+    more than 14 degrees from the horizontal shift axis (scan-line streaks and bands correlate along it). A focus score for the test area: it falls to
+    about zero when the lattice blurs out, where the gradient energy of the frame is dominated by noise."""
+    a = as_float(frame)
+    a = destreak(a, native_step(a))
+    # band-pass for pillar-sized structure: noise below 20 nm and charging gradients above 150 nm are removed
+    b = ndi.gaussian_filter(a, max(0.7, 20e-9 / pixel_m)) - ndi.gaussian_filter(a, max(2.0, 150e-9 / pixel_m))
+    ac = np.fft.fftshift(np.fft.irfft2(np.abs(np.fft.rfft2(b)) ** 2, s=b.shape))
+    cy, cx = ac.shape[0] // 2, ac.shape[1] // 2
+    ac = ac / max(float(ac[cy, cx]), 1e-30)
+    yy, xx = np.mgrid[: ac.shape[0], : ac.shape[1]]
+    r = np.hypot(yy - cy, xx - cx) * pixel_m
+    m = (r >= period_range_m[0]) & (r <= period_range_m[1]) & (np.abs(yy - cy) >= np.maximum(3.0, 0.25 * np.abs(xx - cx)))
+    if not m.any():
+        return 0.0, float("nan")
+    j = int(np.argmax(np.where(m, ac, -np.inf)))
+    return float(ac.ravel()[j]), float(r.ravel()[j])

@@ -62,6 +62,8 @@ class TestCone(unittest.TestCase):
         area_c = types.SimpleNamespace(u=0.0, v=0.0, dx_m=-240e-6, dy_m=10e-6, info={"side_m": 60e-6, "snr": 20.0})
         r._find_area = lambda img, px: area_c if area else None
         r._measure = lambda img, px: types.SimpleNamespace(value=0.118, ok=True, reason="")
+        # contrast best at stig (0.13, -0.07): the scans must find it
+        r._contrast = lambda img, px: 0.6 - abs(env.controls.get("stigX", 0.0) - 0.13) - abs(env.controls.get("stigY", 0.0) + 0.07)
         try:
             r.run()
         except RunOver:
@@ -71,20 +73,44 @@ class TestCone(unittest.TestCase):
     def test_flow_and_fresh_fields(self):
         s, env, r = self._run()
         self.assertTrue(s.submission["correct"])
-        self.assertLess(s.actions, 45)
+        self.assertLess(s.actions, 90)
+        self.assertLess(abs(env.controls["stigX"] - 0.13), 0.02)
+        self.assertLess(abs(env.controls["stigY"] + 0.07), 0.02)
+        self.assertEqual((env.controls["hv"], env.controls["spot"], env.controls["tilt"]), (5500, 5, 0.0))
+        self.assertEqual(env.controls["detector"], "bse")
         hi = [t for t in env.trace if t[0] >= 20000]
         self.assertGreaterEqual(len(hi), 10)
-        self.assertEqual(len(hi), len(set(hi)))                 # no high-magnification field exposed twice
         cx, cy = -240.0 * 1.0023, 10.0 * 1.0023
-        self.assertTrue(all(abs(x - cx) < 0.1 and abs(y - cy) < 27.5 for _, x, y in hi), hi)
-        # field extents (y intervals) of the 60000x frames do not meet those of the 20000x frames
-        coarse = [(y - 2.38, y + 2.38) for m, _, y in hi if m == 20000]
-        fine = [(y - 0.8, y + 0.8) for m, _, y in hi if m == 60000]
-        self.assertFalse(any(a0 < b1 and b0 < a1 for a0, a1 in coarse for b0, b1 in fine), (coarse, fine))
-        ys = sorted(y for m, _, y in hi if m == 60000)
-        self.assertTrue(all(b - a > 1.5 for a, b in zip(ys, ys[1:])), ys)   # fine fields do not overlap
-        self.assertEqual(env.controls["tilt"], 0.0)
-        self.assertEqual(env.controls["detector"], "bse")
+        self.assertTrue(all(abs(x - cx) < 27.5 and abs(y - cy) < 27.5 for _, x, y in hi), hi)
+        # every high-magnification frame on its own field: no two field rectangles overlap
+        def rect(m, x, y):
+            w = 0.127e6 / m
+            return x - w / 2, x + w / 2, y - 0.375 * w, y + 0.375 * w
+        rs = [rect(*t) for t in hi]
+        for i in range(len(rs)):
+            for j in range(i):
+                a, b = rs[i], rs[j]
+                self.assertFalse(a[0] < b[1] - 0.02 and b[0] < a[1] - 0.02 and a[2] < b[3] - 0.02 and b[2] < a[3] - 0.02,
+                                 (hi[i], hi[j]))
+        self.assertEqual(sum(1 for t in hi if t[0] == 30000), 12 + 14)
+        self.assertEqual(sum(1 for t in env.trace if t[0] == 5000), 9 + 18)
+
+    def test_focal_mid(self):
+        # sandbox s731 coarse curve: focal lines at about -45 and +44 um around the prior
+        off = np.arange(-60, 61, 15) * 1e-6
+        v = [0.073, 0.344, 0.246, 0.037, 0.041, 0.016, 0.175, 0.396, 0.126]
+        self.assertAlmostEqual(nj_cone._Run.focal_mid(off, v), 0.0, places=9)
+        self.assertIsNone(nj_cone._Run.focal_mid(off, [0.05, 0.1, 0.2, 0.35, 0.5, 0.36, 0.2, 0.1, 0.05]))
+
+    def test_answer_clipped_to_range(self):
+        task = load_tasks()["hunt-cone-angle"]
+        s = LabSession(task, FakeEnv(task, truth=0.17), TM)
+        r = nj_cone._Run(s, task, dict(nj_cone.DEFAULTS))
+        r._find_area = lambda img, px: types.SimpleNamespace(u=0.0, v=0.0, dx_m=0.0, dy_m=0.0, info={"side_m": 60e-6})
+        r._measure = lambda img, px: types.SimpleNamespace(value=0.25, ok=True, reason="")
+        r._contrast = lambda img, px: 0.5
+        r.run()
+        self.assertAlmostEqual(s.submission["answer"]["value"], np.radians(10.0))
 
     def test_no_area_submits_prior(self):
         s, env, r = self._run(area=False)

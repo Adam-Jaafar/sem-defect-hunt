@@ -122,8 +122,17 @@ class LiveLabSession:
         name = f"{self.n_frames:03d}_{self.phase}.png"
         if self.save_frames:
             (self.out / "frames" / name).write_bytes(png)
+        try:
+            from ..recog.drift import parse_drift  # noqa: PLC0415
+
+            drift = parse_drift(ro)
+        except Exception:  # noqa: BLE001  (a log field only)
+            drift = None
+        stage = ro.get("stage") or {}
         self._note("frame", file=name, charging=ro.get("charging"), probeCurrent=ro.get("probeCurrent"),
-                   mag=ro.get("mag"), hv=ro.get("hv"), spot=ro.get("spot"))
+                   mag=ro.get("mag"), hv=ro.get("hv"), spot=ro.get("spot"), drift_m=drift,
+                   stage_um=[round(float(stage[k]) * 1e6, 3) for k in ("x", "y") if stage.get(k) is not None] or None,
+                   focus=ro.get("focus"))
         return img, {k: ro[k] for k in LIVE_READOUT_KEYS if k in ro}
 
     def readouts(self) -> dict[str, Any]:

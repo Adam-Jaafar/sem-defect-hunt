@@ -503,6 +503,11 @@ class _Run:
             return
         if fallback is None and cands:
             d0, x, y = cands[0]
+            # survey-only size: no zoom frame measured it, and a 150x blob size is no particle size (soimems s11:
+            # 12.3 um layout feature); the middle of the expected range has a better chance (engine: 5-10 um)
+            if self.task.id == "hunt-particle-size":
+                d0 = p["d_expect_um"] * 1e-6
+                self.log.append({"fallback": "d_expect", "d_um": p["d_expect_um"]})
             fallback = (x, y, p["verify_mag"], d0)
         if fallback is None:
             return

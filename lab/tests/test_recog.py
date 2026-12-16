@@ -12,7 +12,8 @@ from pathlib import Path
 import numpy as np
 from scipy import ndimage as ndi
 
-from lab.recog.cone import halfwidth_fit, radial_profile, render_pillar, ring_width, row_halfwidths
+from lab.recog.cone import (cone_angle, fall_widths, halfwidth_fit, lattice_contrast, lattice_period, pillar_profile, radial_profile,
+                             render_pillar, ring_width, row_halfwidths)
 from lab.recog.core import as_float, native_step, phase_shift, stage_delta, xcorr_shift, xcorr_shift_info
 from lab.recog.golden import GoldenDetector
 from lab.recog.particle import EDGE_TO_TRUE, find_particles, measure_particle, particle_size, pick_large_particle
@@ -1135,6 +1136,70 @@ class Cone(unittest.TestCase):
         m = ring_width(r, p, px, self.H)
         self.assertTrue(m.ok, m.reason)
         self.assertLess(abs(m.value / th - 1.0), 0.05)
+
+
+def _ramp_lattice(pitch_px, radius_px, ramp_px, angle=0.0, shape=(768, 1024), noise=0.01, seed=0):
+    """Pillar lattice, rotated by ``angle``: top 0.6, a linear fall of width ``ramp_px`` centred on the radius to a dark
+    band 0.3, dark for 6 px more, background 0.45."""
+    H, W = shape
+    yy, xx = np.mgrid[:H, :W].astype(float)
+    c, s_ = math.cos(angle), math.sin(angle)
+    q1 = (c * xx + s_ * yy) / pitch_px
+    q2 = (-s_ * xx + c * yy) / pitch_px
+    d = np.hypot(q1 - np.round(q1), q2 - np.round(q2)) * pitch_px
+    t = np.clip((d - (radius_px - 0.5 * ramp_px)) / ramp_px, 0.0, 1.0)
+    img = 0.6 - 0.3 * t
+    img[d > radius_px + 0.5 * ramp_px + 6.0] = 0.45
+    img = ndi.gaussian_filter(img, 0.7) + np.random.default_rng(seed).normal(0, noise, img.shape)
+    return img.astype(np.float32)
+
+
+class ConeLattice(unittest.TestCase):
+    def test_period_centres_and_fall_width(self):
+        px = 4e-9
+        for angle in (0.0, 0.5):
+            for pitch, radius, ramp in ((75.0, 20.0, 10.0), (140.0, 40.0, 20.0)):
+                with self.subTest(angle=angle, pitch=pitch):
+                    img = _ramp_lattice(pitch, radius, ramp, angle)
+                    self.assertAlmostEqual(lattice_period(img, px) / px, pitch, delta=0.03 * pitch)
+                    x, f, n, period = pillar_profile(img, px)
+                    self.assertGreaterEqual(n, 8)
+                    fw = fall_widths(x, f)
+                    self.assertAlmostEqual(fw["x50_m"] / px, radius, delta=1.0)
+                    self.assertAlmostEqual(fw["w1090_m"] / px, 0.8 * ramp, delta=1.5)
+
+    def test_wider_fall_gives_larger_angle(self):
+        px = 4e-9
+        a = cone_angle(_ramp_lattice(120.0, 35.0, 8.0), px)
+        b = cone_angle(_ramp_lattice(120.0, 35.0, 16.0), px)
+        self.assertTrue(a.ok and b.ok, (a.reason, b.reason))
+        self.assertGreater(b.value, a.value)
+        self.assertGreater(b.info["w1090_m"], a.info["w1090_m"])
+
+    def test_no_lattice_and_other_detector(self):
+        flat = (0.4 + np.random.default_rng(1).normal(0, 0.01, (768, 1024))).astype(np.float32)
+        self.assertFalse(cone_angle(flat, 4e-9).ok)
+        m = cone_angle(_ramp_lattice(120.0, 35.0, 12.0), 4e-9, "etd")
+        self.assertFalse(m.ok)
+        self.assertEqual(m.reason, "detector_not_calibrated")
+
+    def test_lattice_contrast_is_a_focus_score(self):
+        px = 10e-9
+        rng = np.random.default_rng(2)
+        sharp = _ramp_lattice(35.0, 10.0, 4.0, 0.3, noise=0.08)
+        c0, period = lattice_contrast(sharp, px)
+        self.assertGreater(c0, 0.4)
+        self.assertAlmostEqual(period / px, 35.0, delta=2.0)
+        scores = [lattice_contrast(ndi.gaussian_filter(sharp, b) + rng.normal(0, 0.08, sharp.shape), px)[0]
+                  for b in (6.0, 12.0, 18.0)]
+        self.assertGreater(c0, scores[0])
+        self.assertGreater(scores[0], scores[1])
+        self.assertGreater(scores[1], scores[2])
+        self.assertLess(scores[2], 0.15)
+        # horizontal scan bands and noise carry no lattice: the floor is the largest noise peak, about 0.15-0.2
+        bands = np.repeat(rng.normal(0, 0.05, (sharp.shape[0], 1)), sharp.shape[1], axis=1)
+        flat = 0.4 + bands + rng.normal(0, 0.03, sharp.shape)
+        self.assertLess(lattice_contrast(flat.astype(np.float32), px)[0], 0.25)
 
 
 class Api(unittest.TestCase):

@@ -186,6 +186,27 @@ class Direction(unittest.TestCase):
         self.assertIsNone(tr.add(b, rb))
         self.assertEqual(tr.pairs, [])
 
+    def test_noisy_corner_registers_after_smoothing(self):
+        # asic window corner at 2350x and 1 us dwell: two thin dark lines in strong noise. Undetermined with edges
+        # smoothed over one pixel, determined over three; the shift is right to a third of a pixel.
+        px = 0.127 / 2350 / 1024
+        rng = np.random.default_rng(4)
+
+        def corner(du, dv):
+            vv, uu = np.mgrid[:768, :1024].astype(float)
+            a = np.full((768, 1024), 0.5)
+            a[(np.abs(uu - (880 + du)) < 3) & (vv < 660 + dv)] = 0.42
+            a[(np.abs(vv - (660 + dv)) < 3) & (uu < 880 + du)] = 0.42
+            return (a + rng.normal(0, 0.12, a.shape)).astype(np.float32)
+
+        ro = readouts(px, -520e-6, -135e-6, 0.0)
+        r = register(corner(0, 0), ro, corner(3, -2), ro, 3e-6)
+        self.assertTrue(r["ok"])
+        self.assertEqual(r["sigma_px"], 3.0)
+        # content moved by +3 px in u and -2 px in v: apparent stage shift (-3 px, +2 px)
+        self.assertAlmostEqual(r["shift_m"][0] / px, -3.0, delta=0.35)
+        self.assertAlmostEqual(r["shift_m"][1] / px, 2.0, delta=0.35)
+
     def test_register_sign(self):
         # content moved by +1 um in x between the frames, no drift text needed for register itself
         n = (1.0, 0.0)

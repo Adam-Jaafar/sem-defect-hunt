@@ -169,12 +169,12 @@
  "_metalens": "metalens hunts keep the start voltage and spot (the only accepted answer, Olivia, was at them), contrast 40 / brightness 0 and the levelling rule; revise after request 05.",
  "hunt-cone-angle": {
   "policy": "nj_cone",
-  "provisional": "Estimator lab.recog.cone.cone_angle pending (helper, engine calibration 2026-12-16). Flow: 150x overview, find_test_area, focus 20000x, focus and stigmator 60000x, 3 measure frames; every high-magnification frame on a fresh lattice field.",
+  "provisional": "cone_angle (helper, engine 12 seeds: 10.4 % RMS, 9/12 within 10 %); request 05 s731 at 30000x reads a flat 3.1 deg, so the sandbox lattice is measurable. Rehearsals s7/s11 saw no lattice: focus (>= 15 um from wd - 84 at wd 0.0114) and a stale 60000x here; now lattice-contrast brackets 5000x +-60 um, 30000x +-8 um, gate 0.3, else the 7 deg prior.",
   "params": {
    "survey_mag": 150.0,
-   "focus_mag": 20000.0,
-   "measure_mag": 60000.0,
-   "measure_frames": 3
+   "measure_mag": 30000.0,
+   "measure_frames": 3,
+   "pre_focus": false
   }
  }
 }
