@@ -130,12 +130,17 @@ def grating_residual(frame: np.ndarray, pixel_m: float, g: Grating | None = None
     return r / sigma_of(r), g
 
 
-def _scratch_flags(across, along, val, strong, pitch_px: float, tol_px: float, max_slope: float = 3.0) -> np.ndarray:
+def _scratch_flags(across, along, val, strong, pitch_px: float, tol_px: float, max_slope: float = 3.0,
+                   min_support: float = 0.0) -> np.ndarray:
     """Which of the peaks ``strong`` lie on a straight row of marks over three or more neighbouring wires.
 
     A supporting mark may be weaker than the candidate (half the threshold is how the peaks were collected),
     but not weaker than 30 % of it: a strong break with noise peaks next to it is not a scratch. The line may
     make any angle with the wires down to atan(1 / max_slope).
+
+    Each supporting mark must also reach ``min_support`` (the caller passes k_sigma): synthetic breaks injected
+    into the sandbox track frames (2026-12-16) showed that at a raw score of about 9, two ordinary noise peaks
+    on the neighbouring wires (each above 0.3 x 9 = 2.7) were enough to call half of them scratches.
     """
     across = np.asarray(across, float)
     along = np.asarray(along, float)
@@ -144,7 +149,7 @@ def _scratch_flags(across, along, val, strong, pitch_px: float, tol_px: float, m
     for i in strong:
         if flags[i]:
             continue
-        ok = (val >= 0.3 * val[i]) & (np.abs(wire - wire[i]) <= 6) & (wire != wire[i])
+        ok = (val >= max(0.3 * val[i], min_support)) & (np.abs(wire - wire[i]) <= 6) & (wire != wire[i])
         ok &= np.abs(along - along[i]) <= max_slope * pitch_px * np.abs(wire - wire[i]) + tol_px
         idx = np.nonzero(ok)[0]
         best = None
@@ -251,7 +256,7 @@ def grating_candidates(frame: np.ndarray, pixel_m: float, kind: str, length_m: f
     val = box[vs, us]
     strong = np.nonzero(val > k_sigma)[0]
     on_scratch = _scratch_flags(us if ax == 0 else vs, vs if ax == 0 else us, val, strong, g.pitch_px,
-                                max(2.0, 0.3e-6 / pixel_m)) if kind == "break" else np.zeros(len(val), bool)
+                                max(2.0, 0.3e-6 / pixel_m), min_support=k_sigma) if kind == "break" else np.zeros(len(val), bool)
     order = sorted(strong, key=lambda i: (bool(on_scratch[i]), -val[i]))[:4 * max_n]
     out = []
     for i in order:
