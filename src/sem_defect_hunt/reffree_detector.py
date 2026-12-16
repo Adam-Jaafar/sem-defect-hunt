@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .detector import AnomalyCandidate
+from .detector import AnomalyCandidate, DefectDetector
 from .kinematics import pixel_size_m, pixel_to_stage_delta
 
 TASKS = ("hunt-track-crack", "hunt-track-short", "hunt-gap-particle", "hunt-pad-crack", "hunt-patch-etched",
@@ -79,3 +79,13 @@ class RefFreeDetector:
             return cs[0], np.zeros((h, w), np.float32)
         return AnomalyCandidate(u=w / 2.0, v=h / 2.0, score=0.0, snr=0.0, method="reffree:none", pitch_px=None,
                                 delta_stage_x_m=0.0, delta_stage_y_m=0.0, approx_span_px=0.0), np.zeros((h, w), np.float32)
+
+
+# Scale of RefFreeDetector for Jie's DecisionAgent: a real target gives 8 and more (sandbox and his WireScene),
+# defect-free sandbox frames stay below 8 (pads below 7).
+DECISION_SNR = {"confirm_snr": 8.0, "typical_snr": 12.0}
+
+
+def detector_for_task(task_id: str):
+    """RefFreeDetector where we have a checked detector, otherwise the team's DefectDetector."""
+    return RefFreeDetector(task_id) if task_id in TASKS else DefectDetector()

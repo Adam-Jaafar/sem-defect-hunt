@@ -56,6 +56,13 @@ class TestRefFreeDetector(unittest.TestCase):
         agent = DefectHuntAgent(detector=RefFreeDetector("hunt-gap-particle"))
         self.assertIsInstance(agent.detector, RefFreeDetector)
 
+    def test_factory(self):
+        from sem_defect_hunt.detector import DefectDetector
+        from sem_defect_hunt.reffree_detector import detector_for_task
+
+        self.assertIsInstance(detector_for_task("hunt-pad-crack"), RefFreeDetector)
+        self.assertIsInstance(detector_for_task("hunt-cone-angle"), DefectDetector)
+
     def test_unknown_task(self):
         with self.assertRaises(ValueError):
             RefFreeDetector("hunt-cone-angle")
