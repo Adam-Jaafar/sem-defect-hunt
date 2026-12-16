@@ -118,6 +118,35 @@ class TestCenterOutAgent(unittest.TestCase):
         self.assertAlmostEqual(res.stage_x_m, 42e-6, delta=2.0e-6)
         self.assertAlmostEqual(res.stage_y_m, -55e-6, delta=2.0e-6)
 
+    def test_safe_submit_guard_blocks_scored_and_requires_allow_submit(self) -> None:
+        root = str(Path(__file__).resolve().parents[1])
+        if root not in sys.path:
+            sys.path.insert(0, root)
+        from scripts.run_center_out_pipeline import SafeSubmitSession
+
+        class _DummyInner:
+            def __init__(self) -> None:
+                self.called = 0
+
+            def submit(self, **kw):
+                self.called += 1
+                return {"correct": True, **kw}
+
+        inner = _DummyInner()
+        dry = SafeSubmitSession(inner, challenge_id="try-hunt-patch-etched", allow_submit=False)
+        resp_dry = dry.submit(x=0.0, y=0.0)
+        self.assertTrue(resp_dry["dry_run"])
+        self.assertEqual(inner.called, 0)
+
+        scored = SafeSubmitSession(inner, challenge_id="hunt-patch-etched", allow_submit=True)
+        with self.assertRaises(RuntimeError):
+            scored.submit(x=0.0, y=0.0)
+        self.assertEqual(inner.called, 0)
+
+        ok = SafeSubmitSession(inner, challenge_id="try-hunt-patch-etched", allow_submit=True)
+        self.assertTrue(ok.submit(x=0.0, y=0.0)["correct"])
+        self.assertEqual(inner.called, 1)
+
 
 if __name__ == "__main__":
     unittest.main()

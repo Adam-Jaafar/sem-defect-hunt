@@ -32,11 +32,57 @@ def assert_is_practice(challenge: dict) -> None:
     """Strictly verify a challenge is an unscored practice task."""
     cid = str(challenge.get("id", ""))
     title = str(challenge.get("title", ""))
-    if not cid.startswith(PRACTICE_PREFIX) or not title.startswith("Practice"):
+    if not cid.startswith("try-") or not cid.startswith(PRACTICE_PREFIX) or not title.startswith("Practice"):
         raise RuntimeError(
             f"SAFETY ABORT: Refusing non-practice challenge '{cid}' ({title}). "
             "Only 'try-hunt-*' practice challenges are permitted."
         )
+
+
+class SafeSubmitSession:
+    """Session proxy that permits `submit()` ONLY for `try-*` IDs when `allow_submit=True`."""
+
+    def __init__(self, inner: RetryingSession, challenge_id: str, allow_submit: bool = False) -> None:
+        self._inner = inner
+        self._challenge_id = str(challenge_id)
+        self._allow_submit = bool(allow_submit)
+
+    def __getattr__(self, name: str):
+        return getattr(self._inner, name)
+
+    def acquire(self, *args, **kwargs):
+        return self._inner.acquire(*args, **kwargs)
+
+    def set(self, **values):
+        return self._inner.set(**values)
+
+    def wait(self, seconds: float):
+        return self._inner.wait(seconds)
+
+    def readouts(self):
+        return self._inner.readouts()
+
+    def state(self):
+        return self._inner.state()
+
+    def get(self):
+        return self._inner.get()
+
+    def schema(self):
+        return self._inner.schema()
+
+    def act(self, name: str):
+        return self._inner.act(name)
+
+    def give_up(self):
+        return self._inner.give_up()
+
+    def submit(self, **kwargs):
+        if not self._challenge_id.startswith("try-"):
+            raise RuntimeError(f"SAFETY ABORT: Refusing submit() for non-practice challenge '{self._challenge_id}'.")
+        if not self._allow_submit:
+            return {"dry_run": True, "submitted": False, "correct": False, "reason": "dry_run_no_allow_submit", **kwargs}
+        return self._inner.submit(**kwargs)
 
 
 def build_agent(vlm: GeminiSEMVerifier) -> CenterOutAgent:
@@ -85,7 +131,14 @@ def _run_sandbox(client: object, agent: CenterOutAgent, specimen: str, seed: int
             pass
 
 
-def _run_practice(client: object, agent: CenterOutAgent, vlm: GeminiSEMVerifier, ids: list[str] | None, restart_completed: bool) -> None:
+def _run_practice(
+    client: object,
+    agent: CenterOutAgent,
+    vlm: GeminiSEMVerifier,
+    ids: list[str] | None,
+    restart_completed: bool,
+    allow_submit: bool = False,
+) -> None:
     from semtwin import TwinError
 
     challenges = [ch for ch in client.challenges() if ch.get("id", "").startswith(PRACTICE_PREFIX)]  # type: ignore[attr-defined]
@@ -146,20 +199,21 @@ def _run_practice(client: object, agent: CenterOutAgent, vlm: GeminiSEMVerifier,
                     raw_session = call_with_503_retry(lambda: client.start(cid))  # type: ignore[attr-defined]
                 else:
                     raise
-            session = RetryingSession(raw_session)
+            retrying = RetryingSession(raw_session)
+            session = SafeSubmitSession(retrying, challenge_id=cid, allow_submit=allow_submit)
             res = agent.run_task(session, full_meta)
             resp = res.submission_response or {}
             try:
-                ro_end = session.readouts()
-                st_end = session.state()
+                ro_end = retrying.readouts()
+                st_end = retrying.state()
             except TwinError as post_exc:
                 if post_exc.status != 404:
                     raise
-                ro_end = dict(session.last_readouts)
-                st_end = {"controls": dict(session.last_controls)}
+                ro_end = dict(retrying.last_readouts)
+                st_end = {"controls": dict(retrying.last_controls)}
             if not bool(resp.get("correct", False)):
                 try:
-                    session.give_up()
+                    retrying.give_up()
                 except Exception:
                     pass
             rec = {
@@ -227,6 +281,11 @@ def main() -> None:
     parser.add_argument("--brief", default="Find the defect", help="Task brief for sandbox mode.")
     parser.add_argument("--ids", nargs="*", default=None, help="Optional subset of try-hunt-* IDs in practice mode.")
     parser.add_argument("--restart-completed", action="store_true", help="Restart finished practice runs first.")
+    parser.add_argument(
+        "--allow-submit",
+        action="store_true",
+        help="Explicitly allow submit() calls (only permitted when challenge ID starts with 'try-').",
+    )
     args = parser.parse_args()
 
     if not args.key:
@@ -242,7 +301,14 @@ def main() -> None:
     if args.mode == "sandbox":
         _run_sandbox(client, agent, specimen=args.specimen, seed=args.seed, brief=args.brief)
     else:
-        _run_practice(client, agent, vlm=vlm, ids=args.ids, restart_completed=args.restart_completed)
+        _run_practice(
+            client,
+            agent,
+            vlm=vlm,
+            ids=args.ids,
+            restart_completed=args.restart_completed,
+            allow_submit=args.allow_submit,
+        )
 
 
 if __name__ == "__main__":
