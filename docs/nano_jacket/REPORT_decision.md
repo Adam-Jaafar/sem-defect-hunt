@@ -22,9 +22,11 @@ Each decision (where to look, when to stop surveying, when and how far to zoom, 
 | particle-size | soimems 11, mems 7 | 11-21 | 23-48 s (15-30 s) | | mems: 12.07 µm at 1226x |
 | patch-etched | 11 | 6 | 11 s (7 s) | 4.7 vs 6.5 | Lens found (360 µm across) |
 | patch-unetched | 7 | 8 | 17 s (8 s) | | 22.8 µm (the accepted practice answer was 22.77 µm) |
-| cone-angle | 7, 11, 731 | 60-69 | 112-243 s (69-78 s) | | 24/24 frames at 30000x usable; readings 2.5-2.6° |
+| cone-angle | 7, 11, 731, 23, 101, 202, 404 | 60-69 | 112-531 s (69-78 s) | | 24/24 frames at 30000x usable on every seed; readings 2.0-3.2° |
 
-**Time.** The wall time runs from opening the sandbox to the last request. The policy clock in brackets is the simulated time the policy budgets with, and it understates the cost: every hunt took 1.4-3.4 times longer in wall time, mostly waiting for server requests (about 0.6-1.3 s each, and the same cone-angle seed took 138-243 s on different runs). The API guide says all 9 hunts are timed by wall clock, minus the time the server waits for the engine page, and calls the counted time only slightly less than real time. So the wall times are the better estimate of what the score charges. With t_ref = 900 s, the time factor is about 0.76-0.88 for cone-angle and 0.79-0.83 for gap-particle, and 0.93-0.99 for the other hunts. Only a scored run would show the exact value. The policies also check their remaining budget against the policy clock, so those checks are optimistic and should move to the wall clock.
+**Time.** The wall time runs from opening the sandbox to the last request. The policy clock in brackets is the simulated time the policy budgets with, and it understates the cost: every hunt took 1.4-3.4 times longer in wall time, mostly waiting for server requests (about 0.6-1.3 s each, and the same cone-angle seed took 138-243 s on different runs). The API guide says all 9 hunts are timed by wall clock, minus the time the server waits for the engine page, and calls the counted time only slightly less than real time. So the wall times are the better estimate of what the score charges. With t_ref = 900 s, the time factor is about 0.76-0.88 for cone-angle and 0.79-0.83 for gap-particle, and 0.93-0.99 for the other hunts. Only a scored run would show the exact value.
+
+Server load changes the wall time a lot. Four cone-angle seeds run in the afternoon of 16 December (two sandboxes at once, on two operators) took 310-531 s against 112-243 s in the night, for the same 60-69 actions. The server took 4.2-4.7 s per frame wait instead of 0.8 s, and the client's own computation was only 16-20 s per run. Most of that wait is probably the engine wait that the score subtracts, but we cannot see how much. The policies used to check their remaining budget against the policy clock only, so they would not have noticed. They now use the larger of the policy clock and the wall clock (`FsmRun.time_left`). Cone-angle stops aligning with 90 s left of its 520 s limit and measures with the current settings, and it stops measuring with 20 s left. A unit test with 8 s per frame still answers a measured value inside the budget.
 
 Two answers read from single sandbox frames:
 
@@ -70,7 +72,7 @@ All images in this section are sandbox frames from the rehearsals (no submission
 
 ### 2.4 Cone-angle: joint focus and stigmator under strong astigmatism
 
-**Finding.** The sandbox column carries a hidden astigmatism of about 0.3 (stigmator units) on all three metalens seeds. A focus sweep then shows two peaks, the two focal lines, and frames there show stripes instead of pillars, so the angle estimator found nothing (fig. 5, left).
+**Finding.** The sandbox column carries a hidden astigmatism of about 0.3 (stigmator units) on every metalens seed (|A| 0.23-0.42 over 7 seeds). When it is large enough, a focus sweep shows two peaks, the two focal lines, and frames there show stripes instead of pillars, so the angle estimator found nothing (fig. 5, left).
 
 ![Cone-angle frames before and after stigmation](figures/fig5_frames_cone.png)
 
@@ -88,10 +90,41 @@ All images in this section are sandbox frames from the rehearsals (no submission
 Three estimator failures found on real sandbox frames were fixed: bright frame-border artefacts (border crop), background gradients (flattening along both axes), and wrong centres on wide pillars with a bright rim (point-symmetry centring). After each fix the engine calibration was rechecked: 7.4-7.7 % RMS error, 10 of 12 seeds within the 10 % tolerance.
 
 **Limits.**
-- Tested on 3 sandbox seeds of one specimen, no scored run. It relies on the periodic pillar lattice as the sharpness target; other specimens and tasks are untested.
-- The sandbox pillars read 2.5-2.6°, as straight pillars do in the engine (1.9-2.3°; every tapered engine seed read 4.7° or more), so the final angle has not been checked on a tapered sandbox sample.
+- Tested on 7 sandbox seeds of one specimen, no scored run. It relies on the periodic pillar lattice as the sharpness target; other specimens and tasks are untested.
+- The sandbox pillars read 2.0-3.2° on all 7 seeds, as straight pillars do in the engine (1.9-2.3°; every tapered engine seed read 4.7° or more), so the final angle has not been checked on a tapered sandbox sample.
 - The estimator error (7-8 %) is close to the 10 % tolerance, small angles read high (+18 % at 4.3°), and the calibration is from the public engine only.
 - The estimator is calibrated at 5.5 kV and spot 5. A lower beam voltage would bias it.
+
+### 2.5 One-frame stigmator estimate from the blur direction (suggested by Mengkun): not adopted
+
+On cpu, Mengkun found that the blur direction at the lower focal line follows θ = 90° − φ/2 within 6°, which would replace the 12-frame ring scan. I checked it offline on the 5000x focus sweeps that the 7 cone-angle seeds already recorded, with no new sandbox time. The blur direction was measured from the lattice harmonics, comparing the frames at +z and −z, so that defocus and the fast-axis smear cancel. φ is the stigmator correction each run found.
+
+| Seeds | Fit | Residual |
+|---|---|---|
+| 7 | θ = c − φ/2, c = 81° | RMS 32°; 4 seeds within 14°, 3 seeds off by 23-73° |
+| 7 | θ = c + φ/2 | RMS 42° |
+
+The slope −1/2 and an offset near 90° agree with Mengkun's rule, but the scatter is too large to set the stigmator from one frame: a 15° error in θ is a 30° error in φ, one step of the 12-point ring. The ring scan stays.
+
+**Limits.** Metalens only, 5000x, lattice harmonics as the direction estimator. Our estimator may be the weak part: on cpu, Mengkun measured directly in the image. A possible middle way, not tried: use the predicted φ to scan only 4-5 ring points around it, with the full ring as the fallback.
+
+### 2.6 Recall on synthetic defects in real sandbox frames (suggested by Mengkun)
+
+The sandbox seeds have no defects, so the detectors had never been shown a positive in a real frame. Defects were drawn into the saved sandbox survey frames and the detectors were called as the policies call them. Offline only: no server, sandbox or engine. f is the defect contrast as a fraction of the local structure contrast.
+
+| Hunt | Frames | Recall at f 0.5 | Recall at f 1.0 | Survey hits on the clean frames |
+|---|---|---|---|---|
+| track-crack (break 0.5-2 µm) | 30 | 0.41-0.57, **0.54-0.86 after fix 1** | 0.96-1.00 | 0/30 |
+| track-short (bridge 0.5-2 µm) | 20 | 0.31-0.46 | 0.56-0.76 | 0/20 |
+| pad-crack (line 3-6 µm long) | 21 | 0.71-1.00 | 0.98-1.00 | 0/21 |
+| gap-particle (grain 0.4-1 µm) | 48 | 0.29-0.70, **0.41-0.83 after fix 2** | 0.64-0.68, **0.81-0.83 after fix 2** | 1/48 (unchanged) |
+| particle (disc 3 / 6 / 12-20 µm, 150x; f 0.6 and 1.0) | 36 | 0 / 0 / 0.89-0.97 | 0 / 0.75-0.88 / 0.93-1.00 | layout candidates on 25 of 36 frames |
+
+Two fixes followed, both checked on the same synthetic set and on the unit tests:
+1. **Wire breaks taken for scratches.** A break counted as part of a scratch when the neighbouring wires showed marks of only 0.3 times its score, so two noise peaks were enough. The supporting marks must now reach the detection threshold.
+2. **Grains in the outermost gap of a comb, or near the frame edge, were always dropped.** The comb test counted gaps in a window centred on the grain. It now also looks to each side.
+
+**Limits.** The defect appearance is our own model (uniform disc, line or box, 1 px blur, the frame's own noise), not the engine's or a real defect's, so these numbers are an upper bound and a sanity check. Bridges stay weak on seed 11, where the wire-to-gap contrast is half that of seed 7. Particles of 3 µm are below what the 150x survey resolves.
 
 ## 3. Four approaches to the decision problem
 
@@ -124,7 +157,7 @@ The bottleneck for the last three is the environment, not the method:
 1. **Tune the policy on the public simulator engine?** It is the only environment that is both fast and probably faithful. Bayesian optimisation there could tune the policy's parameters, and reinforcement learning could be tried if time allows. Before that: is this use allowed by the organisers, and is a gain there worth the CPU time with the time left? Parameters tuned there may still not transfer.
 2. **Test coating, low voltage and low vacuum in our flows?** In the challenge definitions coating is locked only in cone-angle, and voltage and vacuum are locked in none. This could reduce charging on asic. It has not been tested in our flows. For cone-angle a lower voltage would need a new estimator calibration.
 3. **Scored run.** Which hunt to start first, and when. Nothing is started without an explicit go.
-4. **Merge.** This branch has no pull request yet; review and merge path to be decided with Adam.
+4. **Merge.** Pull request #7 (this branch into main) is open. It adds new files only and merged cleanly with main at dd09ebb in a local check, with all tests passing.
 
 ## 6. Integration with `agent.py` and Jie's DecisionAgent
 
