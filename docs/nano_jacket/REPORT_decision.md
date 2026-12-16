@@ -103,10 +103,14 @@ On cpu, Mengkun found that the blur direction at the lower focal line follows θ
 |---|---|---|
 | 7 | θ = c − φ/2, c = 81° | RMS 32°; 4 seeds within 14°, 3 seeds off by 23-73° |
 | 7 | θ = c + φ/2 | RMS 42° |
+| 14 engine runs, known astigmatism (ENGINE) | θ = c − φ/2, c = 86° | RMS 19°, max 33° |
+| 14 engine runs (ENGINE) | θ = c + φ/2 | RMS 42° |
 
 The slope −1/2 and an offset near 90° agree with Mengkun's rule, but the scatter is too large to set the stigmator from one frame: a 15° error in θ is a 30° error in φ, one step of the 12-point ring. The ring scan stays.
 
-**Limits.** Metalens only, 5000x, lattice harmonics as the direction estimator. Our estimator may be the weak part: on cpu, Mengkun measured directly in the image. A possible middle way, not tried: use the predicted φ to scan only 4-5 ring points around it, with the full ring as the fallback.
+The engine rows test the estimator where the answer is known: the metalens test lattice with |A| = 0.3 set at 14 known angles, same 5000x bracket, same estimator (§5, question 1). The rule holds there (c = 86°), but the estimator still scatters by 19° RMS. So most of the sandbox scatter is likely our estimator, not the rule.
+
+**Limits.** Metalens only, 5000x, lattice harmonics as the direction estimator. On cpu, Mengkun measured directly in the image, which may well be more precise. A possible middle way, not tried: use the predicted φ to scan only 4-5 ring points around it, with the full ring as the fallback.
 
 ### 2.6 Recall on synthetic defects in real sandbox frames (suggested by Mengkun)
 
@@ -149,12 +153,25 @@ The bottleneck for the last three is the environment, not the method:
 | Environment | Faithful to the competition | Fast | Current use |
 |---|---|---|---|
 | Sandbox on the competition server | Yes | No (one per operator, about 1.3 s per frame) | Rehearsals and parameter checks |
-| Public simulator, engine mode, run offline | Probably (its astigmatism model predicted the sandbox behaviour above), not proven | Yes | Detector and estimator tests only |
+| Public simulator, engine mode, run offline | Matches on the 6 laws checked (§5, question 1), not proven for the rest | No on our CPU harness (about 76 s per 1024x768 frame) | Detector and estimator tests only |
 | Offline proxy | No | Yes | Bayesian optimisation and policy comparison |
 
 ## 5. Questions for the team
 
-1. **Tune the policy on the public simulator engine?** It is the only environment that is both fast and probably faithful. Bayesian optimisation there could tune the policy's parameters, and reinforcement learning could be tried if time allows. Before that: is this use allowed by the organisers, and is a gain there worth the CPU time with the time left? Parameters tuned there may still not transfer.
+1. **Tune the policy on the public simulator engine?** It matches the sandbox on every law checked, but on our CPU harness it is slow. Mengkun suggested comparing the two first; I ran the engine offline on our own seeds (no sandbox time, network requests refused and logged) and compared laws, not per-seed values:
+
+   | Law | ENGINE | Sandbox | Verdict |
+   |---|---|---|---|
+   | Blur direction at the line foci vs stigmator angle φ | θ = 86° − φ/2, RMS 19° (14 runs, known astigmatism) | θ = 81° − φ/2, RMS 32° (7 seeds); Mengkun on cpu: 90° − φ/2 within 6° | Match |
+   | Line-focus distance for \|A\| = 0.3 | 15-60 µm each side of focus, mean about 40 µm (15 µm steps; several at the end of the ±60 µm bracket) | 45 µm from Mengkun's 150 µm per unit | Roughly |
+   | Drift under continuous imaging, 15 kV, spot 3 | cpu 10000x 99 nm/s, insect 2000x 250 nm/s, mems 0; one direction per seed | cpu 110-137, insect 282, mems about 1 nm/s; one direction per seed | Match (rate 10-20 % low) |
+   | Best stigmator and focus are the same over the stage | stigmator optimum constant by construction; autoFocus varies 5-15 µm over ±200 µm | stigmator within ±0.003, focus within 11 µm | Match |
+   | autoFocus result minus working distance | cpu −100 to −106 µm, mems −79 to −93, metalens −79 to −84, insect −372 to −417 | −83 to −105, insect −416 | Match |
+   | Stage and beam shift | stage moves the specimen 1:1; beam shift Y has the opposite sign of stage Y | Same in our rehearsals | Match (from the engine's code; measuring the shift on the repeating mems pattern was unreliable) |
+
+   Not compared: charging on asic, detector noise and the server's timing. Results: `lab_scratch/engine_fidelity/` on the shared server, not in git.
+
+   So the engine is a fair place to tune policy parameters, but not a fast one: about 76 s per frame per 8-core slot, so one cone-angle episode of about 65 frames takes about 80 minutes. Reinforcement learning is out of reach in the time left. Bayesian optimisation of 2-3 parameters with about 20 episodes on 6 slots would take several hours; a GPU might be faster, not tested. Before that: is this use allowed by the organisers, and is a gain there worth the CPU time with the time left? Parameters tuned there may still not transfer.
 2. **Test coating, low voltage and low vacuum in our flows?** In the challenge definitions coating is locked only in cone-angle, and voltage and vacuum are locked in none. This could reduce charging on asic. It has not been tested in our flows. For cone-angle a lower voltage would need a new estimator calibration.
 3. **Scored run.** Which hunt to start first, and when. Nothing is started without an explicit go.
 4. **Merge.** Pull request #7 (this branch into main) is open. It adds new files only and merged cleanly with main at dd09ebb in a local check, with all tests passing.
@@ -173,3 +190,18 @@ The bottleneck for the last three is the environment, not the method:
 Two observations on V2.1 (cd3f92d), for Jie to judge: its final check calls a frame blurred when any side frame has 4 % more edge energy than the centre frame, even when the estimated blur (0.046 µm) is far below its own limit (0.18 µm); and the check exposes the target 7 times, which charges asic fields.
 
 **Limits.** WireScene is a synthetic scene, not the sandbox. Jie's code was not changed.
+
+**Update with DecisionAgent V3 and Mengkun's calibrators.** Same WireScene, Jie's V3 (`jie-hackathon3` at 56fccda) with main at dd09ebb (`CoarseToFineCalibrator` v2.1, `PreparedCalibrator` v2.2 with `coat="never", find_patch=False`). 12 runs per row, 3 of them without a target; the table counts the 9 runs with a target as confirmed right / found but not confirmed. No run confirmed a wrong place, and no run without a target confirmed anything. Script: `scripts/bench_team_v3.py` (needs `jie-hackathon3` merged in).
+
+| Calibrator | No astigmatism | Mild, as in the sandbox | Strong, as in track-crack |
+|---|---|---|---|
+| perfect alignment | 9 / 0 | 9 / 0 | 9 / 0 |
+| ColumnCalibrator | 9 / 0 | 9 / 0 | 0 / 9 with RefFreeDetector, 0 / 0 with DefectDetector |
+| CoarseToFine v2.1 | 9 / 0 | 3 / 6 | 0 / 9 with RefFreeDetector, 0 / 1 with DefectDetector |
+| Prepared v2.2 | 9 / 0 | 0 / 9 | 0 / 9 with RefFreeDetector, 0 / 0 with DefectDetector |
+
+The detector choice matters only under strong astigmatism: there `RefFreeDetector` (either threshold) still finds the target in 9 of 9 runs, and `DefectDetector` in 0 or 1. With no or mild astigmatism both detectors give the same counts. V3 confirms nothing while it judges the beam still astigmatic, which is stricter than V1 and is a reasonable rule for a 1-attempt hunt. Takeaways, for Mengkun and Jie to judge:
+
+- **v2.2 under mild astigmatism (0 / 9).** WireScene's blur model uses 400 µm of focus per stigmator unit (`unit_um=400`), and v2.2's line-focus model assumes 150 µm per unit, which Mengkun validated live. The mismatch is the likely cause, not yet checked. The sandbox, not WireScene, should decide which value is right.
+- **Strong astigmatism.** No calibrator brings the beam close enough for V3 to confirm. In the sandbox our own flows run their own focus and stigmator scans before detecting (§1; for the strongest case, cone-angle, §2.4).
+- **Time.** All rows take 13 to 23 s of simulated time and at most 68 actions, well inside the 600 s and 150 action budget.
