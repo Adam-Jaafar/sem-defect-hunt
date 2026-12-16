@@ -1,3 +1,5 @@
+> **snapshot, not for merging** — Full working hackathon snapshot branch. Clean Option B feature work lives on branches rebased on `origin/main`.
+
 # Universal SEM Defect Hunt Agent — Prototype
 
 Prototype codebase, quantitative SEM CV benchmarks, and pitch materials for **ML for Microscopy Hackathon 3 (Topic 3.2: Universal SEM Defect Hunt Agent)**.
