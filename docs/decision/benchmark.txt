@@ -1,0 +1,84 @@
+
+2 tiles, good detector
+                            right   score    time  actions
+first confirmed hit         97.7 %     955   20.8 s     16
+all tiles, best score       98.4 %     967   15.7 s     14
+all tiles, then confirm     98.6 %     963   21.3 s     16
+new policy                  98.7 %     965   20.8 s     16
+
+2 tiles, average detector
+                            right   score    time  actions
+first confirmed hit         87.3 %     851   23.2 s     17
+all tiles, best score       86.2 %     847   15.7 s     14
+all tiles, then confirm     91.1 %     889   22.8 s     17
+new policy                  93.5 %     910   25.2 s     17
+
+2 tiles, weak detector
+                            right   score    time  actions
+first confirmed hit         62.7 %     609   26.6 s     18
+all tiles, best score       45.5 %     447   15.7 s     14
+all tiles, then confirm     69.8 %     678   27.6 s     18
+new policy                  77.2 %     742   38.0 s     22
+
+2 tiles, average, focus drifts
+                            right   score    time  actions
+first confirmed hit         81.2 %     792   23.2 s     17
+all tiles, best score       84.3 %     828   15.7 s     14
+all tiles, then confirm     83.2 %     812   23.2 s     17
+new policy                  90.8 %     882   26.7 s     19
+
+7 tiles, good detector
+                            right   score    time  actions
+first confirmed hit         94.7 %     914   32.4 s     20
+all tiles, best score       97.2 %     940   30.1 s     19
+all tiles, then confirm     97.9 %     941   36.0 s     21
+new policy                  98.1 %     950   29.5 s     19
+
+7 tiles, average detector
+                            right   score    time  actions
+first confirmed hit         73.5 %     701   41.7 s     23
+all tiles, best score       74.4 %     720   30.1 s     19
+all tiles, then confirm     87.6 %     839   41.0 s     23
+new policy                  92.6 %     886   41.9 s     23
+
+7 tiles, weak detector
+                            right   score    time  actions
+first confirmed hit         34.6 %     330   42.6 s     24
+all tiles, best score       22.8 %     221   30.0 s     19
+all tiles, then confirm     49.1 %     466   51.7 s     27
+new policy                  62.1 %     578   73.3 s     35
+
+7 tiles, average, focus drifts
+                            right   score    time  actions
+first confirmed hit         52.9 %     507   38.5 s     22
+all tiles, best score       63.7 %     616   30.1 s     19
+all tiles, then confirm     57.1 %     547   40.7 s     23
+new policy                  85.6 %     814   48.2 s     29
+
+12 tiles, good detector
+                            right   score    time  actions
+first confirmed hit         92.0 %     876   43.9 s     24
+all tiles, best score       96.4 %     918   44.3 s     24
+all tiles, then confirm     97.3 %     920   50.9 s     26
+new policy                  97.5 %     935   38.6 s     22
+
+12 tiles, average detector
+                            right   score    time  actions
+first confirmed hit         61.4 %     577   54.8 s     28
+all tiles, best score       69.7 %     663   44.3 s     24
+all tiles, then confirm     86.3 %     813   57.6 s     29
+new policy                  91.8 %     867   55.3 s     28
+
+12 tiles, weak detector
+                            right   score    time  actions
+first confirmed hit         22.0 %     207   49.2 s     26
+all tiles, best score       17.3 %     165   44.3 s     24
+all tiles, then confirm     39.8 %     371   67.7 s     33
+new policy                  55.1 %     503   98.0 s     44
+
+12 tiles, average, focus drifts
+                            right   score    time  actions
+first confirmed hit         39.3 %     373   46.1 s     25
+all tiles, best score       53.6 %     510   44.3 s     24
+all tiles, then confirm     42.1 %     397   56.1 s     28
+new policy                  82.4 %     772   64.5 s     36
