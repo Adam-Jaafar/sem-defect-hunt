@@ -56,11 +56,11 @@ class FakeEnv:
 class TestCone(unittest.TestCase):
     truth = (0.1, -0.3)
 
-    def _run(self, area=True):
+    def _run(self, area=True, **over):
         task = load_tasks()["hunt-cone-angle"]
         env = FakeEnv(task)
         s = LabSession(task, env, TM)
-        r = nj_cone._Run(s, task, dict(nj_cone.DEFAULTS))
+        r = nj_cone._Run(s, task, dict(nj_cone.DEFAULTS, **over))
         area_c = types.SimpleNamespace(u=0.0, v=0.0, dx_m=-240e-6, dy_m=10e-6, info={"side_m": 60e-6, "snr": 20.0})
         r._find_area = lambda img, px: area_c if area else None
         # fall width widens with stigmator residual and defocus (engine: 43 nm sharp; R 0.02 or 4 um ~ x1.4 in
@@ -113,6 +113,30 @@ class TestCone(unittest.TestCase):
         self.assertLess(abs(env.controls["focus"] - r._st["f"]), 1.5e-6)
         self.assertLess(abs(s.submission["answer"]["value"] / 0.118 - 1), 0.05)
         self.assertGreaterEqual(sum(1 for t in env.trace if t[0] == 5000), 9 + 12 + 14)
+
+    def test_adaptive_search_fewer_frames_same_answer(self):
+        s0, env0, _ = self._run()
+        s, env, r = self._run(adaptive_search=True)
+        self.assertTrue(s.submission["correct"])
+        self.assertLess(abs(env.controls["stigX"] - self.truth[0]), 0.02)
+        self.assertLess(abs(env.controls["stigY"] - self.truth[1]), 0.02)
+        self.assertLess(abs(env.controls["focus"] - r._st["f"]), 1.5e-6)
+        self.assertLess(abs(s.submission["answer"]["value"] / 0.118 - 1), 0.05)
+        self.assertTrue(any(e.get("adaptive") for e in r.log))
+        self.assertLess(s.actions, s0.actions - 10)
+        self.assertLess(sum(1 for t in env.trace if t[0] == 30000), sum(1 for t in env0.trace if t[0] == 30000))
+
+    def test_climb(self):
+        f = lambda k: -(k - 2.3) ** 2                                   # noqa: E731
+        seen = nj_cone._Run._climb(f, 4)
+        self.assertEqual(list(seen)[:3], [0, -1, 1])
+        self.assertLessEqual(len(seen), 5)
+        self.assertAlmostEqual(nj_cone._Run._vertex(seen), 2.3, places=6)
+        seen = nj_cone._Run._climb(lambda k: -(k + 9.0) ** 2, 3)         # optimum beyond the reach: stop at the edge
+        self.assertEqual(min(seen), -3)
+        self.assertEqual(nj_cone._Run._vertex(seen), -3.0)
+        seen = nj_cone._Run._climb(lambda k: float("nan") if k != 2 else 1.0, 3)   # unusable frames: widen
+        self.assertIn(2, seen)
 
     def test_focal_mid(self):
         # sandbox s731 coarse curve: focal lines at about -45 and +44 um around the prior

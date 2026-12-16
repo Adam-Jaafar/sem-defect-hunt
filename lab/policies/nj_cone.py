@@ -85,6 +85,12 @@ DEFAULTS: dict[str, Any] = {
     "detector_name": "bse",
     "prior_angle_rad": 0.122,      # 7 degrees, the middle of the 4-10 degree range: a last-resort guess
     "clip_deg": "4,10",            # the generator range of the public file: small angles read high, large ones low
+    "adaptive_search": False,      # refocus, 1D stigmator and fine stage climb from the centre instead of scanning a
+                                   # fixed grid: k = 0, -1, +1, then one step past the best end until the best point
+                                   # has a neighbour on each side, then a 3-point parabola. On the curves logged in the
+                                   # sandbox cone rehearsals (7 seeds, 16 Dec) it found the full grid's best within
+                                   # 0.5 step for refocus and 1D stigmator with 3.4-4 frames instead of 7-9. The first
+                                   # coarse focus scan stays a full grid: it has to see both focal lines.
 }
 
 
@@ -176,6 +182,81 @@ class _Run(FsmRun):
         c, _ = lattice_contrast((img / 65535.0).astype(np.float32) if img.dtype != np.float32 else img, px)
         return float(c) if c == c else 0.0
 
+    def _budget_out(self) -> bool:
+        return self.actions_left() <= self.p["reserve_actions"] + int(self.p["measure_frames"]) + 1 \
+            or self.time_left() < self.p["time_reserve_s"]
+
+    @staticmethod
+    def _climb(score, lim: int) -> dict:
+        """Centre-out hill climb over the integer steps k in [-lim, lim]: k = 0, -1, +1, then one more step past the
+        best end until the best point has a neighbour on each side (or the range ends). score(k): higher is better,
+        nan when the frame is unusable, None when the budget stops the search. Returns {k: value} in frame order."""
+        seen: dict = {}
+
+        def take(k):
+            v = score(k)
+            if v is None:
+                return False
+            seen[k] = float(v)
+            return True
+
+        for k in (0, -1, 1):
+            if not take(k):
+                return seen
+        order = sorted(range(-lim, lim + 1), key=lambda k: (abs(k), k))
+        while True:
+            good = {k: v for k, v in seen.items() if math.isfinite(v)}
+            if not good:                       # nothing usable yet: widen centre-out
+                nxt = next((k for k in order if k not in seen), None)
+                if nxt is None or not take(nxt):
+                    break
+                continue
+            kb = max(good, key=good.get)
+            if kb == min(seen) and kb - 1 >= -lim:
+                if not take(kb - 1):
+                    break
+            elif kb == max(seen) and kb + 1 <= lim:
+                if not take(kb + 1):
+                    break
+            else:
+                break
+        return seen
+
+    @staticmethod
+    def _vertex(seen: dict) -> float:
+        """Best step of a climb: the best k, moved by at most half a step to the vertex of the parabola through it
+        and its two neighbours when both were usable and the curve bends down."""
+        good = {k: v for k, v in seen.items() if math.isfinite(v)}
+        if not good:
+            return 0.0
+        kb = max(good, key=good.get)
+        a, b, c = good.get(kb - 1), good[kb], good.get(kb + 1)
+        if a is None or c is None:
+            return float(kb)
+        den = a - 2 * b + c
+        return float(kb) if den >= 0 else kb + float(np.clip(0.5 * (a - c) / den, -0.5, 0.5))
+
+    def lattice_climb(self, centre: float, step: float, lim: int, phase: str, key: str = "focus") -> tuple[float, float]:
+        """lattice_bracket by _climb (adaptive_search): same log format, plus "adaptive": True."""
+        def score(k):
+            if self._budget_out():
+                return None
+            self.write(phase, **{key: centre + k * step}, **self._walk_next())
+            img, ro = self.frame(phase)
+            px = float(ro.get("pixel", 0.127 / float(self.c.get("mag", 1.0)) / img.shape[1]))
+            return self._contrast(img, px)
+        seen = self._climb(score, lim)
+        ks, v = np.array(list(seen.keys()), float), np.array(list(seen.values()), float)
+        self._last_bracket = (ks * step, v)
+        if not seen:
+            return centre, 0.0
+        best = centre + self._vertex(seen) * step
+        sc = 1e6 if key == "focus" else 1.0
+        self.log.append({"lattice_bracket": key, "offsets": [round(float(k * step) * sc, 3) for k in ks],
+                         "contrast": [round(float(x), 3) for x in v], "best": round((best - centre) * sc, 3),
+                         "adaptive": True})
+        return float(best), float(np.nanmax(v)) if np.isfinite(v).any() else 0.0
+
     def lattice_bracket(self, centre: float, step: float, n: int, phase: str, key: str = "focus",
                         ks: np.ndarray | None = None, fit: str = "peak") -> tuple[float, float]:
         """Bracket of ``key`` (focus, stigX, stigY) scored by lattice contrast, each frame on the next walk field;
@@ -263,7 +344,13 @@ class _Run(FsmRun):
 
     def stig_scan(self, key: str, centre: float, step: float, half_n: int, phase: str = "stig", fit: str = "peak") -> float:
         """lattice_bracket of a stigmator axis over centre +- half_n steps; best at an edge: stig_extend_points more
-        beyond it. Sets the axis to the best value."""
+        beyond it. Sets the axis to the best value. adaptive_search: a climb over the same reach instead."""
+        if self.p.get("adaptive_search") and fit == "peak":
+            best, _ = self.lattice_climb(centre, step, half_n + int(self.p["stig_extend_points"]), phase, key=key)
+            best = float(np.clip(best, -1.0, 1.0))
+            self.pending[key] = best
+            self.c[key] = best
+            return best
         best, _ = self.lattice_bracket(centre, step, 2 * half_n + 1, phase, key=key, fit=fit)
         off, v = self._last_bracket
         if fit == "peak" and v.size == 2 * half_n + 1 and int(self.p["stig_extend_points"]) > 0:
@@ -319,7 +406,10 @@ class _Run(FsmRun):
         if mid is None and int(p["refocus_points"]) >= 3:
             # the first coarse curve had no usable shape (noise, or one broad astigmatic peak): with the stigmator set the
             # lattice is visible at 5000x and the focus curve has one peak (sandbox s11: noise 0.02-0.05, then 0.75)
-            f1, s1 = self.lattice_bracket(fc, p["refocus_step_um"] * 1e-6, int(p["refocus_points"]), "focus")
+            if p.get("adaptive_search"):
+                f1, s1 = self.lattice_climb(fc, p["refocus_step_um"] * 1e-6, (int(p["refocus_points"]) - 1) // 2, "focus")
+            else:
+                f1, s1 = self.lattice_bracket(fc, p["refocus_step_um"] * 1e-6, int(p["refocus_points"]), "focus")
             if s1 >= noise:
                 fc = f1
                 self.pending["focus"] = fc
@@ -387,7 +477,29 @@ class _Run(FsmRun):
 
     def w_bracket(self, key: str, centre: float, step: float, n: int, phase: str = "fine") -> float:
         """Bracket of ``key`` at measure_mag, centre-out, scored by w1090: vertex of a parabola fitted to w1090^2
-        (w^2 = w0^2 + (c blur)^2) when at least 4 frames are ok and it opens upwards; else the centre. Sets key."""
+        (w^2 = w0^2 + (c blur)^2) when at least 4 frames are ok and it opens upwards; else the centre. Sets key.
+        adaptive_search: a climb on -w^2 over the same reach, 3-point parabola."""
+        if self.p.get("adaptive_search"):
+            def score(k):
+                if self.actions_left() <= self.p["reserve_actions"] + int(self.p["measure_frames"]) + 1 \
+                        or self.time_left() < self.p["time_reserve_s"]:
+                    return None
+                self.write(phase, **{key: centre + k * step}, **self._walk_next())
+                img, ro = self.frame(phase)
+                px = float(ro.get("pixel", 0.127 / float(self.c.get("mag", 1.0)) / img.shape[1]))
+                wv = self._score_w(img, px)
+                return -((wv * 1e9) ** 2) if math.isfinite(wv) else math.nan
+            seen = self._climb(score, (n - 1) // 2)
+            best = centre + self._vertex(seen) * step
+            if key != "focus":
+                best = float(np.clip(best, -1.0, 1.0))
+            sc = 1e6 if key == "focus" else 1.0
+            self.log.append({"w_bracket": key, "offsets": [round(k * step * sc, 3) for k in seen],
+                             "w1090_nm": [round(math.sqrt(-v), 1) if math.isfinite(v) else None for v in seen.values()],
+                             "best": round((best - centre) * sc, 3), "adaptive": True})
+            self.pending[key] = best
+            self.c[key] = best
+            return best
         ks = np.array(sorted(np.arange(n) - (n - 1) / 2.0, key=lambda k: (abs(k), k)))
         pts = []
         for k in ks:
