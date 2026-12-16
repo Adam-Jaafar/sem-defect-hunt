@@ -44,13 +44,26 @@ DEFAULTS: dict[str, Any] = {
     "coarse_mag": 5000.0,          # 25 nm pixel: the lattice is drawn below 40 nm; focus scored by lattice contrast
     "coarse_step_um": 15.0,        # 9 points, +-60 um: the sandbox focus was >= 15 um from wd - 84 at wd 0.0114
     "coarse_points": 9,
-    "fine_step_um": 2.0,           # 9 points, +-8 um at measure_mag around the best coarse focus
-    "fine_points": 9,
-    "stig_coarse_range": 0.4,      # stigmator scan at coarse_mag at the middle focus: -range..range around 0 per axis
-    "stig_coarse_step": 0.1,       # (s731: |A0 + stig| = 0.29 made two focal lines at +-44 um; at their middle the blur
+    "fine_step_um": 2.0,           # 7 points, +-6 um at measure_mag, scored by the fall width w1090 (engine: focus within
+    "fine_points": 7,              # +-4 um and stigmator within 0.02 each add 5-10 % to the angle; +-8 um adds 50-115 %)
+    "stig_coarse_range": 0.15,     # 1D stigmator scans at coarse_mag at the middle focus, +-range around the ring best
+    "stig_coarse_step": 0.05,      # (s731: |A0 + stig| = 0.29 made two focal lines at +-44 um; at their middle the blur
                                    # is a round disc that shrinks only as the astigmatism is corrected)
-    "stig_fine_step": 0.03,        # then at measure_mag, stig_fine_points around the coarse best
-    "stig_fine_points": 7,
+    "stig_ring_points": 12,        # ring scan first: |A| from the focal-line separation (|A| = half of it / 150 um,
+    "stig_um_per_unit": 150.0,     # page model), else stig_ring_default; an axis-by-axis scan sits on the noise floor
+    "stig_ring_default": 0.35,     # when the other axis is off by >= 0.2 (page: |A0| 0.25-0.45, random direction)
+    "stig_ring_min": 0.1,          # below this |A| (or a clear single focus peak): no ring, 1D scans only
+    "refocus_step_um": 7.5,        # 5000x focus bracket after the stigmator when the first curve showed no focal lines
+    "refocus_points": 9,           # (+-30 um)
+    "lattice_noise": 0.15,         # 5000x lattice contrast of noise: 0.02-0.1 (engine 0.08-0.1, sandbox s11 0.02-0.05)
+    "stig_fine_step": 0.02,        # then at measure_mag, stig_fine_points around the coarse best, scored by w1090
+    "stig_fine_points": 7,         # (lattice contrast at 30000x does not follow the residual: 0.72-0.81 up to 0.06)
+    "border_px": 32,               # frame border dropped before cone_angle (scan-edge artefacts)
+    "w_max_nm": 65.0,              # narrowest fall wider than this: blurred, answer the prior (a sharp 10 deg pillar:
+                                   # about 54 nm; sandbox s7 answered 28 deg from a single 182 nm frame)
+    "row_flatten": True,           # cone_angle on the frame minus its slow-axis background first (row_flat)
+    "w_keep_nm": 2.0,              # answer: median of the ok 30000x frames within this of the narrowest fall (blur only
+                                   # widens the fall and only raises the reading)
     "stig_extend_points": 4,       # best at the edge of the coarse scan: this many more points beyond it
     "min_lattice_contrast": 0.3,   # gate of a measure frame (request 05 in focus: 0.55; 100 nm blur: 0.08-0.45)
     "focus_mag": 20000.0,          # (unused since the lattice-contrast brackets)
@@ -71,6 +84,20 @@ DEFAULTS: dict[str, Any] = {
 }
 
 
+def row_flat(img: np.ndarray, px: float, sigma_m: float = 0.35e-6) -> np.ndarray:
+    """Frame minus a slow-axis background: the row median smoothed over sigma_m (half a 0.7 um pitch attenuates
+    the lattice to < 1 %). Sandbox s7: charging made the frame dark at the top and bright at the bottom, and the
+    pillar-top selection of pillar_profile (frame-wide percentiles) dropped most pillars (2 of 24 frames ok, 8 of 24
+    after). The fast-axis profiles cone_angle uses are unchanged by a per-row offset."""
+    from scipy import ndimage as ndi  # noqa: PLC0415
+
+    from ..recog.core import as_float  # noqa: PLC0415
+
+    a = as_float(img).astype(np.float64)
+    bg = ndi.gaussian_filter1d(np.median(a, 1), max(2.0, sigma_m / px), mode="nearest")
+    return (a - bg[:, None] + float(bg.mean())).astype(np.float32)
+
+
 class _Run(FsmRun):
     def _find_area(self, img: np.ndarray, px: float):
         from ..recog.lens import find_test_area  # noqa: PLC0415
@@ -84,7 +111,26 @@ class _Run(FsmRun):
     def _measure(self, img: np.ndarray, px: float):
         from ..recog.cone import cone_angle  # noqa: PLC0415
 
-        m = cone_angle(img, px, str(self.c.get("detector") or self.p["detector_name"]))
+        from ..recog.cone import lattice_contrast  # noqa: PLC0415
+
+        det = str(self.c.get("detector") or self.p["detector_name"])
+
+        def one(x):
+            m = cone_angle(x, px, det)
+            if m.reason == "no_lattice":   # sandbox s731: lattice_period read 1050 nm off the charging gradient
+                _, per = lattice_contrast(x, px)
+                if per == per and per > 0:
+                    m = cone_angle(x, px, det, period_m=per)
+            return m
+
+        c = int(self.p["border_px"])   # sandbox s7: bright first/last scan lines and right column raised the frame-wide
+        if c > 0 and min(img.shape) > 4 * c:   # percentiles of pillar_profile above the pillar tops (0 -> 11 of 23 ok)
+            img = img[c: img.shape[0] - c, c: img.shape[1] - c]
+        m = one(row_flat(img, px)) if self.p["row_flatten"] else one(img)
+        if self.p["row_flatten"] and not m.ok:
+            m = one(img)
+        w = (getattr(m, "info", None) or {}).get("w1090_m")
+        self.log.append({"w1090_nm": round(float(w) * 1e9, 1) if (m.ok and w is not None and w == w) else None})
         self.log.append({"cone_rad": float(m.value) if m.value == m.value else None, "ok": bool(m.ok), "reason": m.reason})
         return m
 
@@ -123,10 +169,12 @@ class _Run(FsmRun):
         return float(c) if c == c else 0.0
 
     def lattice_bracket(self, centre: float, step: float, n: int, phase: str, key: str = "focus",
-                        ks: np.ndarray | None = None) -> tuple[float, float]:
+                        ks: np.ndarray | None = None, fit: str = "peak") -> tuple[float, float]:
         """Bracket of ``key`` (focus, stigX, stigY) scored by lattice contrast, each frame on the next walk field;
         (best value, its score). self._last_bracket keeps the offsets and scores."""
         ks = np.arange(n) - (n - 1) / 2.0 if ks is None else np.asarray(ks, float)
+        if fit == "quad":   # centre-out order: a drift of the contrast with time (sandbox s7 at 30000x: 0.67 -> 0.50
+            ks = np.array(sorted(ks, key=lambda k: (abs(k), k)))   # over the bracket) cannot pose as a slope
         vals = []
         for k in ks:
             if self.actions_left() <= self.p["reserve_actions"] + int(self.p["measure_frames"]) + 1:
@@ -146,6 +194,14 @@ class _Run(FsmRun):
             den = a - 2 * b + c
             if den < 0:
                 best += float(np.clip(0.5 * (a - c) / den, -0.5, 0.5)) * step
+        if fit == "quad" and v.size >= 5:
+            # least-squares parabola over all points: at measure_mag the contrast is noisy (sandbox s7: 0.50-0.67
+            # over +-8 um, argmax at the edge); no maximum inside the range: keep the centre
+            x = ks[: v.size] * step
+            c2, c1, _ = np.polyfit(x / step, v, 2)
+            best = centre
+            if c2 < 0:
+                best = centre + float(np.clip(-c1 / (2 * c2), (x / step).min(), (x / step).max())) * step
         sc = 1e6 if key == "focus" else 1.0
         self.log.append({"lattice_bracket": key, "offsets": [round(float(k * step) * sc, 3) for k in ks[: len(v)]],
                          "contrast": [round(float(x), 3) for x in v], "best": round((best - centre) * sc, 3)})
@@ -172,12 +228,35 @@ class _Run(FsmRun):
             return None
         return float(0.5 * (offsets[best[0]] + offsets[best[1]]))
 
-    def stig_scan(self, key: str, centre: float, step: float, half_n: int, phase: str = "stig") -> float:
+    def ring_scan(self, radius: float, n: int, phase: str = "stig") -> float:
+        """Lattice contrast at n stigmator settings on a circle of ``radius`` around the current (stigX, stigY);
+        sets the best one, returns its contrast."""
+        cx, cy = float(self.c.get("stigX", 0.0)), float(self.c.get("stigY", 0.0))
+        best, bv, vals = (cx, cy), -1.0, []
+        for i in range(n):
+            if self.actions_left() <= self.p["reserve_actions"] + int(self.p["measure_frames"]) + 1:
+                break
+            a = 2.0 * math.pi * i / n
+            sx, sy = float(np.clip(cx + radius * math.cos(a), -1, 1)), float(np.clip(cy + radius * math.sin(a), -1, 1))
+            self.write(phase, stigX=sx, stigY=sy, **self._walk_next())
+            img, ro = self.frame(phase)
+            px = float(ro.get("pixel", 0.127 / float(self.c.get("mag", 1.0)) / img.shape[1]))
+            v = self._contrast(img, px)
+            vals.append(round(v, 3))
+            if v > bv:
+                best, bv = (sx, sy), v
+        self.log.append({"stig_ring": round(radius, 3), "centre": [round(cx, 3), round(cy, 3)], "contrast": vals,
+                         "best": [round(best[0], 3), round(best[1], 3)]})
+        self.pending.update(stigX=best[0], stigY=best[1])
+        self.c.update(stigX=best[0], stigY=best[1])
+        return bv
+
+    def stig_scan(self, key: str, centre: float, step: float, half_n: int, phase: str = "stig", fit: str = "peak") -> float:
         """lattice_bracket of a stigmator axis over centre +- half_n steps; best at an edge: stig_extend_points more
         beyond it. Sets the axis to the best value."""
-        best, _ = self.lattice_bracket(centre, step, 2 * half_n + 1, phase, key=key)
+        best, _ = self.lattice_bracket(centre, step, 2 * half_n + 1, phase, key=key, fit=fit)
         off, v = self._last_bracket
-        if v.size == 2 * half_n + 1 and int(self.p["stig_extend_points"]) > 0:
+        if fit == "peak" and v.size == 2 * half_n + 1 and int(self.p["stig_extend_points"]) > 0:
             i = int(np.argmax(v))
             if i in (0, v.size - 1):
                 sgn = -1.0 if i == 0 else 1.0
@@ -200,17 +279,43 @@ class _Run(FsmRun):
         self._start_walk(tx, ty, float(p["coarse_mag"]), box_xy=(tx, ty))
         f0 = float(self.c.get("focus", 0.0))
         fc, sc = self.lattice_bracket(f0, p["coarse_step_um"] * 1e-6, int(p["coarse_points"]), "focus")
-        mid = self.focal_mid(*self._last_bracket)
+        off, cv = self._last_bracket
+        noise = float(p["lattice_noise"])
+        mid = self.focal_mid(off, cv) if cv.size and float(cv.max()) >= noise else None   # s11: humps in pure noise
         if mid is not None:
             fc = f0 + mid
-            self.log.append({"focal_lines": True, "mid_um": round(mid * 1e6, 2)})
+            pk = [i for i in range(cv.size) if cv[i] >= 0.5 * cv.max()]
+            sep = float(abs(off[pk[-1]] - off[pk[0]])) if len(pk) > 1 else 0.0
+            radius = 0.5 * sep * 1e6 / float(p["stig_um_per_unit"])
+            self.log.append({"focal_lines": True, "mid_um": round(mid * 1e6, 2), "astig": round(radius, 3)})
+        elif sc < noise:
+            fc, radius = f0, float(p["stig_ring_default"])   # nothing but noise: keep the prior focus
+            self.log.append({"coarse": "noise", "astig": radius})
+        else:
+            radius = 0.0                                     # a single clear peak: little astigmatism
         self.pending["focus"] = fc
         self.c["focus"] = fc
-        # coarse stigmator at the middle focus (round blur there: contrast rises as |A| falls)
+        # coarse stigmator at the middle focus (round blur there: contrast rises as |A| falls): ring, then 1D scans
+        if radius >= float(p["stig_ring_min"]) and int(p["stig_ring_points"]) >= 3:
+            c0 = {k: float(self.c.get(k, 0.0)) for k in ("stigX", "stigY")}
+            bv = self.ring_scan(radius, int(p["stig_ring_points"]))
+            if bv < noise and mid is None:
+                self.pending.update(c0)
+                self.c.update(c0)
+                self.ring_scan(radius + 0.1 if radius < 0.4 else radius - 0.15, int(p["stig_ring_points"]))
         half = max(1, int(round(float(p["stig_coarse_range"]) / float(p["stig_coarse_step"]))))
         for key in ("stigX", "stigY"):
-            self.stig_scan(key, 0.0, float(p["stig_coarse_step"]), half)
-        # fine focus: own column beside the coarse fields, from the bottom of the area upwards
+            self.stig_scan(key, float(self.c.get(key, 0.0)), float(p["stig_coarse_step"]), half)
+        if mid is None and int(p["refocus_points"]) >= 3:
+            # the first coarse curve had no usable shape (noise, or one broad astigmatic peak): with the stigmator set the
+            # lattice is visible at 5000x and the focus curve has one peak (sandbox s11: noise 0.02-0.05, then 0.75)
+            f1, s1 = self.lattice_bracket(fc, p["refocus_step_um"] * 1e-6, int(p["refocus_points"]), "focus")
+            if s1 >= noise:
+                fc = f1
+                self.pending["focus"] = fc
+                self.c["focus"] = fc
+        # fine stage at measure_mag, scored by the fall width w1090 (minimum = sharpest): stigX, stigY in one column,
+        # focus and the measure frames in the next; every ok frame is kept for the answer
         w_coarse, w = 0.127 / float(p["coarse_mag"]), 0.127 / float(p["measure_mag"])
         x_f = tx + 0.5 * (w_coarse + w) + 0.2e-6
         y_f = (b[2] + 0.375 * w) if b else ty
@@ -219,47 +324,85 @@ class _Run(FsmRun):
         self._start_walk(x_f, y_f, float(p["measure_mag"]), box_xy=(tx, ty))
         if self.walk:
             self.walk["dy"] = abs(self.walk["dy"])
-        ff, sf = self.lattice_bracket(fc, p["fine_step_um"] * 1e-6, int(p["fine_points"]), "focus")
-        self.pending["focus"] = ff
-        self.c["focus"] = ff
-        # fine stigmator: the next column
+        self._ok_frames = []                          # (value [rad], w1090 [m], period [m])
         nf = int(p["stig_fine_points"])
         if nf >= 3:
-            x_s = x_f + w + 0.2e-6
-            self.pending.update(stageX=x_s, stageY=y_f)
-            self._start_walk(x_s, y_f, float(p["measure_mag"]), box_xy=(tx, ty))
-            if self.walk:
-                self.walk["dy"] = abs(self.walk["dy"])
             for key in ("stigX", "stigY"):
-                self.stig_scan(key, float(self.c.get(key, 0.0)), float(p["stig_fine_step"]), (nf - 1) // 2)
-            # measure in the fine-focus column, above its frames
-            self.pending.update(stageX=x_f, stageY=y_f + int(p["fine_points"]) * 0.75 * w)
-            self._start_walk(x_f, y_f + int(p["fine_points"]) * 0.75 * w, float(p["measure_mag"]), box_xy=(tx, ty))
-            if self.walk:
-                self.walk["dy"] = abs(self.walk["dy"])
-        vals = []
+                self.w_bracket(key, float(self.c.get(key, 0.0)), float(p["stig_fine_step"]), nf)
+        x_g = x_f + w + 0.2e-6
+        self.pending.update(stageX=x_g, stageY=y_f)
+        self._start_walk(x_g, y_f, float(p["measure_mag"]), box_xy=(tx, ty))
+        if self.walk:
+            self.walk["dy"] = abs(self.walk["dy"])
+        if int(p["fine_points"]) >= 3:
+            self.w_bracket("focus", float(self.c.get("focus", fc)), p["fine_step_um"] * 1e-6, int(p["fine_points"]))
         for _ in range(int(p["measure_frames"])):
             if self.actions_left() <= p["reserve_actions"]:
                 break
             self.write("measure", **self._walk_next())
             img, ro = self.frame("measure")
             px = float(ro.get("pixel", 0.127 / float(self.c.get("mag", p["measure_mag"])) / img.shape[1]))
-            lc = self._contrast(img, px)
             try:
-                m = self._measure(img, px)
+                self._score_w(img, px)
             except ImportError:
                 self.log.append({"cone": "estimator missing"})
                 return None
-            self.log.append({"measure_contrast": round(lc, 3)})
-            if lc >= p["min_lattice_contrast"] and m.ok and math.isfinite(m.value):
-                vals.append(float(m.value))
         self.walk = None
-        if not vals:
+        ok = self._ok_frames
+        per = [q for _, _, q in ok if math.isfinite(q)]
+        if per:   # sandbox s731: a few frames took twice the 351 nm pitch and read 10-16 deg
+            pm = float(np.median(per))
+            ok = [o for o in ok if math.isfinite(o[2]) and abs(o[2] / pm - 1.0) <= 0.15]
+        if not ok:
             return None
+        wmin = min(wv for _, wv, _ in ok)
+        if wmin > float(p["w_max_nm"]) * 1e-9:
+            self.log.append({"w_min_nm": round(wmin * 1e9, 1), "answer": "blurred"})
+            return None
+        vals = [v for v, wv, _ in ok if wv <= wmin + float(p["w_keep_nm"]) * 1e-9]
         lo, hi = (math.radians(float(v)) for v in str(p["clip_deg"]).split(","))
         v = float(np.clip(np.median(vals), lo, hi))
-        self.log.append({"cone_values_rad": [round(x, 4) for x in vals], "answer_rad": round(v, 4)})
+        self.log.append({"cone_values_rad": [round(x, 4) for x in vals], "w_min_nm": round(wmin * 1e9, 1),
+                         "ok_frames": len(ok), "answer_rad": round(v, 4)})
         return v
+
+    def _score_w(self, img: np.ndarray, px: float) -> float:
+        """w1090 [m] of an ok cone_angle frame (kept for the answer), else nan."""
+        m = self._measure(img, px)
+        wv = (getattr(m, "info", None) or {}).get("w1090_m")
+        if m.ok and wv is not None and math.isfinite(float(wv)) and math.isfinite(float(m.value)):
+            self._ok_frames.append((float(m.value), float(wv), float(m.info.get("period_m", float("nan")))))
+            return float(wv)
+        return float("nan")
+
+    def w_bracket(self, key: str, centre: float, step: float, n: int, phase: str = "fine") -> float:
+        """Bracket of ``key`` at measure_mag, centre-out, scored by w1090: vertex of a parabola fitted to w1090^2
+        (w^2 = w0^2 + (c blur)^2) when at least 4 frames are ok and it opens upwards; else the centre. Sets key."""
+        ks = np.array(sorted(np.arange(n) - (n - 1) / 2.0, key=lambda k: (abs(k), k)))
+        pts = []
+        for k in ks:
+            if self.actions_left() <= self.p["reserve_actions"] + int(self.p["measure_frames"]) + 1:
+                break
+            self.write(phase, **{key: centre + k * step}, **self._walk_next())
+            img, ro = self.frame(phase)
+            px = float(ro.get("pixel", 0.127 / float(self.c.get("mag", 1.0)) / img.shape[1]))
+            pts.append((float(k), self._score_w(img, px)))
+        good = [(k, wv) for k, wv in pts if math.isfinite(wv)]
+        best = centre
+        if len(good) >= 4:
+            kk = np.array([g[0] for g in good])
+            c2, c1, _ = np.polyfit(kk, (np.array([g[1] for g in good]) * 1e9) ** 2, 2)
+            if c2 > 0:
+                best = centre + float(np.clip(-c1 / (2 * c2), kk.min(), kk.max())) * step
+        if key != "focus":
+            best = float(np.clip(best, -1.0, 1.0))
+        sc = 1e6 if key == "focus" else 1.0
+        self.log.append({"w_bracket": key, "offsets": [round(k * step * sc, 3) for k, _ in pts],
+                         "w1090_nm": [round(wv * 1e9, 1) if math.isfinite(wv) else None for _, wv in pts],
+                         "best": round((best - centre) * sc, 3)})
+        self.pending[key] = best
+        self.c[key] = best
+        return best
 
     def measure_area_v2(self, tx: float, ty: float) -> float | None:
         p = self.p

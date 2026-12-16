@@ -399,14 +399,14 @@ CONE_CAL = {"w1090": (2.1812, -12.6068e-9), "rim_band": (1.3885, -25.9052e-9), "
 
 
 def cone_angle(frame: np.ndarray, pixel_m: float, detector: str = "bse", height_m: float = 0.6e-6,
-               min_pillars: int = 4, min_contrast: float = 0.03) -> Measurement:
+               min_pillars: int = 4, min_contrast: float = 0.03, period_m: float | None = None) -> Measurement:
     """Sidewall angle [rad] of the test-area pillars from a top-down frame (tilt 0) at about 30000x (pixel 3.5 to
     4.8 nm), backscattered electron detector. info: period_m, pillars, radius_m (x50: the middle of the fall lies at
     the pillar radius), run_m (h tan(cone)), the fall widths and the two runs it averages."""
     det = (detector or "").lower()
     if det not in ("bse", ""):
         return Measurement(float("nan"), 1.0, False, "detector_not_calibrated", {"detector": det})
-    pp = pillar_profile(frame, pixel_m)
+    pp = pillar_profile(frame, pixel_m, period_m)   # period_m: e.g. lattice_contrast's, when charging fools lattice_period
     if pp is None:
         return Measurement(float("nan"), 1.0, False, "no_lattice")
     x, f, n, period = pp

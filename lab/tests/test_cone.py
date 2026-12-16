@@ -54,6 +54,8 @@ class FakeEnv:
 
 
 class TestCone(unittest.TestCase):
+    truth = (0.1, -0.3)
+
     def _run(self, area=True):
         task = load_tasks()["hunt-cone-angle"]
         env = FakeEnv(task)
@@ -61,9 +63,23 @@ class TestCone(unittest.TestCase):
         r = nj_cone._Run(s, task, dict(nj_cone.DEFAULTS))
         area_c = types.SimpleNamespace(u=0.0, v=0.0, dx_m=-240e-6, dy_m=10e-6, info={"side_m": 60e-6, "snr": 20.0})
         r._find_area = lambda img, px: area_c if area else None
-        r._measure = lambda img, px: types.SimpleNamespace(value=0.118, ok=True, reason="")
-        # contrast best at stig (0.13, -0.07): the scans must find it
-        r._contrast = lambda img, px: 0.6 - abs(env.controls.get("stigX", 0.0) - 0.13) - abs(env.controls.get("stigY", 0.0) + 0.07)
+        # fall width widens with stigmator residual and defocus (engine: 43 nm sharp; R 0.02 or 4 um ~ x1.4 in
+        # quadrature terms), and blur raises the reading; true focus 3 um above the prior
+        st = {}
+
+        def measure(img, px):
+            st.setdefault("f", float(env.controls["focus"]) + 3e-6)
+            R = float(np.hypot(env.controls.get("stigX", 0.0) - self.truth[0], env.controls.get("stigY", 0.0) - self.truth[1]))
+            wv = 43e-9 * float(np.sqrt(1 + (R / 0.02) ** 2 + ((env.controls["focus"] - st["f"]) / 4e-6) ** 2))
+            return types.SimpleNamespace(value=0.118 * wv / 43e-9, ok=True, reason="", info={"w1090_m": wv})
+        r._measure = measure
+        r._st = st
+        # page-like stigmation: contrast at the noise floor until |stig - truth| < 0.2 (engine seed 506, helper);
+        # truth (0.1, -0.3) is beyond the reach of axis-by-axis scans from (0, 0)
+        def contrast(img, px):
+            R = float(np.hypot(env.controls.get("stigX", 0.0) - self.truth[0], env.controls.get("stigY", 0.0) - self.truth[1]))
+            return max(0.05, 0.8 - 3.5 * max(0.0, R - 0.02)) if R < 0.2 else 0.05
+        r._contrast = contrast
         try:
             r.run()
         except RunOver:
@@ -73,9 +89,10 @@ class TestCone(unittest.TestCase):
     def test_flow_and_fresh_fields(self):
         s, env, r = self._run()
         self.assertTrue(s.submission["correct"])
-        self.assertLess(s.actions, 90)
-        self.assertLess(abs(env.controls["stigX"] - 0.13), 0.02)
-        self.assertLess(abs(env.controls["stigY"] + 0.07), 0.02)
+        self.assertLess(s.actions, 100)
+        self.assertLess(abs(env.controls["stigX"] - self.truth[0]), 0.02)
+        self.assertLess(abs(env.controls["stigY"] - self.truth[1]), 0.02)
+        self.assertTrue(any("stig_ring" in e for e in r.log))
         self.assertEqual((env.controls["hv"], env.controls["spot"], env.controls["tilt"]), (5500, 5, 0.0))
         self.assertEqual(env.controls["detector"], "bse")
         hi = [t for t in env.trace if t[0] >= 20000]
@@ -92,8 +109,10 @@ class TestCone(unittest.TestCase):
                 a, b = rs[i], rs[j]
                 self.assertFalse(a[0] < b[1] - 0.02 and b[0] < a[1] - 0.02 and a[2] < b[3] - 0.02 and b[2] < a[3] - 0.02,
                                  (hi[i], hi[j]))
-        self.assertEqual(sum(1 for t in hi if t[0] == 30000), 12 + 14)
-        self.assertEqual(sum(1 for t in env.trace if t[0] == 5000), 9 + 18)
+        self.assertEqual(sum(1 for t in hi if t[0] == 30000), 7 + 7 + 7 + 3)
+        self.assertLess(abs(env.controls["focus"] - r._st["f"]), 1.5e-6)
+        self.assertLess(abs(s.submission["answer"]["value"] / 0.118 - 1), 0.05)
+        self.assertGreaterEqual(sum(1 for t in env.trace if t[0] == 5000), 9 + 12 + 14)
 
     def test_focal_mid(self):
         # sandbox s731 coarse curve: focal lines at about -45 and +44 um around the prior
@@ -107,10 +126,20 @@ class TestCone(unittest.TestCase):
         s = LabSession(task, FakeEnv(task, truth=0.17), TM)
         r = nj_cone._Run(s, task, dict(nj_cone.DEFAULTS))
         r._find_area = lambda img, px: types.SimpleNamespace(u=0.0, v=0.0, dx_m=0.0, dy_m=0.0, info={"side_m": 60e-6})
-        r._measure = lambda img, px: types.SimpleNamespace(value=0.25, ok=True, reason="")
+        r._measure = lambda img, px: types.SimpleNamespace(value=0.25, ok=True, reason="", info={"w1090_m": 43e-9})
         r._contrast = lambda img, px: 0.5
         r.run()
         self.assertAlmostEqual(s.submission["answer"]["value"], np.radians(10.0))
+
+    def test_blurred_submits_prior(self):
+        task = load_tasks()["hunt-cone-angle"]
+        s = LabSession(task, FakeEnv(task, truth=0.122), TM)
+        r = nj_cone._Run(s, task, dict(nj_cone.DEFAULTS))
+        r._find_area = lambda img, px: types.SimpleNamespace(u=0.0, v=0.0, dx_m=0.0, dy_m=0.0, info={"side_m": 60e-6})
+        r._measure = lambda img, px: types.SimpleNamespace(value=0.49, ok=True, reason="", info={"w1090_m": 182e-9})
+        r._contrast = lambda img, px: 0.5
+        r.run()
+        self.assertEqual(s.submission["answer"]["value"], nj_cone.DEFAULTS["prior_angle_rad"])
 
     def test_no_area_submits_prior(self):
         s, env, r = self._run(area=False)
