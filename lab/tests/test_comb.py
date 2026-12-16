@@ -8,8 +8,9 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from scipy import ndimage as ndi
 
-from lab.recog.comb import find_combs
+from lab.recog.comb import PASSES, find_combs
 from lab.recog.core import stage_delta
 from lab.recog.gap import gap_mask, line_median_residual
 
@@ -52,6 +53,68 @@ def tile_fingers(d, f):
 
 def inside(b, x, y):
     return b.x0 <= x <= b.x1 and b.y0 <= y <= b.y1
+
+
+
+
+def comb_frame(pixel_m, pitch_m, pair_gap_m=None, finger_w_m=2.0e-6, n_fingers=12, finger_l_m=60e-6,
+               shape=(768, 1024), noise=0.04, seed=0):
+    """pitch_m: distance between neighbouring fingers (alternating sides). pair_gap_m: when given, fingers come in
+    pairs (moving finger next to its fixed finger at this gap) whose pairs repeat every pitch_m."""
+    H, W = shape
+    ss = 2
+    yy, xx = (np.mgrid[: H * ss, : W * ss] + 0.5) / ss
+    x = (xx - W / 2) * pixel_m
+    y = (yy - H / 2) * pixel_m
+    img = np.full((H * ss, W * ss), 0.12)
+    mass = (np.abs(x) < 50e-6) & (np.abs(y) < 90e-6)
+    img[mass] = 0.4
+    hole = mass & (np.mod(x + 50e-6, 20e-6) < 6e-6) & (np.mod(y + 90e-6, 20e-6) < 6e-6)
+    img[hole] = 0.1
+    for side in (-1, 1):
+        bar = (np.abs(x - side * (50e-6 + finger_l_m + 10e-6)) < 5e-6) & (np.abs(y) < 95e-6)
+        img[bar] = 0.85
+        for k in range(n_fingers):
+            if pair_gap_m is None:
+                ys = [-0.5 * (n_fingers - 1) * pitch_m + k * pitch_m]
+                fixed = [k % 2 == 1]
+            else:
+                c = -0.5 * (n_fingers - 1) * pitch_m + k * pitch_m
+                ys, fixed = [c - 0.5 * pair_gap_m, c + 0.5 * pair_gap_m], [False, True]
+            for yc, fx in zip(ys, fixed):
+                if fx:      # fixed finger from the bar towards the mass
+                    x0, x1 = side * (50e-6 + 8e-6), side * (50e-6 + finger_l_m + 10e-6)
+                else:       # moving finger from the mass outwards
+                    x0, x1 = side * 50e-6, side * (50e-6 + finger_l_m)
+                lo, hi = min(x0, x1), max(x0, x1)
+                img[(x >= lo) & (x <= hi) & (np.abs(y - yc) < 0.5 * finger_w_m)] = 0.45
+    img = img.reshape(H, ss, W, ss).mean(axis=(1, 3))
+    img = ndi.gaussian_filter(img, 0.8) + np.random.default_rng(seed).normal(0, noise, (H, W))
+    return np.clip(img, 0, 1).astype(np.float32)
+
+class CombSynthetic(unittest.TestCase):
+    # Layouts of the public simulator (engine mode) that the first pass alone missed: a finger pitch of 6 um at 150x and
+    # sparse finger pairs 20 um apart. The synthetic frames are harsher than real ones (thin, sharp fingers), so only
+    # the full set of passes is checked here; the real overviews below are found by the first pass.
+    CASES = {"pitch 8.5 um, 150x": dict(pixel_m=0.127 / 150 / 1024, pitch_m=8.5e-6),
+             "pitch 6 um, 150x": dict(pixel_m=0.127 / 150 / 1024, pitch_m=6e-6, n_fingers=16),
+             "pairs 20 um apart, 250x": dict(pixel_m=0.127 / 250 / 1024, pitch_m=20e-6, pair_gap_m=5e-6, n_fingers=8),
+             "pitch 8.5 um, 250x": dict(pixel_m=0.127 / 250 / 1024, pitch_m=8.5e-6)}
+
+    def test_both_combs_found(self):
+        for name, c in self.CASES.items():
+            with self.subTest(layout=name):
+                bs = find_combs(comb_frame(**c), c["pixel_m"])
+                self.assertEqual(len(bs), 2, name)
+                for side in (-1, 1):
+                    self.assertTrue(any(inside(b, side * 85e-6, 0.0) for b in bs), name)
+                self.assertFalse(any(inside(b, 0.0, 0.0) for b in bs), name)
+                self.assertTrue(all(b.axis == 1 for b in bs))
+
+    def test_no_fingers_no_box(self):
+        for px in (0.127 / 150 / 1024, 0.127 / 250 / 1024):
+            self.assertEqual(find_combs(comb_frame(px, 8.5e-6, n_fingers=0), px), [])
+        self.assertEqual(len(PASSES), 3)
 
 
 @unittest.skipUnless(HAVE, "request 03 and 06 soimems frames not on this machine")

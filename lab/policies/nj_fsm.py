@@ -123,6 +123,16 @@ DEFAULTS: dict[str, Any] = {
     "survey2_points_um": None,     # magnification and these points (gap-particle: 0.45 um grains are found in
                                    # half the cases at 1650x, 0.3 um in all at 2500x; Fable)      # "x,y;x,y;...": survey exactly these stage positions, in this order
     "focus_away_fields": 0.0,
+    "box_x_margin_um": 0.0,        # candidates this close to the x ends of a candidate box are dropped (gap-particle:
+                                   # comb finger ends, s731 rehearsal false hit 12.3 at 5 um inside the box edge)
+    "focus_walk_fields": 0.0,      # > 0: every frame of a focus or stigmator bracket on a fresh field, this many
+                                   # field heights apart along stage y, towards the middle of the candidate box
+                                   # (asic charges on every re-exposure: on one field the sharpness falls frame by
+                                   # frame, 0.28 -> 0.08 in the track s11 rehearsal, and the bracket picks its end)
+    "pre_focus_field_um": "",      # "dx,dy" from the first tile: one frame at pre_focus_away_um (the drift pair
+                                   # needs a non-periodic field), then the pre_focus bracket here, e.g. on the
+                                   # neighbouring wire band
+    "keep_prior_if_flat": True,    # fine_focus: no clear peak (best / worst < min_sharp_ratio) keeps the start focus
     "focus_away_axis": "x",        # x | y: step aside along this stage axis (along the wires on track arrays);
                                    # x_out: along x away from stage x = 0 (pads: off the chip centre);
                                    # x_box: along x towards the centre of the candidate box that holds the
@@ -258,7 +268,7 @@ class _Run:
         if p["auto_level_steps"] or p["pre_focus"]:
             self.auto_level()
             if p["pre_focus"]:
-                self.fine_focus()
+                self.pre_focus_bracket(tiles[0])
             self.focused = True
         om = float(p["comb_overview_mag"])
         self.write("overview", stageX=0.0, stageY=0.0, mag=om)
@@ -389,6 +399,46 @@ class _Run:
                     return x0, x1, y0, y1
         return None
 
+    def _start_walk(self, x: float, y: float, mag: float, box_xy: tuple[float, float] | None = None) -> None:
+        """Bracket frames from (x, y) on, one fresh field each (focus_walk_fields), along stage y towards the
+        middle of the candidate box of ``box_xy`` (default: of (x, y)), reflected at the box ends."""
+        k = float(self.p["focus_walk_fields"])
+        if k <= 0:
+            self.walk = None
+            return
+        h = 0.75 * 0.127 / mag
+        b = self._box_of(*(box_xy or (x, y)))
+        lo, hi = (b[2] + 0.5 * h, b[3] - 0.5 * h) if b else (-math.inf, math.inf)
+        mid = 0.5 * (b[2] + b[3]) if b else y
+        self.walk = {"x": x, "y": y, "dy": math.copysign(k * h, (mid - y) or 1.0), "lo": lo, "hi": hi, "i": 0}
+
+    def _walk_next(self) -> dict[str, float]:
+        w = getattr(self, "walk", None)
+        if not w:
+            return {}
+        y = w["y"] + w["i"] * w["dy"]
+        if w["lo"] < w["hi"]:
+            span = w["hi"] - w["lo"]
+            t = (y - w["lo"]) % (2 * span)
+            y = w["lo"] + (t if t <= span else 2 * span - t)
+        w["i"] += 1
+        return {"stageX": w["x"], "stageY": y}
+
+    def pre_focus_bracket(self, tile: tuple[float, float]) -> None:
+        """pre_focus: the bracket on pre_focus_field_um (after one frame where the align write put the beam),
+        else in place."""
+        p = self.p
+        spec = str(p["pre_focus_field_um"]).strip()
+        if spec:
+            if str(p["drift_ref_um"]).strip() and p["drift_correct"]:
+                self.frame("drift_seed")
+            dx, dy = (float(v) * 1e-6 for v in spec.split(","))
+            self._start_walk(tile[0] + dx, tile[1] + dy, float(p["survey_mag"]), box_xy=tile)
+            if self.walk is None:
+                self.pending.update(stageX=tile[0] + dx, stageY=tile[1] + dy)
+        self.fine_focus()
+        self.walk = None
+
     def _away(self, cx: float, cy: float, vm: float) -> tuple[float, float]:
         """Stage offset of the focus and stigmator series beside the candidate."""
         p = self.p
@@ -413,7 +463,8 @@ class _Run:
         for b in str(spec).split(";"):
             if b.strip():
                 x0, x1, y0, y1 = (float(v) * 1e-6 for v in b.split(","))
-                if x0 <= x <= x1 and y0 <= y <= y1:
+                mx = float(self.p["box_x_margin_um"]) * 1e-6
+                if x0 + mx <= x <= x1 - mx and y0 <= y <= y1:
                     return True
         return False
 
@@ -560,7 +611,7 @@ class _Run:
     def fine_focus(self) -> bool:
         """Focus bracket around the current focus; the best value goes into the next write."""
         p = self.p
-        f0 = float(self.c["focus"])
+        f0 = f_start = float(self.c["focus"])
         step = p["fine_focus_step_um"] * 1e-6
         ok = True
         for rnd in range(int(p["fine_focus_rounds"])):
@@ -570,7 +621,7 @@ class _Run:
             ks = np.arange(n) - (n - 1) / 2.0
             vals = []
             for k in ks:
-                self.write("focus", focus=f0 + k * step)
+                self.write("focus", focus=f0 + k * step, **self._walk_next())
                 img, _ = self.frame("focus")
                 vals.append(_sharpness(img, self.p["sharp_measure"]))
             vals = np.array(vals)
@@ -582,6 +633,10 @@ class _Run:
                 if den < 0:
                     best += 0.5 * (a - c) / den * step
             ok = vals.max() / max(vals.min(), 1e-12) >= p["min_sharp_ratio"]
+            self.log.append({"focus_bracket_um": [round((f0 + k * step - f_start) * 1e6, 1) for k in ks],
+                             "sharp": [round(float(v), 4) for v in vals], "ok": bool(ok), "walk": bool(self._walking())})
+            if not ok and p["keep_prior_if_flat"]:
+                break
             f0 = best
             step *= p["second_round_shrink"]
             del rnd
@@ -589,12 +644,15 @@ class _Run:
         self.c["focus"] = f0
         return ok
 
+    def _walking(self) -> bool:
+        return bool(getattr(self, "walk", None))
+
     def bracket(self, key: str, centre: float, step: float, n: int, phase: str) -> tuple[float, float]:
         """Sharpness bracket of one control; returns (best value, best / worst sharpness)."""
         ks = np.arange(n) - (n - 1) / 2.0
         vals = []
         for k in ks:
-            self.write(phase, **{key: centre + k * step})
+            self.write(phase, **{key: centre + k * step}, **self._walk_next())
             img, _ = self.frame(phase)
             vals.append(_sharpness(img, self.p["sharp_measure"]))
         vals = np.array(vals)
@@ -656,9 +714,9 @@ class _Run:
             elif p["auto_level_steps"] or p["pre_focus"]:
                 self.auto_level()
                 if p["pre_focus"]:
-                    self.fine_focus()
+                    self.pre_focus_bracket((x, y))
                 self.focused = True
-                away = p["pre_focus"] and str(p["pre_focus_away_um"]).strip()
+                away = p["pre_focus"] and (str(p["pre_focus_away_um"]).strip() or str(p["pre_focus_field_um"]).strip())
                 self.write("focus", **({"stageX": x, "stageY": y} if away else {}))
             img, ro = self.frame("survey")
             px = float(ro.get("pixel", 0.127 / p["survey_mag"] / img.shape[1]))
@@ -718,9 +776,12 @@ class _Run:
             ax, ay = self._away(cx, cy, vm)
             away = ax or ay
             self.pending.update(stageX=cx + ax, stageY=cy + ay)  # re-centre (or step aside) with the first focus write
+            if away:
+                self._start_walk(cx + ax, cy + ay, vm, box_xy=(cx, cy))
             sharp_ok = self.fine_focus()
             self.focused = True
             self.stig()
+            self.walk = None
             self.write("verify", **({"stageX": cx, "stageY": cy} if away else {}))  # applies focus and stigmator
             vimg, vro = self.frame("verify")
             # defocus displaces the whole image (~1 um per 300 um on real frames): read the answer from the

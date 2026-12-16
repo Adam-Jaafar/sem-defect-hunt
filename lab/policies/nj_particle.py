@@ -66,7 +66,11 @@ DEFAULTS: dict[str, Any] = {
     "fine_focus_rounds": 2,       # repeat the focus sweep around its end point when the peak is at an end
     "min_px": 20.0,
     "min_edge_ratio": 0.7,
-    "measure_frames": 2,          # particle-size: frames averaged for the diameter
+    "measure_frames": 2,
+    "skip_sweeps_if_sharp": True, # the last zoom frame passes every final gate (sharpness included): answer from it,
+                                  # without focus and stigmator frames (mems s11 rehearsal: 15 reduced-area frames
+                                  # charged a dark box round a particle that was sharp at 2002x, and the verify
+                                  # frame could no longer be measured)          # particle-size: frames averaged for the diameter
     # recognition: "fable" = lab.recog.particle (checked on sandbox frames at the hunt start settings:
     # spheres darker than gold, rim-saturated secondary-electron images, round layout features rejected
     # by the measurement) | "own" = the segmentation above, after the organisers' example
@@ -268,6 +272,12 @@ class _Run:
                 return None                       # not a particle (round layout feature, line end, ...)
         return b
 
+    def _final_ok(self, b: dict[str, Any] | None) -> bool:
+        p = self.p
+        return not (b is None or not b.get("ok", True) or b["d_px"] < p["min_px"] or b["edge_ratio"] < p["min_edge_ratio"]
+                    or b["touches"] or not (p["verify_min_fill"] <= b["fill"] <= p["verify_max_fill"])
+                    or b["aspect"] > p["verify_max_aspect"] or b["round"] > p["max_round"])
+
     def left(self) -> int:
         return int(self.task.action_budget - self.s.actions)
 
@@ -386,6 +396,30 @@ class _Run:
             self.pending["reduced"] = False
         return float(best), i in (0, n - 1)
 
+    def focus_and_verify(self, b: dict[str, Any], img: np.ndarray, ro: dict[str, Any], mag: float):
+        """Centre the particle, focus and stigmator brackets, one verify frame; returns its measurement."""
+        p = self.p
+        x, y = self.to_stage(ro, img, mag, b["du"], b["dv"])
+        self.pending.update(stageX=x, stageY=y)
+        if int(p["fine_focus_points"]) >= 3:
+            f = float(self.c["focus"])
+            for _ in range(max(1, int(p["fine_focus_rounds"]))):
+                f, at_end = self.sweep("focus", f, p["fine_focus_step_um"] * 1e-6, int(p["fine_focus_points"]),
+                                       "focus")
+                if not at_end or self.left() < 8 + int(p["fine_focus_points"]) + 2 * int(p["stig_points"]):
+                    break
+            self.pending["focus"] = f
+        if int(p["stig_points"]) >= 3:
+            for key in ("stigX", "stigY"):
+                self.pending[key] = float(np.clip(self.sweep(key, float(self.c.get(key, 0.0)), p["stig_step"],
+                                                             int(p["stig_points"]), "stig")[0], -1, 1))
+        self.write("verify")
+        img, ro = self.frame("verify")
+        b = self.meas(img, 0.127 / mag / img.shape[1])
+        self.log.append({"verify_mag": round(mag), "d_um": None if b is None else round(float(b["diameter"]) * 1e6, 2),
+                         "sharp": None if b is None else round(float(b["edge_ratio"]), 3), "ok": self._final_ok(b)})
+        return b, img, ro
+
     def run(self) -> None:
         p, s = self.p, self.s
         if self.task.id not in TASKS:
@@ -406,8 +440,9 @@ class _Run:
             img, ro = self.frame("zoom")
             b = self.meas(img, 0.127 / p["verify_mag"] / img.shape[1])
             self.log.append({"zoom_at_um": [round(x * 1e6, 1), round(y * 1e6, 1)],
-                             "meas": None if b is None else {k: (round(float(v), 4) if isinstance(v, (int, float)) else v)
-                                                             for k, v in b.items() if k in ("diameter", "fill", "ok", "reason", "score")}})
+                             "meas": None if b is None else {"d_um": round(float(b["diameter"]) * 1e6, 2),
+                                                             **{k: (round(float(v), 4) if isinstance(v, (int, float)) else v)
+                                                                for k, v in b.items() if k in ("fill", "ok", "reason", "score")}}})
             if (b is None or b["touches"] or not (p["verify_min_fill"] <= b["fill"] <= p["verify_max_fill"])
                     or b["aspect"] > p["verify_max_aspect"] or b["round"] > p["max_round"]
                     or b["mean"] < self.bright_min
@@ -429,30 +464,21 @@ class _Run:
                     break
             if lost:
                 continue
-            x, y = self.to_stage(ro, img, mag, b["du"], b["dv"])
-            self.pending.update(stageX=x, stageY=y)
-            if int(p["fine_focus_points"]) >= 3:
-                f = float(self.c["focus"])
-                for _ in range(max(1, int(p["fine_focus_rounds"]))):
-                    f, at_end = self.sweep("focus", f, p["fine_focus_step_um"] * 1e-6, int(p["fine_focus_points"]),
-                                           "focus")
-                    if not at_end or self.left() < 8 + int(p["fine_focus_points"]) + 2 * int(p["stig_points"]):
-                        break
-                self.pending["focus"] = f
-            if int(p["stig_points"]) >= 3:
-                for key in ("stigX", "stigY"):
-                    self.pending[key] = float(np.clip(self.sweep(key, float(self.c.get(key, 0.0)), p["stig_step"],
-                                                                 int(p["stig_points"]), "stig")[0], -1, 1))
-            self.write("verify")
-            img, ro = self.frame("verify")
-            b = self.meas(img, 0.127 / mag / img.shape[1])
-            if b is not None and not b["touches"] and fallback is None:
+            mine = fallback is None and not b["touches"]     # the fallback is this candidate's best view
+            if mine:
                 fx, fy = self.to_stage(ro, img, mag, b["du"], b["dv"])
                 fallback = (fx, fy, mag, b["diameter"])
-            if (b is None or not b.get("ok", True) or b["d_px"] < p["min_px"] or b["edge_ratio"] < p["min_edge_ratio"] or b["touches"]
-                    or not (p["verify_min_fill"] <= b["fill"] <= p["verify_max_fill"]) or b["aspect"] > p["verify_max_aspect"]
-                    or b["round"] > p["max_round"]):
-                continue
+            sharp_now = bool(p["skip_sweeps_if_sharp"]) and self._final_ok(b)
+            self.log.append({"final_mag": round(mag), "d_um": round(float(b["diameter"]) * 1e6, 2),
+                             "d_px": round(float(b["d_px"]), 1), "sharp": round(float(b["edge_ratio"]), 3),
+                             "ok": bool(b.get("ok", True)), "answer_here": sharp_now})
+            if not sharp_now:
+                b, img, ro = self.focus_and_verify(b, img, ro, mag)
+                if mine and b is not None and not b["touches"]:
+                    fx, fy = self.to_stage(ro, img, mag, b["du"], b["dv"])
+                    fallback = (fx, fy, mag, b["diameter"])
+                if not self._final_ok(b):
+                    continue
             x, y = self.to_stage(ro, img, mag, b["du"], b["dv"])
             if self.task.id == "hunt-particle-find":
                 if math.hypot(b["du"], b["dv"]) * 0.127 / mag / img.shape[1] > 0.25 * self.task.tolerance:

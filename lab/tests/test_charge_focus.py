@@ -71,6 +71,17 @@ class TestChargeAwareFocus(unittest.TestCase):
         self.assertLess(r._away(-414e-6, 0.0, vm)[0], 0)            # track-short: fixed side
 
 
+    def test_box_x_margin(self):
+        from lab.policies import nj_fsm
+
+        task = load_tasks()["hunt-gap-particle"]
+        s = LabSession(task, ProxyEnv(task, np.random.default_rng(1)), TM)
+        r = nj_fsm._Run(s, task, {**nj_fsm.DEFAULTS, "candidate_boxes_um": "-231.7,-113.6,-114.1,119.1",
+                                  "box_x_margin_um": 8.0})
+        self.assertFalse(r._in_boxes(-226.7e-6, 63.7e-6))         # s731 finger end
+        self.assertTrue(r._in_boxes(-180e-6, 63.7e-6))
+        self.assertFalse(r._in_boxes(-118e-6, 0.0))
+
     def test_answer_is_corrected_for_charge_drift(self):
         from lab.policies import nj_fsm
         from lab.tests.test_drift import Specimen, readouts
@@ -99,8 +110,31 @@ class TestChargeAwareFocus(unittest.TestCase):
         ref = [t for t in trace if t[0] == "drift_ref"]
         self.assertEqual(len(ref), 1)
         self.assertEqual((ref[0][1], ref[0][2]), (-520.0, -135.0))
+        seed = [t for t in trace if t[0] == "drift_seed"]
+        self.assertEqual([(t[1], t[2]) for t in seed], [(-520.0, -135.0)])
+        # the pre-focus bracket runs on the neighbouring band, not on the blank corner
         first_focus = [t for t in trace if t[0] == "focus"][0]
-        self.assertEqual((first_focus[1], first_focus[2]), (-520.0, -135.0))
+        self.assertAlmostEqual(first_focus[1], -406.0)
+
+    def test_track_brackets_walk_fresh_fields(self):
+        for tid in ("hunt-track-crack", "hunt-track-short"):
+            trace, p = self._trace(tid)
+            br = [(t[1], t[2]) for t in trace if t[0] in ("focus", "stig")]
+            self.assertGreaterEqual(len(br), 5, tid)
+            self.assertEqual(len(br), len(set(br)), (tid, br))       # no bracket field exposed twice
+            self.assertTrue(all(-150 <= y <= 252 for _, y in br), (tid, br))
+
+    def test_flat_bracket_keeps_prior(self):
+        from lab.policies import nj_fsm
+
+        task = load_tasks()["hunt-track-crack"]
+        s = LabSession(task, ProxyEnv(task, np.random.default_rng(1)), TM)
+        r = nj_fsm._Run(s, task, dict(nj_fsm.DEFAULTS))
+        r.c["focus"] = 0.0099
+        r.write = lambda phase, **c: r.c.update(c)
+        r.frame = lambda phase: (np.full((48, 64), 0.5) + 0.01 * np.random.default_rng(0).random((48, 64)), {})
+        self.assertFalse(r.fine_focus())
+        self.assertEqual(r.pending["focus"], 0.0099)
 
 
     def test_gap_comb_overview_flow(self):

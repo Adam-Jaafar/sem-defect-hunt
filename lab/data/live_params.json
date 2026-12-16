@@ -18,10 +18,14 @@
    "pre_focus_away_um": "-58.00,-3.95",
    "focus_away_fields": 2.5,
    "focus_away_axis": "x",
-   "drift_ref_um": "-520.0,-135.0"
+   "drift_ref_um": "-520.0,-135.0",
+   "pre_focus_field_um": "56.0,0",
+   "focus_walk_fields": 1.0,
+   "focus_offset_um": -91.5
   },
   "charging": "Request 04 (2026-12-15): asic charges at 5.5 kV spot 5 on every re-exposure (fresh 0.31 -> 0.73 in 5 frames; 9400x second frame 0.94). Survey tiles do not overlap; both focus brackets run on the neighbouring band; the candidate gets one zoom and one verify frame.",
-  "drift": "Pre-focus sweep on the lower left window corner (-520, -135) um, a non-periodic field outside both bands; one frame there after the survey at a sampled focus gives the drift direction (helper, DriftTracker)."
+  "drift": "Pre-focus sweep on the lower left window corner (-520, -135) um, a non-periodic field outside both bands; one frame there after the survey at a sampled focus gives the drift direction (helper, DriftTracker).",
+  "focus": "Track s11 rehearsal (2026-12-16): a focus bracket on the blank corner only measures the charge (sharpness 0.28 -> 0.08 over 5 frames) and chose the end, -120 um from focus. Now: one frame at the corner (drift pair), the pre-focus bracket on the neighbouring band with each frame on a fresh field; the candidate brackets walk the same way; a flat bracket keeps the prior wd - 91.5 um (asic atlas s7/s11/s731: -90 to -93 um at 2350x)."
  },
  "hunt-track-short": {
   "policy": "nj_fsm",
@@ -42,9 +46,13 @@
    "pre_focus_away_um": "-105.50,-3.95",
    "focus_away_fields": -2.5,
    "focus_away_axis": "x",
-   "drift_ref_um": "-520.0,-135.0"
+   "drift_ref_um": "-520.0,-135.0",
+   "pre_focus_field_um": "-56.0,0",
+   "focus_walk_fields": 1.0,
+   "focus_offset_um": -91.5
   },
-  "charging": "Request 04 (2026-12-15): asic charges at 5.5 kV spot 5 on every re-exposure (fresh 0.31 -> 0.73 in 5 frames; 9400x second frame 0.94). Survey tiles do not overlap; both focus brackets run on the neighbouring band; the candidate gets one zoom and one verify frame."
+  "charging": "Request 04 (2026-12-15): asic charges at 5.5 kV spot 5 on every re-exposure (fresh 0.31 -> 0.73 in 5 frames; 9400x second frame 0.94). Survey tiles do not overlap; both focus brackets run on the neighbouring band; the candidate gets one zoom and one verify frame.",
+  "focus": "Track s11 rehearsal (2026-12-16): a focus bracket on the blank corner only measures the charge (sharpness 0.28 -> 0.08 over 5 frames) and chose the end, -120 um from focus. Now: one frame at the corner (drift pair), the pre-focus bracket on the neighbouring band with each frame on a fresh field; the candidate brackets walk the same way; a flat bracket keeps the prior wd - 91.5 um (asic atlas s7/s11/s731: -90 to -93 um at 2350x)."
  },
  "hunt-pad-crack": {
   "policy": "nj_fsm",
@@ -84,7 +92,8 @@
    "survey2_points_um": "130.78,-85.72;176.5,-85.72;222.22,-85.72;130.78,-51.43;176.5,-51.43;222.22,-51.43;130.78,-17.14;176.5,-17.14;222.22,-17.14;130.78,17.15;176.5,17.15;222.22,17.15;130.78,51.44;176.5,51.44;222.22,51.44;130.78,85.72;176.5,85.72;222.22,85.72;-222.22,-85.72;-176.5,-85.72;-130.78,-85.72;-222.22,-51.43;-176.5,-51.43;-130.78,-51.43;-222.22,-17.14;-176.5,-17.14;-130.78,-17.14;-222.22,17.15;-176.5,17.15;-130.78,17.15;-222.22,51.44;-176.5,51.44;-130.78,51.44;-222.22,85.72;-176.5,85.72;-130.78,85.72",
    "focus_away_fields": 1.5,
    "focus_away_axis": "x_box",
-   "comb_overview_mag": 250.0
+   "comb_overview_mag": 250.0,
+   "box_x_margin_um": 8.0
   },
   "comb": "find_combs (helper f9cf3f2) on a 250x overview at (0,0) after the pre-focus; the 1650x survey and the 2500x second pass tile only the comb boxes. Request 06: boxes contain every finger tile of s731, s7, s11."
  },
@@ -157,5 +166,15 @@
    "auto_level_steps": 4
   }
  },
- "_metalens": "metalens hunts keep the start voltage and spot (the only accepted answer, Olivia, was at them), contrast 40 / brightness 0 and the levelling rule; revise after request 05."
+ "_metalens": "metalens hunts keep the start voltage and spot (the only accepted answer, Olivia, was at them), contrast 40 / brightness 0 and the levelling rule; revise after request 05.",
+ "hunt-cone-angle": {
+  "policy": "nj_cone",
+  "provisional": "Estimator lab.recog.cone.cone_angle pending (helper, engine calibration 2026-12-16). Flow: 150x overview, find_test_area, focus 20000x, focus and stigmator 60000x, 3 measure frames; every high-magnification frame on a fresh lattice field.",
+  "params": {
+   "survey_mag": 150.0,
+   "focus_mag": 20000.0,
+   "measure_mag": 60000.0,
+   "measure_frames": 3
+  }
+ }
 }

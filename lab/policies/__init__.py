@@ -32,6 +32,9 @@ def get_policy(name: str) -> Callable:
     if name == "nj_square":
         from .nj_square import run
         return run
+    if name == "nj_cone":
+        from .nj_cone import run
+        return run
     if name == "nj_particle":
         from .nj_particle import run
         return run

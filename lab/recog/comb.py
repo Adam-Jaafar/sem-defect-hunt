@@ -41,8 +41,15 @@ class CombBox:
     info: dict[str, Any] = field(default_factory=dict)
 
 
+# (scale of the second derivative, averaging window, closing across the fingers) [m], tried in this order until one
+# gives a box. The first suits a finger pitch of about 8.5 um (sandbox seeds 731, 7, 11); the second resolves a pitch of
+# about 6 um at 150x; the third collects sparse finger pairs about 20 um apart (public simulator, engine mode).
+PASSES = ((2.5e-6, 24e-6, 16e-6), (1.2e-6, 16e-6, 12e-6), (4.0e-6, 48e-6, 30e-6))
+
+
 def comb_mask(frame: np.ndarray, pixel_m: float, window_m: float = 24.0e-6, scale_m: float = 2.5e-6,
-              min_rel: float = 0.15, min_ratio: float = 3.0, axis: int | None = None) -> tuple[np.ndarray, int, dict]:
+              min_rel: float = 0.15, min_ratio: float = 3.0, axis: int | None = None,
+              close_m: float = 16.0e-6) -> tuple[np.ndarray, int, dict]:
     """(mask, axis, info): pixels inside a field of parallel fingers, and the finger direction (``axis`` forces it:
     1 fingers along image rows, 0 along columns; default: the axis with the larger mask).
 
@@ -72,7 +79,7 @@ def comb_mask(frame: np.ndarray, pixel_m: float, window_m: float = 24.0e-6, scal
     m, axis = out
     thr = min_rel * top
     # join the rows of one comb: close over 16 um (about one finger pitch) across the fingers, 3 um along
-    ka = max(3, int(round(16e-6 / pixel_m))) | 1
+    ka = max(3, int(round(close_m / pixel_m))) | 1
     kl = max(3, int(round(3e-6 / pixel_m))) | 1
     st = np.ones((ka, kl) if axis == 1 else (kl, ka), bool)
     m = ndi.binary_closing(np.pad(m, ka), structure=st)[ka:-ka, ka:-ka]
@@ -141,7 +148,8 @@ def _boxes(m: np.ndarray, axis: int, info: dict, pixel_m: float, centre_xy_m: tu
 
 def find_combs(overview: np.ndarray, pixel_m: float, centre_xy_m: tuple[float, float] = (0.0, 0.0),
                srot: float = 0.0, min_across_m: float = 100.0e-6, min_along_m: float = 25.0e-6, pad_m: float = 4.0e-6,
-               max_n: int = 4, min_shape: float = 0.8) -> list[CombBox]:
+               max_n: int = 4, min_shape: float = 0.8,
+               passes: tuple[tuple[float, float, float], ...] = PASSES) -> list[CombBox]:
     """Stage boxes (metres) of the comb regions in a levelled overview taken with its centre at stage
     ``centre_xy_m``; [] when nothing comb-like and large enough is found.
 
@@ -158,12 +166,17 @@ def find_combs(overview: np.ndarray, pixel_m: float, centre_xy_m: tuple[float, f
     a = np.asarray(overview)
     if a.ndim != 2 or min(a.shape) * pixel_m < 2 * min_along_m:
         return []
-    best, out = -1.0, []
-    for axis in (1, 0):
-        m, ax, info = comb_mask(a, pixel_m, axis=axis)
-        bs = _boxes(m, ax, info, pixel_m, centre_xy_m, srot, min_across_m, min_along_m, pad_m, min_shape)
-        score = sum(b.info["fill"] * b.info["across_m"] * b.info["along_m"] for b in bs)
-        if score > best:
-            best, out = score, bs
+    out: list[CombBox] = []
+    for k, (scale_m, window_m, close_m) in enumerate(passes):
+        best = -1.0
+        for axis in (1, 0):
+            m, ax, info = comb_mask(a, pixel_m, window_m, scale_m, axis=axis, close_m=close_m)
+            info["pass"] = k
+            bs = _boxes(m, ax, info, pixel_m, centre_xy_m, srot, min_across_m, min_along_m, pad_m, min_shape)
+            score = sum(b.info["fill"] * b.info["across_m"] * b.info["along_m"] for b in bs)
+            if score > best:
+                best, out = score, bs
+        if out:
+            break
     out.sort(key=lambda b: -b.info["across_m"] * b.info["along_m"])
     return out[:max_n]
