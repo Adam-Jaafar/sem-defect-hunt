@@ -35,9 +35,10 @@ from ..tasks import TaskInfo
 class LiveLabSession:
     challenge = None
 
-    def __init__(self, box: Any, task: TaskInfo, out: Path | None = None, save_frames: bool = True) -> None:
+    def __init__(self, box: Any, task: TaskInfo, out: Path | None = None, save_frames: bool = True,
+                 allow_scored: bool = False) -> None:
         raw = getattr(box, "raw", None) or getattr(box, "_s", None)
-        if raw is not None and getattr(raw, "challenge", None) is not None:
+        if not allow_scored and raw is not None and getattr(raw, "challenge", None) is not None:
             raise RuntimeError("refusing a scored session: rehearsals run on our sandbox only")
         self.box, self.task = box, task
         self.out = Path(out) if out else None

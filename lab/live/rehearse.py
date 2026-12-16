@@ -34,6 +34,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--task", required=True)
     ap.add_argument("--policy", default="", help="default: the one in lab/data/live_params.json")
     ap.add_argument("--seed", type=int, default=731)
+    ap.add_argument("--specimen", default="", help="sandbox specimen; needed when the task says varies (particle hunts)")
     ap.add_argument("--params", default="{}", help="JSON; merged over lab/data/live_params.json unless --no-live")
     ap.add_argument("--no-live", action="store_true", help="do not start from lab/data/live_params.json")
     ap.add_argument("--quiet-s", type=float, default=120.0, help="operator free this long before we open")
@@ -46,7 +47,7 @@ def main(argv: list[str] | None = None) -> int:
     if not args.policy:
         raise SystemExit(f"no policy for {task.id}: give --policy")
     start = json.loads((ROOT / "materials/api/challenges.json").read_text())[task.id]["start"]["controls"]
-    out = ROOT / "results" / "rehearsal" / f"{time.strftime('%Y-%m-%d_%H%M')}_{task.id}_{args.policy}_s{args.seed}"
+    out = ROOT / "results" / "rehearsal" / f"{time.strftime('%Y-%m-%d_%H%M')}_{task.id}_{args.policy}{('_' + args.specimen) if args.specimen else ''}_s{args.seed}"
     out.mkdir(parents=True, exist_ok=True)
     (out / "config.json").write_text(json.dumps({"task": task.id, "policy": args.policy, "seed": args.seed,
                                                  "params": params, "start": start}, indent=1))
@@ -55,7 +56,10 @@ def main(argv: list[str] | None = None) -> int:
     policy = get_policy(args.policy)
     sess = None
     try:
-        with client.sandbox(task.specimen, args.seed) as box:
+        specimen = args.specimen or task.specimen
+        if specimen == "varies":
+            raise SystemExit(f"{task.id}: the specimen varies, give --specimen (mems, asic, soimems, metalens)")
+        with client.sandbox(specimen, args.seed) as box:
             client.context = {"block": "rehearsal", "task": task.id}
             box.set(op="set_start", **{k: v for k, v in start.items() if k not in SKIP})
             sess = LiveLabSession(box, task, out)

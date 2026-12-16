@@ -71,5 +71,25 @@ class TestChargeAwareFocus(unittest.TestCase):
         self.assertLess(r._away(-414e-6, 0.0, vm)[0], 0)            # track-short: fixed side
 
 
+    def test_answer_is_corrected_for_charge_drift(self):
+        from lab.policies import nj_fsm
+        from lab.tests.test_drift import Specimen, readouts
+
+        task = load_tasks()["hunt-track-crack"]
+        s = LabSession(task, ProxyEnv(task, np.random.default_rng(1)), TM)
+        r = nj_fsm._Run(s, task, dict(nj_fsm.DEFAULTS))
+        n = (0.6, 0.8)
+        px, sx, sy = 0.127 / 4700 / 1024, 5e-6, -3e-6
+        sp = Specimen()
+        ro_a, ro_b = readouts(px, sx, sy, 0.2e-6), readouts(px, sx, sy, 1.5e-6)
+        r.hist = [(sp.frame(px, sx, sy, 0.2e-6, n, seed=1), ro_a), (sp.frame(px, sx, sy, 1.5e-6, n, seed=2), ro_b)]
+        x, y = r.drift_fix(sx, sy, ro_b)
+        self.assertAlmostEqual(x, sx - 1.5e-6 * n[0], delta=0.1e-6)
+        self.assertAlmostEqual(y, sy - 1.5e-6 * n[1], delta=0.1e-6)
+        # small drift (below 0.1 x tolerance) or no drift text: unchanged
+        self.assertEqual(r.drift_fix(sx, sy, readouts(px, sx, sy, 0.03e-6)), (sx, sy))
+        self.assertEqual(r.drift_fix(sx, sy, {"pixel": px, "stage": {"x": sx, "y": sy}}), (sx, sy))
+
+
 if __name__ == "__main__":
     unittest.main()

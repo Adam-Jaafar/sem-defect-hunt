@@ -132,6 +132,9 @@ DEFAULTS: dict[str, Any] = {
     # SUBMIT_READY
     "reserve_actions": 3,          # keep this many actions for recentre + submit
     "max_time_s": 520.0,           # give up before the 600 s budget
+    "drift_correct": True,         # correct a locate answer for the charge drift (recog/drift.py): the readouts give
+                                   # its size, frames of the answer field at different drift give its direction
+    "drift_min_frac": 0.1,         # below this fraction of the tolerance the drift is ignored
 }
 
 EXPECTED_DIAM_UM = {
@@ -184,6 +187,8 @@ class _Run:
         self.golden = None
         self.atlas = None
         self.log: list[dict[str, Any]] = []
+        self.hist: list[tuple[np.ndarray, dict[str, Any]]] = []   # frames with their readouts (drift direction)
+        self.drift_dir: tuple[float, float] | None = None
         self.focused = False
         self.mode = str(p["detect_mode"])
         if self.mode == "grating":    # old name: the reference-free detectors started with the wire arrays
@@ -208,7 +213,38 @@ class _Run:
     def frame(self, phase: str) -> tuple[np.ndarray, dict[str, Any]]:
         self.s.phase = phase
         img, ro = self.s.acquire()
-        return _to8(img), ro
+        img8 = _to8(img)
+        self.hist.append((img8, ro))
+        return img8, ro
+
+    def drift_fix(self, x: float, y: float, ro: dict[str, Any]) -> tuple[float, float]:
+        """Answer corrected for the charge drift of the frame (readouts ``ro``) it was read from. The direction comes
+        from frames whose field contains the answer, taken at different drift values (e.g. survey tile and zoom)."""
+        p = self.p
+        if not p["drift_correct"]:
+            return x, y
+        from ..recog import drift  # noqa: PLC0415
+
+        d = drift.parse_drift(ro)
+        if d is None or d < p["drift_min_frac"] * self.tol:
+            return x, y
+        if self.drift_dir is None:
+            near = []
+            for img, r in self.hist[-24:]:
+                st, px = r.get("stage") or {}, r.get("pixel")
+                if not px or "x" not in st:
+                    continue
+                hw, hh = 0.5 * px * img.shape[1], 0.5 * px * img.shape[0]
+                if abs(float(st["x"]) - x) < hw and abs(float(st["y"]) - y) < hh:
+                    near.append((img, r))
+            pairs = [(near[i], near[j]) for i in range(len(near)) for j in range(i + 1, len(near))][:20]
+            info = drift.estimate_direction_info(pairs)
+            self.drift_dir = info["direction"]
+            self.log.append({"drift_direction": self.drift_dir, "pairs": len(pairs), "used": info["n_used"],
+                             "spread_deg": info["spread_deg"]})
+        cx, cy = drift.correct(x, y, ro, self.drift_dir)
+        self.log.append({"drift_m": d, "answer": (x, y), "corrected": (cx, cy)})
+        return cx, cy
 
     def actions_left(self) -> int:
         return int(self.task.action_budget - self.s.actions)
@@ -624,6 +660,7 @@ class _Run:
             if not sharp_ok and not last and nxt_ok:
                 continue                                # no clear focus peak: try the next candidate
             s.phase = "submit"
+            cx, cy = self.drift_fix(cx, cy, vro if zref is not None else self.hist[-1][1])
             s.submit(x=cx, y=cy)
             return
 
