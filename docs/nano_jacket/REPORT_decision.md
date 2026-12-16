@@ -12,17 +12,19 @@ Each decision (where to look, when to stop surveying, when and how far to zoom, 
 
 ![Actions used per hunt type](figures/fig1_actions.png)
 
-| Hunt | Sandbox seeds | Actions / time | Highest false score vs threshold | Result |
-|---|---|---|---|---|
-| pad-crack | 7, 11, 731 | 27 / 35 s | 5.7 vs 7 | 7 pads surveyed, no false hit |
-| track-crack | 7, 11, 731 | 30 / 41 s | 5.4, 5.7 vs 8 | Sharp survey of all 10 rows |
-| track-short | 7, 11 | 30 / 41 s | 6.0 vs 8 | Same |
-| gap-particle | 7, 11, 731 | 59-83 / 78-111 s | 6.0, 7.7 vs 8 | Both comb boxes found on every seed |
-| particle-find | asic 7, mems 11 | 13-14 / 18-19 s | | mems: sharp 116 px particle at 2002x |
-| particle-size | soimems 11, mems 7 | 11-21 / 15-30 s | | mems: 12.07 µm at 1226x |
-| patch-etched | 11 | 6 / 7 s | 4.7 vs 6.5 | Lens found (360 µm across) |
-| patch-unetched | 7 | 8 / 8 s | | 22.8 µm (the accepted practice answer was 22.77 µm) |
-| cone-angle | 7, 11, 731 | 60-69 / 69-78 s | | 24/24 frames at 30000x usable; readings 2.5-2.6° |
+| Hunt | Sandbox seeds | Actions | Wall time (policy clock) | Highest false score vs threshold | Result |
+|---|---|---|---|---|---|
+| pad-crack | 7, 11, 731 | 27 | 54-62 s (35 s) | 5.7 vs 7 | 7 pads surveyed, no false hit |
+| track-crack | 7, 11, 731 | 30 | 57-62 s (41 s) | 5.4, 5.7 vs 8 | Sharp survey of all 10 rows |
+| track-short | 7, 11 | 30 | 51-64 s (38-41 s) | 6.0 vs 8 | Same |
+| gap-particle | 7, 11, 731 | 67-83 | 168-216 s (89-111 s) | 6.0, 7.7 vs 8 | Both comb boxes found on every seed |
+| particle-find | asic 7, mems 11 | 13-14 | 30-36 s (18-19 s) | | mems: sharp 116 px particle at 2002x |
+| particle-size | soimems 11, mems 7 | 11-21 | 23-48 s (15-30 s) | | mems: 12.07 µm at 1226x |
+| patch-etched | 11 | 6 | 11 s (7 s) | 4.7 vs 6.5 | Lens found (360 µm across) |
+| patch-unetched | 7 | 8 | 17 s (8 s) | | 22.8 µm (the accepted practice answer was 22.77 µm) |
+| cone-angle | 7, 11, 731 | 60-69 | 112-243 s (69-78 s) | | 24/24 frames at 30000x usable; readings 2.5-2.6° |
+
+**Time.** The wall time runs from opening the sandbox to the last request. The policy clock in brackets is the simulated time the policy budgets with, and it understates the cost: every hunt took 1.4-3.4 times longer in wall time, mostly waiting for server requests (about 0.6-1.3 s each, and the same cone-angle seed took 138-243 s on different runs). The API guide says all 9 hunts are timed by wall clock, minus the time the server waits for the engine page, and calls the counted time only slightly less than real time. So the wall times are the better estimate of what the score charges. With t_ref = 900 s, the time factor is about 0.76-0.88 for cone-angle and 0.79-0.83 for gap-particle, and 0.93-0.99 for the other hunts. Only a scored run would show the exact value. The policies also check their remaining budget against the policy clock, so those checks are optimistic and should move to the wall clock.
 
 Two answers read from single sandbox frames:
 
@@ -63,7 +65,7 @@ All images in this section are sandbox frames from the rehearsals (no submission
 |---|---|---|
 | A border-cut layout edge outranked real round objects in a noisy survey | Whole objects ranked first, nearest the expected 5-10 µm size | One sandbox case (asic seed 7) |
 | Comb finger ends score like gap anomalies (12.3) | Candidates within 8 µm of a comb box end are dropped | Seen on seed 731 only; a real grain within 8 µm of a box end would be missed |
-| Charge drift moves the image 1.1-1.4 µm during a track hunt in the engine (tolerance 0.6 µm) | Locate answers corrected from the readouts: error 0.05-0.16 µm on 4 engine seeds | Engine only; sandbox drift stayed below 0.05 µm, so the correction never acted there |
+| Charge drift moves the image 1.1-1.4 µm during a track hunt in the engine (tolerance 0.6 µm) | Locate answers corrected from the readouts: error 0.05-0.16 µm on 4 engine seeds | Engine only. In the sandbox the drift stayed below 0.05 µm, but on short exposures of fresh fields; Mengkun measured 110-137 nm/s on cpu under continuous imaging of one field, so the correction is untested where drift is large |
 | The half-level particle diameter reads 2-12 % low | Outline diameter / 0.979 (backscattered) or / 0.989 (secondary): within 1 % on 36 engine frames (tolerance 4 %) | Engine frames only; no known answer in the sandbox |
 
 ### 2.4 Cone-angle: joint focus and stigmator under strong astigmatism
