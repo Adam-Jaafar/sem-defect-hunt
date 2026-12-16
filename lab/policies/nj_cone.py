@@ -61,7 +61,8 @@ DEFAULTS: dict[str, Any] = {
     "border_px": 32,               # frame border dropped before cone_angle (scan-edge artefacts)
     "w_max_nm": 65.0,              # narrowest fall wider than this: blurred, answer the prior (a sharp 10 deg pillar:
                                    # about 54 nm; sandbox s7 answered 28 deg from a single 182 nm frame)
-    "row_flatten": True,           # cone_angle on the frame minus its slow-axis background first (row_flat)
+    "row_flatten": True,
+    "col_flatten": True,          # and along the fast axis (row_flat cols=True)           # cone_angle on the frame minus its slow-axis background first (row_flat)
     "w_keep_nm": 2.0,              # answer: median of the ok 30000x frames within this of the narrowest fall (blur only
                                    # widens the fall and only raises the reading)
     "stig_extend_points": 4,       # best at the edge of the coarse scan: this many more points beyond it
@@ -84,7 +85,7 @@ DEFAULTS: dict[str, Any] = {
 }
 
 
-def row_flat(img: np.ndarray, px: float, sigma_m: float = 0.35e-6) -> np.ndarray:
+def row_flat(img: np.ndarray, px: float, sigma_m: float = 0.35e-6, cols: bool = False) -> np.ndarray:
     """Frame minus a slow-axis background: the row median smoothed over sigma_m (half a 0.7 um pitch attenuates
     the lattice to < 1 %). Sandbox s7: charging made the frame dark at the top and bright at the bottom, and the
     pillar-top selection of pillar_profile (frame-wide percentiles) dropped most pillars (2 of 24 frames ok, 8 of 24
@@ -95,7 +96,11 @@ def row_flat(img: np.ndarray, px: float, sigma_m: float = 0.35e-6) -> np.ndarray
 
     a = as_float(img).astype(np.float64)
     bg = ndi.gaussian_filter1d(np.median(a, 1), max(2.0, sigma_m / px), mode="nearest")
-    return (a - bg[:, None] + float(bg.mean())).astype(np.float32)
+    a = a - bg[:, None] + float(bg.mean())
+    if cols:   # fast-axis background too (sandbox s7 stigmator column: a left-right gradient, 12 of 14 frames no_lattice
+        bx = ndi.gaussian_filter1d(np.median(a, 0), max(2.0, sigma_m / px), mode="nearest")   # -> all 14 ok)
+        a = a - bx[None, :] + float(bx.mean())
+    return a.astype(np.float32)
 
 
 class _Run(FsmRun):
@@ -126,7 +131,7 @@ class _Run(FsmRun):
         c = int(self.p["border_px"])   # sandbox s7: bright first/last scan lines and right column raised the frame-wide
         if c > 0 and min(img.shape) > 4 * c:   # percentiles of pillar_profile above the pillar tops (0 -> 11 of 23 ok)
             img = img[c: img.shape[0] - c, c: img.shape[1] - c]
-        m = one(row_flat(img, px)) if self.p["row_flatten"] else one(img)
+        m = one(row_flat(img, px, cols=bool(self.p["col_flatten"]))) if self.p["row_flatten"] else one(img)
         if self.p["row_flatten"] and not m.ok:
             m = one(img)
         w = (getattr(m, "info", None) or {}).get("w1090_m")

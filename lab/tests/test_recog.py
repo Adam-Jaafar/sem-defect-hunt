@@ -1183,6 +1183,24 @@ class ConeLattice(unittest.TestCase):
         self.assertFalse(m.ok)
         self.assertEqual(m.reason, "detector_not_calibrated")
 
+    def test_wide_pillars_with_a_bright_rim_are_centred(self):
+        # pitch 170 px, radius 55 px, rim brighter than the top: the first maximum lies on the rim
+        px, pitch, radius = 4.13e-9, 170.0, 55.0
+        H, W = 768, 1024
+        yy, xx = np.mgrid[:H, :W].astype(float)
+        q1, q2 = (xx + 13.0) / pitch, (yy + 41.0) / pitch
+        d = np.hypot(q1 - np.round(q1), q2 - np.round(q2)) * pitch
+        t = np.clip((d - (radius - 4.0)) / 8.0, 0.0, 1.0)
+        img = 0.30 + 0.06 * np.exp(-((d - (radius - 9.0)) / 5.0) ** 2) - 0.08 * t
+        img[d > radius + 10.0] = 0.29
+        img[(d > radius + 4.0) & (d <= radius + 10.0)] = 0.22
+        img = ndi.gaussian_filter(img, 0.7) + np.random.default_rng(3).normal(0, 0.03, img.shape)
+        x, f, n, period = pillar_profile(img.astype(np.float32), px)
+        self.assertGreaterEqual(n, 6)
+        fw = fall_widths(x, f)
+        self.assertAlmostEqual(fw["x50_m"] / px, radius, delta=2.0)
+        self.assertLess(fw["w1090_m"] / px, 10.0)
+
     def test_lattice_contrast_is_a_focus_score(self):
         px = 10e-9
         rng = np.random.default_rng(2)

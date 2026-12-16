@@ -288,12 +288,47 @@ def _mirror_shift(line: np.ndarray, max_s: float) -> float:
     return bs
 
 
+def _point_centre(a: np.ndarray, u: float, v: float, half: int, iters: int = 3):
+    """Centre (u, v) [px] of point symmetry of the pillar near (u, v), or None at the frame border. The self-convolution
+    of the patch (tapered by a disc of radius ``half``) peaks at twice the centre. Uses the whole disc, so it holds
+    where the line-mirror refinement alone does not: wide pillars whose rim is brighter than the top put the first
+    maximum on the rim, beyond the reach of the line search (sandbox s7, pitch 0.7 um: falls of 100 to 200 nm from
+    pillars of 20 to 35 nm each)."""
+    H, W = a.shape
+    n = 2 * half + 1
+    yy, xx = np.mgrid[:n, :n] - half
+    taper = np.clip((half - np.hypot(yy, xx)) / (0.25 * half), 0.0, 1.0)
+
+    def vertex(m1, m0, p1):
+        d = m1 - 2.0 * m0 + p1
+        return 0.0 if d >= 0 else 0.5 * (m1 - p1) / d
+
+    for _ in range(iters):
+        ui, vi = int(round(u)), int(round(v))
+        if ui - half < 0 or ui + half >= W or vi - half < 0 or vi + half >= H:
+            return None
+        f = a[vi - half: vi + half + 1, ui - half: ui + half + 1].astype(np.float64)
+        f = (f - float((f * taper).sum() / taper.sum())) * taper
+        F = np.fft.rfft2(f, s=(2 * n, 2 * n))
+        c = np.fft.irfft2(F * F, s=(2 * n, 2 * n))
+        jy, jx = np.unravel_index(int(np.argmax(c)), c.shape)
+        sy = vertex(c[jy - 1, jx], c[jy, jx], c[(jy + 1) % c.shape[0], jx])
+        sx = vertex(c[jy, jx - 1], c[jy, jx], c[jy, (jx + 1) % c.shape[1]])
+        nu, nv = ui - half + 0.5 * (jx + sx), vi - half + 0.5 * (jy + sy)
+        done = abs(nu - u) < 0.3 and abs(nv - v) < 0.3
+        u, v = nu, nv
+        if done:
+            break
+    return u, v
+
+
 def pillar_profile(frame: np.ndarray, pixel_m: float, period_m: float | None = None, rows: int = 3):
     """(x [m], grey level, number of pillars, period [m]): half-profile along the fast scan axis from the pillar centre
     outwards, averaged over both sides of every whole pillar. None when fewer than two pillars are whole in the frame.
 
-    Centres: local maxima of the frame smoothed at a tenth of the period, refined twice by mirror symmetry of the
-    line through the centre along each axis. Only the fast-axis line enters the profile: charging distorts the slow
+    Centres: local maxima of the frame smoothed at a tenth of the period, moved to the centre of point symmetry of
+    the whole pillar (_point_centre), then refined twice by mirror symmetry of the line through the centre along each
+    axis. Only the fast-axis line enters the profile: charging distorts the slow
     axis."""
     a = as_float(frame)
     a = destreak(a, native_step(a))
@@ -316,6 +351,10 @@ def pillar_profile(frame: np.ndarray, pixel_m: float, period_m: float | None = N
     xq = np.arange(0, half + 0.01, 0.5)
     lines = []
     for u, v in zip(us.astype(float), vs.astype(float)):
+        pc = _point_centre(a, u, v, half)
+        if pc is None:
+            continue
+        u, v = pc
         whole = True
         for _ in range(2):
             ui, vi = int(round(u)), int(round(v))
