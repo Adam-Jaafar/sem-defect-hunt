@@ -13,6 +13,22 @@ from .explorer import CoarseExplorer
 from .kinematics import clamp_stage, safe_wd_guard
 
 
+def _image_rotation(session: Any, readouts: dict[str, Any]) -> float:
+    """Rotation [rad] between stage axes and image axes: scan rotation srot + stage rotation rot.
+
+    Both rotate the image (sandbox, mems, 2026-12-15). srot is a control, not a read-out: the
+    live readouts() has no srot key, so it is read from the controls (session.get()). rot is in
+    readouts()["stage"]["rot"].
+    """
+    if "srot" in readouts:
+        srot = float(readouts["srot"])
+    else:
+        getter = getattr(session, "get", None)
+        srot = float(getter().get("srot", 0.0)) if callable(getter) else 0.0
+    rot = float((readouts.get("stage") or {}).get("rot", 0.0))
+    return srot + rot
+
+
 class FullSession(Protocol):
     """Protocol matching `semtwin.Client.start()` / `Client.session()`."""
 
@@ -70,6 +86,7 @@ class DefectHuntAgent:
         det_mode = select_detector_for_brief(brief)
         session.set(detector=det_mode, mag=self.config.coarse_mag)
         frame0, ro0 = session.acquire()
+        rotation = _image_rotation(session, ro0)  # the agent never changes srot or rot
 
         # Stage 1: Replace locked autoFocus / autoStig / autoCB
         alignment = self.calibrator.align_column(session, init_readouts=ro0)
@@ -91,8 +108,7 @@ class DefectHuntAgent:
             session.set(stageX=wp.x_m, stageY=wp.y_m)
             frame, ro = session.acquire()
             tiles_scanned += 1
-            srot = float(ro.get("srot", 0.0))
-            cand, _ = self.detector.detect(frame, mag=self.config.coarse_mag, srot_rad=srot)
+            cand, _ = self.detector.detect(frame, mag=self.config.coarse_mag, srot_rad=rotation)
             if best_cand is None or cand.snr > best_cand.snr:
                 best_cand = cand
                 best_pos = clamp_stage(wp.x_m + cand.delta_stage_x_m, wp.y_m + cand.delta_stage_y_m)
@@ -120,8 +136,7 @@ class DefectHuntAgent:
             dwell=self.config.verify_dwell_s,
         )
         hi_frame, hi_ro = session.acquire()
-        srot_hi = float(hi_ro.get("srot", 0.0))
-        refined, _ = self.detector.detect(hi_frame, mag=self.config.verify_mag, srot_rad=srot_hi)
+        refined, _ = self.detector.detect(hi_frame, mag=self.config.verify_mag, srot_rad=rotation)
         final_x, final_y = clamp_stage(cur_x + refined.delta_stage_x_m, cur_y + refined.delta_stage_y_m)
         session.set(stageX=final_x, stageY=final_y)
 

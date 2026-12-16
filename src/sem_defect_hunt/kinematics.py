@@ -51,7 +51,11 @@ def pixel_to_stage_delta(
         return dx_cam, dy_cam
     cos_r = math.cos(srot_rad)
     sin_r = math.sin(srot_rad)
-    return (dx_cam * cos_r - dy_cam * sin_r, dx_cam * sin_r + dy_cam * cos_r)
+    # Measured in the sandbox (mems, 2026-12-15): a stage step D moves the image content by
+    # R(a) D / pixel with a = srot + stage rot and R(a) = [[cos a, -sin a], [sin a, cos a]] in
+    # (u right, v down) pixel axes. Centring therefore needs D = R(-a) applied to the unrotated
+    # offset. Pass srot_rad = srot + rot (see agent._image_rotation).
+    return (dx_cam * cos_r + dy_cam * sin_r, -dx_cam * sin_r + dy_cam * cos_r)
 
 
 def stage_to_pixel(
