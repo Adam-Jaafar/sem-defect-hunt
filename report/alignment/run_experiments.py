@@ -12,9 +12,9 @@ noise level and noise seed, under conditions outside the standard benchmark:
   jittered because exact multiples of 150 um would put v1/v2 coarse-grid points
   exactly on the true focus.
 
-Writes report/data/robustness.csv and report/data/stress.csv. No server access.
+Writes report/alignment/data/robustness.csv and report/alignment/data/stress.csv. No server access.
 
-    python report/run_experiments.py [--only robustness|stress]
+    python report/alignment/run_experiments.py [--only robustness|stress]
 """
 from __future__ import annotations
 
@@ -26,14 +26,15 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
+ROOT = HERE.parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 
 from benchmark_alignment import SimulatedField, samples  # noqa: E402
 from compare_alignment import Mock  # noqa: E402
 from compare_directional_alignment import errors, start_for  # noqa: E402
-from sem_defect_hunt.alignment import ColumnCalibrator, DirectionalSplitCalibrator  # noqa: E402
+from sem_defect_hunt.directional_alignment import DirectionalSplitCalibrator  # noqa: E402
 from sem_defect_hunt.image_control import Settings, optimize_sem  # noqa: E402
+from sem_defect_hunt.provider_baseline import ColumnCalibrator  # noqa: E402
 
 TRUE_FOCUS = SimulatedField.true_focus
 

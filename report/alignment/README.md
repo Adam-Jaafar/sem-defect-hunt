@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Compared** | Provider baseline `ColumnCalibrator.align_column` (commit 9c8d839, unchanged) · v1 `optimize_sem` (our earlier version, [SEM32_Methods_and_Results.pdf](../docs/alignment/SEM32_Methods_and_Results.pdf)) · **v2 `DirectionalSplitCalibrator`** (this work, commit 4d2d370) |
+| **Compared** | Provider baseline `ColumnCalibrator.align_column` (commit 9c8d839, unchanged; frozen copy in [provider_baseline.py](../../src/sem_defect_hunt/provider_baseline.py)) · v1 `optimize_sem` (our earlier version, [SEM32_Methods_and_Results.pdf](../../docs/alignment/SEM32_Methods_and_Results.pdf)) · **v2 `DirectionalSplitCalibrator`** (this work, [directional_alignment.py](../../src/sem_defect_hunt/directional_alignment.py)) |
 | **Task** | Automatic brightness/contrast, autofocus and astigmatism correction (SEM image optimization) |
 | **Owner** | Mengkun Tian |
 | **Date** | 15 December 2026 |
@@ -44,7 +44,7 @@
 
 ## 3. How the comparison was run
 
-- **Simulator.** `SimulatedField` in [benchmark_alignment.py](../scripts/benchmark_alignment.py). It models blur with two line foci for astigmatism (default depth of field 85 µm), shot and read noise, and a brightness/contrast transfer. It runs on four specimen images: synthetic texture, CPU, MEMS and resist bridge. True focus is 9.900 mm and true stigmators are (0, 0).
+- **Simulator.** `SimulatedField` in [benchmark_alignment.py](../../scripts/benchmark_alignment.py). It models blur with two line foci for astigmatism (default depth of field 85 µm), shot and read noise, and a brightness/contrast transfer. It runs on four specimen images: synthetic texture, CPU, MEMS and resist bridge. True focus is 9.900 mm and true stigmators are (0, 0).
 - **Starts.** Focus within ±220 µm of true focus, brightness −35, 0 or +35, contrast 30–80, stigmators ±0.18 per axis, noise 0.010–0.035.
 - **Pairing.** For each start, all three methods get the same field, start controls, noise level and noise random seed.
 - **Metrics.**
@@ -198,7 +198,7 @@ Each cell shows median frames / median focus error / starts > 20 µm / median st
 7. **Hold statuses are not used yet.** `DefectHuntAgent` does not read `calibrator.last_result.status`. A decision layer (Jie and Yilong) should retry, change field or fall back to the provider calibrator after any `hold_*` status. Until that exists, v2's holds leave focus unchanged.
 8. **No refocus after zoom.** The agent aligns once at low magnification. It does not re-run alignment after zooming in.
 9. **Development leakage.** Seeds 501–630 were inspected while v2 was being developed. Seeds 701–830 are clean, and the results there match the other sets.
-10. **v2 is not the default yet.** The agent still uses `ColumnCalibrator` unless `calibrator=DirectionalSplitCalibrator()` is passed.
+10. **v2 is not the default yet.** The agent still uses `ColumnCalibrator` unless `calibrator=DirectionalSplitCalibrator()` (from `sem_defect_hunt.directional_alignment`) is passed.
 
 ## 7. Reproduce
 
@@ -206,13 +206,13 @@ All commands run from the repository root and work offline.
 
 ```powershell
 $env:PYTHONPATH = "src"
-python -m unittest discover -s tests                                   # 28 tests
+python -m unittest discover -s tests                                   # all offline tests
 python scripts\compare_directional_alignment.py --first-seed 801 --count 30   # paired benchmark, one seed set
-python report\run_experiments.py                                       # robustness.csv and stress.csv
-python report\make_figures.py                                          # figures/ and data/summary_tables.md
+python report\alignment\run_experiments.py                             # robustness.csv and stress.csv
+python report\alignment\make_figures.py                                # figures/ and data/summary_tables.md
 ```
 
-The paired benchmark writes to `outputs/alignment/`, which git ignores. The CSV files used in this report were copied to `report/data/` as `paired_<first>_<last>.csv`.
+The paired benchmark writes to `outputs/alignment/`, which git ignores. The CSV files used in this report were copied to `report/alignment/data/` as `paired_<first>_<last>.csv`.
 
 ## 8. Files in this folder
 
@@ -226,4 +226,4 @@ The paired benchmark writes to `outputs/alignment/`, which git ignores. The CSV 
 | `data/summary_tables.md` | All summary tables generated from the CSV files |
 | `figures/*.png` | Figures 1–5 |
 
-Related: [docs/alignment/v2_improvement_report.md](../docs/alignment/v2_improvement_report.md) is the version report. It covers what changed from v1 to v2 and the effect of each step.
+Related: [docs/alignment/v2_improvement_report.md](../../docs/alignment/v2_improvement_report.md) is the version report. It covers what changed from v1 to v2 and the effect of each step.

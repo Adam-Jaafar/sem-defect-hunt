@@ -8,12 +8,6 @@ Prototype codebase, quantitative SEM CV benchmarks, and pitch materials for **ML
 
 ---
 
-## Offline alignment experiment
-
-[Methods and results (PDF)](docs/alignment/SEM32_Methods_and_Results.pdf) · [Run the experiment and inspect the data](docs/mengkun_alignment.md)
-
-On 60 paired, simulated starts, the experimental controller used a median of 11 frames versus 31.5 for the provider baseline. Median absolute focus error was 12.52 µm versus 5.15 µm. The experiment runs independently of the four-stage agent and leaves its default behavior unchanged.
-
 ## Architecture (4-Stage Autonomous Pipeline)
 
 Because scored competition runs disable built-in column automation (`autoFocus`, `autoStig`, `autoContrast`, `autoBrightness`, `autoCB`, `autoLens`, `autoStigCentre`, `autoSource` return `422 unknown_action`), this prototype implements physics-grounded replacements alongside hierarchical defect search:

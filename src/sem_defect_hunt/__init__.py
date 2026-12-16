@@ -1,7 +1,7 @@
 """Autonomous 4-stage SEM Defect Hunt prototype package."""
 
 from .agent import DefectHuntAgent, HuntConfig, HuntResult
-from .alignment import ColumnCalibrator, DirectionalSplitCalibrator, align_directional
+from .alignment import ColumnCalibrator
 from .detector import AnomalyCandidate, DefectDetector
 from .explorer import CoarseExplorer, Waypoint
 from .kinematics import (
@@ -33,7 +33,6 @@ __all__ = [
     "DEFAULT_IMAGE_WIDTH",
     "DefectDetector",
     "DefectHuntAgent",
-    "DirectionalSplitCalibrator",
     "HFW_CONSTANT_M",
     "HuntConfig",
     "HuntResult",
@@ -41,7 +40,6 @@ __all__ = [
     "STAGE_LIMIT_M",
     "WD_MIN_SAFE_M",
     "Waypoint",
-    "align_directional",
     "analyze_image_quality",
     "compute_fft_anisotropy",
     "compute_hf_fft_fraction",

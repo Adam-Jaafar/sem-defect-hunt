@@ -32,7 +32,7 @@ The demo writes to `outputs/demo`. All benchmark and comparison scripts write to
 
 ## Comparison with the provider baseline
 
-We compared [ColumnCalibrator.align_column](../src/sem_defect_hunt/alignment.py) at revision `9c8d839` with [optimize_sem](../src/sem_defect_hunt/image_control.py). The provider's [separate alignment example](https://github.com/daguiam/semtwin-hackathon/blob/312fc7edfb21b2cc2cda5d28559620b34bf6c2ba/examples/05_align_column.py) also uses directional edges. We reviewed that example separately and did not benchmark it.
+We compared [ColumnCalibrator.align_column](../src/sem_defect_hunt/provider_baseline.py) at revision `9c8d839` (frozen copy) with [optimize_sem](../src/sem_defect_hunt/image_control.py). The provider's [separate alignment example](https://github.com/daguiam/semtwin-hackathon/blob/312fc7edfb21b2cc2cda5d28559620b34bf6c2ba/examples/05_align_column.py) also uses directional edges. We reviewed that example separately and did not benchmark it.
 
 | Median across 60 paired starts | Provider | Experimental |
 | --- | ---: | ---: |

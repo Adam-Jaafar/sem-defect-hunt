@@ -10,14 +10,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 from benchmark_alignment import SimulatedField, synthetic  # noqa: E402
 from compare_alignment import Mock  # noqa: E402
-from sem_defect_hunt.alignment import (  # noqa: E402
-    ColumnCalibrator,
+from sem_defect_hunt.directional_alignment import (  # noqa: E402
     DirectionalSplitCalibrator,
     align_directional,
     directional_energy,
     select_alignment_roi,
 )
 from sem_defect_hunt.image_control import Frame, Settings  # noqa: E402
+from sem_defect_hunt.provider_baseline import ColumnCalibrator  # noqa: E402
 
 
 class TestDirectionalAlignment(unittest.TestCase):

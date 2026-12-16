@@ -3,7 +3,7 @@ import csv
 import numpy as np
 from dataclasses import replace
 from benchmark_alignment import ROOT, samples, SimulatedField
-from sem_defect_hunt.alignment import ColumnCalibrator
+from sem_defect_hunt.provider_baseline import ColumnCalibrator
 from sem_defect_hunt.image_control import optimize_sem, Settings
 class Mock:
     def __init__(self,sim,start):

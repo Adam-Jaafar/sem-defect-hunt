@@ -1,8 +1,8 @@
-"""Build the figures and summary tables for report/README.md from report/data/*.csv.
+"""Build the figures and summary tables for report/alignment/README.md from report/alignment/data/*.csv.
 
-    python report/make_figures.py
+    python report/alignment/make_figures.py
 
-Writes report/figures/*.png and report/data/summary_tables.md. Offline only.
+Writes report/alignment/figures/*.png and report/alignment/data/summary_tables.md. Offline only.
 """
 from __future__ import annotations
 

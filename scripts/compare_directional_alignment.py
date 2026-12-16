@@ -17,8 +17,9 @@ import numpy as np
 
 from benchmark_alignment import ROOT, SimulatedField, samples
 from compare_alignment import Mock
-from sem_defect_hunt.alignment import ColumnCalibrator, DirectionalSplitCalibrator
+from sem_defect_hunt.directional_alignment import DirectionalSplitCalibrator
 from sem_defect_hunt.image_control import Settings, optimize_sem
+from sem_defect_hunt.provider_baseline import ColumnCalibrator
 
 TRUE_FOCUS = SimulatedField.true_focus
 METHODS = ("provider", "v1", "v2")

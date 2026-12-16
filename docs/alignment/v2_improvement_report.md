@@ -1,8 +1,8 @@
 # SEM 3.2 alignment — v2 improvement report
 
-**Version:** v2 `DirectionalSplitCalibrator` / `align_directional` in [alignment.py](../../src/sem_defect_hunt/alignment.py)
+**Version:** v2 `DirectionalSplitCalibrator` / `align_directional` in [directional_alignment.py](../../src/sem_defect_hunt/directional_alignment.py)
 **Previous version:** v1 `optimize_sem` in [image_control.py](../../src/sem_defect_hunt/image_control.py), reported in [SEM32_Methods_and_Results.pdf](SEM32_Methods_and_Results.pdf)
-**Reference:** provider baseline `ColumnCalibrator.align_column` (unchanged, commit 9c8d839)
+**Reference:** provider baseline `ColumnCalibrator.align_column` (unchanged, commit 9c8d839; frozen copy in [provider_baseline.py](../../src/sem_defect_hunt/provider_baseline.py))
 **Owner:** Mengkun Tian (SEM image optimization) · **Date:** 15 Dec 2026 · **Status:** offline simulation only
 
 ## 1. Summary
@@ -104,7 +104,7 @@ Frames / focus error / stigmator error:
 | 130 µm | ×1 | 32 / 9.70 µm / 0.043 | 11 / 5.81 µm / 0.058 | 9 / 3.71 µm / 0.028 |
 | 130 µm | ×2 | 32 / 11.97 µm / 0.043 | 12 / 7.45 µm / 0.071 | 9 / 4.76 µm / 0.032 |
 
-With a wide depth of field (130 µm), the fixed 150 µm and 50 µm steps are too small. v2's median focus error rises from 1.2 µm to 3.7–4.8 µm, although it is still the lowest of the three methods. Its stigmator tail becomes worse than the provider's: the 90th percentile is 0.171, against 0.129 for the provider (see [report/README.md](../../report/README.md)).
+With a wide depth of field (130 µm), the fixed 150 µm and 50 µm steps are too small. v2's median focus error rises from 1.2 µm to 3.7–4.8 µm, although it is still the lowest of the three methods. Its stigmator tail becomes worse than the provider's: the 90th percentile is 0.171, against 0.129 for the provider (see [report/alignment/README.md](../../report/alignment/README.md)).
 
 *Correction (15 Dec 2026):* an earlier version of this paragraph said that v1 focuses better than v2 at 130 µm. The table above shows that this is wrong: v1's median focus error is 5.81 and 7.45 µm, against 3.71 and 4.76 µm for v2.
 
@@ -121,7 +121,8 @@ With a wide depth of field (130 µm), the fixed 150 µm and 50 µm steps are too
 ## 6. How to use and reproduce
 
 ```python
-from sem_defect_hunt import DefectHuntAgent, DirectionalSplitCalibrator
+from sem_defect_hunt.agent import DefectHuntAgent
+from sem_defect_hunt.directional_alignment import DirectionalSplitCalibrator
 
 calibrator = DirectionalSplitCalibrator()          # same align_column(session) interface
 agent = DefectHuntAgent(calibrator=calibrator)     # default agent still uses ColumnCalibrator
@@ -131,7 +132,7 @@ agent = DefectHuntAgent(calibrator=calibrator)     # default agent still uses Co
 Function interface, identical in contract to `optimize_sem`:
 
 ```python
-from sem_defect_hunt.alignment import align_directional
+from sem_defect_hunt.directional_alignment import align_directional
 result = align_directional(capture, start_settings, max_frames=12)
 ```
 
@@ -144,9 +145,19 @@ python scripts\compare_directional_alignment.py --first-seed 801 --count 30
 python scripts\compare_directional_alignment.py --first-seed 501 --count 15
 ```
 
-Each run writes `outputs/alignment/directional_comparison_<first>_<last>.csv`. Files changed in this version:
+Each run writes `outputs/alignment/directional_comparison_<first>_<last>.csv`. Files in this version:
 
-- `src/sem_defect_hunt/alignment.py`: added `directional_energy`, `select_alignment_roi`, `align_directional` and `DirectionalSplitCalibrator`. `ColumnCalibrator` is unchanged.
-- `src/sem_defect_hunt/__init__.py`: exports the new class and function.
+- `src/sem_defect_hunt/directional_alignment.py`: `directional_energy`, `select_alignment_roi`, `align_directional` and `DirectionalSplitCalibrator`.
+- `src/sem_defect_hunt/provider_baseline.py`: frozen copy of the provider's `alignment.py` at 9c8d839, used as the benchmark reference.
 - `tests/test_directional_alignment.py`: 9 offline tests covering recovery, split sign, the session adapter, ROI, stripes, holds, freshness and readback, budget, and a wrong gain prior.
 - `scripts/compare_directional_alignment.py`: paired benchmark of provider, v1 and v2.
+
+## 7. Code layout change (no behaviour change)
+
+v2 was first committed inside the shared `alignment.py` and exported from `__init__.py`. To avoid merge conflicts with other branches, it now lives in its own module, and the shared files are identical to `main`:
+
+- `align_directional`, `DirectionalSplitCalibrator` and helpers moved verbatim to `directional_alignment.py`. Import from `sem_defect_hunt.directional_alignment`; they are no longer exported from the package root.
+- Benchmarks and tests import the provider baseline from `provider_baseline.py`, a verbatim copy of `alignment.py` at 9c8d839. If the shared `ColumnCalibrator` changes later, the reference in these numbers stays the same.
+- The comparison report moved from `report/` to `report/alignment/`.
+
+Effect: none on results. The moved code is byte-identical to the previous commit. Rerunning the paired benchmark on seeds 501–515 and 801–830 reproduced the earlier CSV files exactly.
