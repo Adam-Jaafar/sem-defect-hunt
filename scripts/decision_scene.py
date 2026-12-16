@@ -16,10 +16,13 @@ def bars(q, pitch, width, px):
 class WireScene:
     PITCH, WIDTH, EDGE = 1.58e-6, 0.80e-6, -60e-6                # vertical wires right of EDGE, horizontal wires left of it
 
-    def __init__(self, seed=0, target=(0.0, 0.0), gap=0.8e-6, split=0.0, diagonal=0.0, unit_um=400.0, focus_error=40e-6, noise=0.05):
+    def __init__(self, seed=0, target=(0.0, 0.0), gap=0.8e-6, split=0.0, diagonal=0.0, unit_um=400.0, focus_error=40e-6, noise=0.05,
+                 angle=0.0, height=20e-6):
         r = self.r = np.random.default_rng(seed)
         wire = np.round((target[0] if target else 0) / self.PITCH) * self.PITCH
         self.target = (float(wire), float(target[1])) if target else None      # target=None: a sample without a defect
+        self.height = height                                     # of the stage above the focus of the surface
+        self.angle = angle                                       # turns the pattern about the border; only without a target
         self.gap, self.split, self.diagonal, self.unit, self.noise = gap, split, diagonal, unit_um, noise
         self.surface, self.t, self.n, self.submitted = 0.0099, 0.0, 0, False
         self.c = dict(stageX=0.0, stageY=0.0, mag=100.0, focus=self.surface + r.uniform(-1, 1) * focus_error, stigX=0.0, stigY=0.0,
@@ -42,13 +45,16 @@ class WireScene:
     def readouts(self):
         c = self.c                                               # like the server: no contrast, brightness or stigmators here
         return dict(focus=c["focus"], mag=c["mag"], detector=c["detector"], lowVac=False,
-                    stage=dict(x=c["stageX"], y=c["stageY"], wd=self.surface + 20e-6, tilt=0.0, rot=0.0))
+                    stage=dict(x=c["stageX"], y=c["stageY"], wd=self.surface + self.height, tilt=0.0, rot=0.0))
 
     def submit(self, **k):
         self.submitted = True
 
     def pattern(self, x, y, px):
         """Brightness 0 to 1 at stage positions x (one row) and y (one column)."""
+        if self.angle:
+            c, s = np.cos(self.angle), np.sin(self.angle)
+            x, y = self.EDGE + c * (x - self.EDGE) + s * y, c * y - s * (x - self.EDGE)
         a = np.where(x > self.EDGE, bars(x, self.PITCH, self.WIDTH, px), bars(y, 1.2e-6, 0.6e-6, px))
         if self.target:
             a = np.where((abs(x - self.target[0]) < self.PITCH / 2) & (abs(y - self.target[1]) < self.gap / 2), 0, a)

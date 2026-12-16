@@ -1,10 +1,14 @@
-"""V1 and V2 (read from the git history) against the DecisionAgent of this branch. Same seeds, scenes and settings. Offline.
+"""Earlier versions (read from the git history) against the DecisionAgent of this branch. Same seeds, scenes and settings. Offline.
 
-    python scripts/compare_versions.py wires|tasks|blur [runs] [first seed] [versions]
+    python scripts/compare_versions.py wires|tasks|blur|hard|reffree [runs] [first seed] [versions]
 
 wires   the 108 runs of benchmark_decision_agent.py: one broken wire, three beams, three alignments
 tasks   the six practice tasks that ask for a position, with perfect alignment
 blur    the broken wire with an alignment that always leaves the same focus error
+hard    the broken wire, 300 to 500 um out of focus at the start, the stage 50 to 120 um above the surface
+reffree the first two with RefFreeDetector; needs the files of branch nj/integration-v1
+
+The last column is the true blur radius at the end of the verified runs, lowest to highest. Up to 0.20 um counts as in focus.
 In every fourth run there is no defect. Seconds are simulated: 1.3 s for a full frame, 0.1 s for a control change (assumed).
 """
 import subprocess
@@ -22,11 +26,12 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 
 import benchmark_decision_agent as B  # noqa: E402
 from decision_scene import TASKS, TaskScene, WireScene  # noqa: E402
-from sem_defect_hunt import decision_agent as V21  # noqa: E402
+from sem_defect_hunt import decision_agent as NOW  # noqa: E402
 from sem_defect_hunt.alignment import AlignmentResult  # noqa: E402
-from sem_defect_hunt.decision_profiles import plan_for  # noqa: E402
+from sem_defect_hunt.decision_profiles import REF_FREE, plan_for  # noqa: E402
 
-COMMITS = {"V1": ("ea08752f", ("decision", "decision_agent")), "V2": ("af56f8a", ("decision", "decision_checks", "decision_agent"))}
+COMMITS = {"V1": ("ea08752f", ("decision", "decision_agent")), "V2": ("af56f8a", ("decision", "decision_checks", "decision_agent")),
+           "V2.1": ("cd3f92d", ("decision", "decision_checks", "decision_profiles", "decision_agent"))}
 BRIEFS = {
     "particle-find": "Find the centre of the large loose particle on the sample.",
     "pad-crack": "Find the middle of a narrow crack in a gold contact pad on the MEMS sensor.",
@@ -46,7 +51,7 @@ CONFIRM = {
 def old(version):
     """The decision_agent module of an earlier commit under another name, next to the shared files of today."""
     commit, parts = COMMITS[version]
-    name = f"sem_defect_hunt._{version.lower()}"
+    name = f"sem_defect_hunt._{version.lower().replace('.', '_')}"
     if name not in sys.modules:
         package = types.ModuleType(name)
         package.__path__ = []
@@ -59,6 +64,12 @@ def old(version):
             sys.modules[f"{name}.{part}"] = m
             exec(compile(code, f"{version}/{part}.py", "exec"), m.__dict__)
     return sys.modules[f"{name}.decision_agent"]
+
+
+def reffree(task):
+    sys.path.insert(0, str(ROOT))                                # it imports lab/ from there
+    from sem_defect_hunt.reffree_detector import RefFreeDetector
+    return RefFreeDetector(f"hunt-{task}")
 
 
 class Defocused(B.Perfect):
@@ -77,26 +88,36 @@ def one(job):
     version, part, i, det, setting, first = job
     warnings.filterwarnings("ignore")
     cal, detectors = B.parts()
+    if part == "reffree":
+        part = "tasks" if isinstance(setting, str) else "wires"
+        detectors = {det: lambda: reffree(setting if part == "tasks" else "track-crack")}
     if part == "tasks":
         s = TaskScene(setting, 1000 + first + i, defect=i % 4 != 3)
         tiles, search, zoom, border, tolerance, brief = s.tiles(), s.search_mag, s.zoom_mag, s.border(), s.tolerance, BRIEFS[setting]
-        calibrator, confirm = B.Perfect(s), CONFIRM[det][setting]
+        calibrator, confirm = B.Perfect(s), CONFIRM.get(det, {}).get(setting, 8.0)
     else:
         r = np.random.default_rng(1000 + first + i)              # the same draws as in benchmark_decision_agent.one
         target = None if i % 4 == 3 else (r.uniform(-6e-6, 6e-6), r.uniform(-52e-6, 52e-6))
-        name, split, diagonal = setting if part == "wires" else (setting, 0, 0)
+        name, split, diagonal = setting if part in ("wires", "hard") else (setting, 0, 0)
         s = WireScene(first + i, target, split=split, diagonal=diagonal)
-        calibrator = cal[name](s) if part == "wires" else Defocused(s, name)
+        if part == "hard":
+            s.c["focus"] = s.surface + r.choice([-1, 1]) * r.uniform(300e-6, 500e-6)
+            s.height = r.uniform(50e-6, 120e-6)
+        calibrator = cal[name](s) if part in ("wires", "hard") else Defocused(s, name)
         tiles, search, zoom, border, tolerance, brief, confirm = B.TILES, B.SEARCH, B.ZOOM, B.BORDER, 0.6e-6, B.BRIEF, B.CONFIRM
     common = dict(align_at=border, confirm_snr=confirm, typical_snr=confirm * B.TYPICAL / B.CONFIRM)
+    if det == "RefFreeDetector":
+        common.update(confirm_snr=REF_FREE[0], typical_snr=REF_FREE[1])
     if version == "V1":
         f = old("V1").DecisionAgent(calibrator, detectors[det](), **common).find(s, tiles, search, zoom)
     else:
-        module = old("V2") if version == "V2" else V21
+        module = old(version) if version in COMMITS else NOW
         detector, same = detectors[det](), part != "tasks" or "track" in setting
-        if version != "V2" and part == "tasks":                  # V2.1 takes thresholds, magnifications and trust from its own table
+        if version != "V2" and part == "tasks":                  # V2.1 and later take thresholds, magnifications and trust from a table
             q = plan_for(brief, [detector])
             common.update(confirm_snr=q.confirm_snr, typical_snr=q.typical_snr, trusted=q.trusted, centre_tol_m=q.centre_tol_m)
+            if version not in COMMITS:
+                common.update(max_drift_m=q.max_drift_m)
             same, search, zoom, tiles = q.same_pattern, q.search_mag, q.zoom_range, s.tiles(q.search_mag)
         f = module.DecisionAgent(calibrator, detector, same_pattern=same, **common).find(s, tiles, search, zoom, brief=brief)
         zoom = min(zoom) if isinstance(zoom, tuple) else zoom
@@ -104,7 +125,7 @@ def one(job):
     view = 0.4 * 0.75 * 0.127 / s.c["mag"]                       # is the target in the picture, zoomed in and sharp, when the run ends?
     shown = s.target is not None and np.hypot(s.c["stageX"] - s.target[0], s.c["stageY"] - s.target[1]) < view and s.c["mag"] >= zoom / 2 \
         and s.blur_um() <= 0.2
-    return dict(defect=s.target is not None, verified=bool(f.sure), right=bool(right), shown=bool(shown), t=f.seconds, n=f.actions)
+    return dict(defect=s.target is not None, verified=bool(f.sure), right=bool(right), shown=bool(shown), blur=s.blur_um(), t=f.seconds, n=f.actions)
 
 
 def table(rows, label):
@@ -114,13 +135,19 @@ def table(rows, label):
     bad_view = sum(r["verified"] and r["right"] and not r["shown"] for r in d)
     wrong = sum(r["verified"] and not r["right"] for r in rows)
     t, n = [r["t"] for r in rows], [r["n"] for r in rows]
+    b = [r["blur"] for r in rows if r["verified"]]
+    blur = f"{min(b):.2f} - {max(b):.2f}" if b else "-"
     print(f"{label:54s} {ok:4d}/{len(d):<4d} {bad_view:5d} {wrong:8d} {sum(not r['verified'] for r in d):8d}   {sum(not r['verified'] for r in e):4d}/{len(e):<4d}"
-          f" {np.mean(n):5.0f} /{max(n):4d} {np.mean(t):6.0f} /{max(t):4.0f} s", flush=True)
+          f" {np.mean(n):5.0f} /{max(n):4d} {np.mean(t):6.0f} /{max(t):4.0f} s  {blur}", flush=True)
 
 
-def main(part="wires", runs=12, first=0, versions="V1,V2,V2.1"):
+def main(part="wires", runs=12, first=0, versions="V1,V2,V2.1,V3"):
     cal, detectors = B.parts()
-    if part == "wires":
+    if part == "reffree":
+        settings = [(f"{b}, {c}", "RefFreeDetector", (c, x, y)) for b, x, y in (("no astigmatism", 0, 0), ("mild", -36, 0), ("strong", 60, 90))
+                    for c in ("ColumnCalibrator", "perfect alignment", "DirectionalSplitCalibrator")]
+        settings += [(f"{t}, RefFreeDetector", "RefFreeDetector", t) for t in TASKS]
+    elif part in ("wires", "hard"):
         beams = (("no astigmatism", 0, 0), ("mild", -36, 0), ("strong", 60, 90))
         settings = [(f"{b}, {c}", "DefectDetector", (c, x, y)) for b, x, y in beams for c in ("ColumnCalibrator", "perfect alignment",
                                                                                                    "DirectionalSplitCalibrator")]
@@ -128,8 +155,8 @@ def main(part="wires", runs=12, first=0, versions="V1,V2,V2.1"):
         settings = [(f"{t}, {d}", d, t) for d in detectors for t in TASKS]
     else:
         settings = [(f"focus error {e} um, {d}", d, e) for d in detectors for e in (0, 20, 40, 80)]
-    print(f"{part}\n{'':54s}  verified, right   verified   not       no defect,    actions      seconds")
-    print(f"{'':54s} in view  not shown    WRONG  verified   not verified   mean/max     mean/max")
+    print(f"{part}\n{'':54s}  verified, right   verified   not       no defect,    actions      seconds       true blur")
+    print(f"{'':54s} in view  not shown    WRONG  verified   not verified   mean/max     mean/max      um")
     total = defaultdict(list)
     with ProcessPoolExecutor() as pool:
         for label, d, setting in settings:

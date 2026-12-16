@@ -11,7 +11,7 @@ All files are new; no shared file is changed.
 | `scripts/benchmark_decision_agent.py` | Whole runs of `DecisionAgent` with the real modules. Offline. Output: `benchmark_agent.txt` |
 | `src/sem_defect_hunt/decision_profiles.py` | Which detector, thresholds and magnifications for which task |
 | `scripts/check_diagnosis.py` | How often the reason for a poor picture is named correctly |
-| `scripts/compare_versions.py` | V1, V2 and this version with identical seeds. Output: `compare_versions.txt` |
+| `scripts/compare_versions.py` | V1, V2 and this version with identical seeds. Output: `compare_versions_v3.txt`, earlier `compare_versions.txt` |
 | `scripts/benchmark_decision.py` | Compares four ways to decide, without images. All error rates and costs assumed. Output: `benchmark.txt` |
 | `scripts/compare_calibrators.py` | Tries the calibrators on wires seen through an astigmatic beam. Offline |
 | `scripts/decision_scene.py` | The stand-in microscope for the tests and the whole-run benchmark |
@@ -25,7 +25,8 @@ from sem_defect_hunt.decision_profiles import plan_for
 
 plan = plan_for(challenge["brief"], [DefectDetector(), VoidAndDefectDetector()])
 agent = DecisionAgent(calibrator, plan.detector, confirm_snr=plan.confirm_snr, typical_snr=plan.typical_snr, trusted=plan.trusted,
-                      same_pattern=plan.same_pattern, centre_tol_m=plan.centre_tol_m, align_at=(x, y))
+                      same_pattern=plan.same_pattern, centre_tol_m=plan.centre_tol_m, max_drift_m=plan.max_drift_m,
+                      align_at=(x, y))
 found = agent.find(session, tiles, plan.search_mag, plan.zoom_range, brief=challenge["brief"])   # tiles: Waypoints or (x, y) pairs
 if found.ready:
     print(found.x_m, found.y_m)
@@ -37,8 +38,11 @@ if found.ready:
 | `uncertain` | There is a candidate, but a check failed. `found.checks` says which |
 | `rejected` | Every candidate was refuted by a closer look |
 | `not_found` | No candidate, and the pictures were good enough to say so |
-| `unresolved` | Nothing found, but the pictures were too blurred to rule a defect out |
+| `unresolved` | Nothing confirmed, but some picture was blurred, black, white or taken after a drift, so a defect cannot be ruled out |
 | `budget_exhausted` | Time or actions ended before the last checks |
+
+A verified position is not a measurement. For the measuring tasks (particle size, patch side, cone angle) `plan.answer` is `"measure"` and
+nothing is verified: `particle-size` can use the position to start, then the measurement module has to take over.
 
 `found.chance` is the confidence in the candidate. It is not permission to submit.
 
@@ -52,20 +56,98 @@ if found.ready:
 
 ## Is the picture good enough?
 
-Five small pictures at `align_at` (focus on both sides, stigY on both sides) give the rest of the blur in um. Then:
+If the focus setting is more than 150 um away from the stage height, it is first set to the stage height. Then six small pictures at
+`align_at` (settings, focus on both sides, stigmators on both sides, settings again) give the rest of the blur in um, for wires at any
+angle:
 
 | Diagnosis | How it is recognised | What the agent does |
 |---|---|---|
 | `sharp` | blur radius at most 0.18 um | No calibration. If nothing is found in a region, nothing is there: next region |
-| `defocus` | vertical and horizontal edges both want the same focus change | Moves the focus by the measured amount, at most twice |
-| `astigmatism` | they want different ones, or stigY changes the sharpness | Calibrates once. If it stays, nothing is verified |
-| `no_signal`, `unknown` | no edges, or in one direction only | Calibrates once |
+| `defocus` | both edge directions want the same focus change | Moves the focus by the measured amount, at most twice |
+| `astigmatism` | they want different ones, or the stigmators change the sharpness | Calibrates once. If it stays, nothing is verified |
+| `exposure` | more than 60 % of the pixels black or white | Calibrates once (contrast and brightness included) |
+| `changed` | the same settings gave another picture: movement, slight charging | Next place in `align_at`, then calibrates once |
+| `charging` | the picture is nearly all white, or the server reports `charging` and the contrast is washed out | Calls the recovery procedure, see below |
+| `no_signal`, `unknown` | no edges, or in one direction only | Next place in `align_at`, then calibrates once |
 
-The result stays valid while the settings do, so at the end only the target is looked at again, centred, at the final settings. Without
+`align_at` takes one place or a list, best first. A focus peak counts only if the curve has the width that belongs to the fineness of the
+pattern: about 90 um out of focus fine wires look sharp a second time, with inverted contrast.
+
+Safeguards of the check:
+
+- The stigmator trials are taken on both sides of the settings in use. If a control is too close to its limit for that, the answer is
+  `unknown`, never `sharp`.
+- The trial must have an effect. One that is too weak or too strong is repeated once at a better size (2 pictures). In simulation this works
+  for stigmators of 100 to 800 um per unit.
+- The first and the last picture must show the same pattern (their spectra are compared). Noise has edge energy too, but no pattern.
+
+The result is valid for one hunt only, and only while focus minus stage height and the stigmators stay the same. If they change, the check
+is repeated, at most twice; after that nothing is verified and nothing is ruled out. The server may not report that the specimen is higher
+at the target than at `align_at`. So the focus is measured there too, before an answer is verified and before "nothing there" is said:
+3 small pictures, 4 actions (`local_check`). A difference above 12 um is corrected with the focus and measured again. If there are too few
+edges for this on bare film, `found.checks["local_focus"]` says `not testable` and the check at `align_at` alone decides. With
+`same_pattern=True` there are always edges, so there it counts as `invalid` and nothing is verified. Then the target is looked at
+once more, centred, at the final settings. Without
 `align_at` the agent tries focus, stigX and stigY at the target instead; that costs 6 more actions and cannot tell the three cases apart.
 
 A candidate larger than 400 px is looked at again at half the magnification. A real one is then half as large and is judged there. An
 empty picture gives about 800 px again and is dropped. 10 actions and 20 s are kept for the end, and no command is sent beyond the limits.
+
+## Which picture counts as evidence
+
+Every picture is tested before anyone looks at its content. One that fails neither confirms nor refutes: the region or candidate stays open and
+the hunt ends as `unresolved` or `uncertain` unless a good picture follows. `found.checks["fault"]` and `["local_fault"]` name the reason:
+`charged`, `exposure` (black or white), `frozen` (an old picture), `stage` or `settings` (not what was asked for), `drift` (shifted by charge
+further than `plan.max_drift_m`, half the allowed error of the task), `no edges`, `softer than beside it`.
+
+Before "nothing there", the focus is measured in the last region and, if all show the same pattern, in up to three that looked softer than the
+best one. So the order of the regions does not decide.
+
+At the start tilt and beam shift are set to zero if they are not (one action). One action of the budget is always left for the answer. Time is
+counted by the server's clock when it reports one.
+
+## Fresh fields for the focus measurement (optional)
+
+On insulators each further picture of one field is charged more, which looks like a focus change. With
+
+```python
+DecisionAgent(..., align_step=(0, 20e-6), local_step=(0, 20e-6))  # along the wires: M4 runs along y
+```
+
+every picture of the focus checks is taken on a new field, 20 um further along the pattern. The target itself is then seen 3 times instead of 6.
+What this cannot see, a target that alone is higher, is found by comparing sharpness: the last picture of the target must reach 0.85 of the edge
+strength beside it (sharp: 1.04, blur radius 0.20 um: 0.73, in simulation). If not, the focus is measured on the target after all.
+Off by default: the pattern has to go on for 60 um, and it has not been tried on the server.
+
+## Charging
+
+The first picture at `align_at` is judged before any optical check. The same test runs on every later picture.
+
+```python
+agent = DecisionAgent(..., on_charging=procedure)                # procedure(session): lower voltage, low vacuum, ...
+```
+
+This module only decides when to call the procedure: when a picture is useless because of charge, or when the charge drift at the target is
+too large. It is called at most once per hunt and may use 30 actions (`recovery_actions`). If a control is locked (coating in the cone-angle
+tasks), the refusal is noted and the hunt goes on. Without a procedure the hunt ends as `unresolved` with
+`found.checks["diagnosis"] == "charging"`; the caller can then run the procedure and call `find` again.
+
+- Voltage, vacuum, chamber pressure in low vacuum, coating, probe size and detector are part of what the check is valid for. Whoever changes
+  one of them, the optics are checked again before the next decision.
+- The `charging` flag does not show everything. In our sandbox pictures of the metalens one frame looked good and had no flag, but the
+  server's status text gave a charge drift of 8.7 um: the whole picture was shifted. So an answer is not verified while this drift is larger
+  than half the allowed error of the task. In the track-crack practice run it was at most 0.07 um.
+- Checked on 21 real sandbox pictures: the 3 useless ones were recognised, none of the other 18 was called charged. The way from the decision
+  through a recovery to a new check has only been tested in simulation.
+
+## RefFreeDetector (branch nj/integration-v1)
+
+`plan_for(brief, [RefFreeDetector(task_id)])` knows it for five tasks, with the scores that its author recommends (8 and 12). A detector that
+was made for another task is never trusted. patch-etched is not trusted yet: the detector did not see the square in our drawing.
+
+It finds the break in wires blurred by strong astigmatism. That gives the right position, not a sharp picture: in the benchmark of that branch
+(V2 of this module, ColumnCalibrator) all 9 positions were right, but the true blur radius was 0.34 to 0.56 um, and V2 called them verified.
+This version returns them as `uncertain`, position included. A calibrator that removes the astigmatism is still needed.
 
 ## Rules
 
@@ -76,13 +158,19 @@ empty picture gives about 800 px again and is dropped. 10 actions and 20 s are k
 
 ## State
 
-- `DecisionAgent` has only been tested offline, on simple drawings. Numbers: `compare_versions.txt`.
-- Starting conditions in these tests are easier than in the real tasks: level stage, full beam, at most 40 um out of focus.
+- `DecisionAgent` has only been tested offline, on simple drawings with a level stage and a full beam. Numbers: `compare_versions_v3.txt`.
+- The check assumes that stigX acts along the axes of the unrotated scan, and takes the scan rotation out while it looks. Not checked on
+  the server.
 - `DecisionAgent` returns a position. It does not measure, so particle-size, patch-unetched and cone-angle are not supported.
 - What blur the server accepts is not known. `max_blur_um` (0.18) has to be compared with practice verdicts.
 - `DefectDetector` cannot tell an empty gold pad from a cracked one. With it, pad-crack is searched but never verified.
-- With strong astigmatism, as in practice track-crack, neither calibrator on main brings the beam into focus, so nothing is verified.
+- With strong astigmatism, as in practice track-crack, neither calibrator on main brings the beam into focus, so nothing is verified,
+  whichever detector is used.
 - On real track-crack frames `DefectDetector` and `VoidAndDefectDetector` found nothing: they returned the middle of the frame, about
   800 px large, although the blurred break was visible to the eye. Such hits are now ignored.
+- Strong charging is not solved. In a simulation with the charging that branch nj/integration-v1 reports for the chip (5.5 kV, spot 5), nothing is
+  verified, with or without fresh fields; the result is nearly always `unresolved`. With weak charging 4 of 24 runs still ended as `rejected`
+  although the target was there. In our own practice pictures (5 kV, spot 5, backscatter detector) the brightness of one place hardly changed
+  over 6 pictures.
 - How far the server's stigmators move the focus per unit is not known. The stigmator part of check 2 depends on it (`stig_tol`).
 - The policy ran inside a separate practice script. Correct: patch-etched, patch-unetched, pad-crack.
