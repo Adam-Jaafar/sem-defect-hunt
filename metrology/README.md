@@ -48,3 +48,14 @@ This branch adds only the new folder `metrology/`. It does not change any existi
 - The API key is read from the environment (`SEM_KEY`). It is never stored in the code.
 
 Simulator: Virtual SEM by Diogo Aguiam and Joana Santos (INL).
+
+## Extension: methods and accuracy evaluation (branch claude/metrology-accuracy-2026-12-15)
+- New measurement functions in `metrology.py` (the original ones are unchanged):
+  - `shape_descriptors`: particle size and shape;
+  - `defect_dimensions` with `box_width_fit`: crack and defect length, width and area;
+  - `line_angle` and `angle_between`: in-plane angles with tilt correction;
+  - `sidewall_angle_topdown`, `sidewall_angle_tilted`, `sidewall_angle_near_wall`, `height_from_tilt` and `ring_radii`: sidewall angle and height;
+  - `tilt_scale` and `pixel_size`: calibration;
+  - `synth_shape` and `evaluate_extended`: synthetic truth images and the extended accuracy evaluation.
+- Reproducible accuracy evaluation: `python metrology/eval_accuracy.py --n 5 --seed 0` → `results/accuracy_eval.md` and `.json`.
+- Full documentation, minimum pixel spans and limits: `METHODS.md`.
