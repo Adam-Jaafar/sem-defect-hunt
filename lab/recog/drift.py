@@ -140,7 +140,43 @@ def register(img_a: np.ndarray, ro_a: dict, img_b: np.ndarray, ro_b: dict, max_s
             "alias_u": info["alias_u"], "alias_v": info["alias_v"], "size_px": (nx, ny)}
 
 
-def estimate_direction_info(pairs: Iterable[Sequence], min_delta_px: float = 2.0, ratio_range: tuple[float, float] = (0.6, 1.5)) -> dict:
+def _combine(rows: list[dict], max_dev_deg: float = 20.0) -> tuple[tuple[float, float] | None, float | None]:
+    """Weighted mean direction of the used pairs; with three or more, pairs more than ``max_dev_deg`` from the mean are
+    set aside (``used`` False, ``why`` says so) and the mean is taken again. Returns (direction, largest deviation)."""
+    def mean(rs):
+        acc = np.sum([np.array(r["direction"]) * r["weight"] for r in rs], axis=0)
+        norm = float(np.hypot(*acc))
+        return (float(acc[0] / norm), float(acc[1] / norm)) if norm > 0 else None
+
+    def dev(r, d):
+        return math.degrees(math.acos(max(-1.0, min(1.0, r["direction"][0] * d[0] + r["direction"][1] * d[1]))))
+
+    used = [r for r in rows if r.get("used")]
+    if not used:
+        return None, None
+    d = mean(used)
+    if d is not None and len(used) >= 3:
+        for r in used:
+            if dev(r, d) > max_dev_deg:
+                r["used"], r["why"] = False, f"direction {dev(r, d):.0f} degrees from the mean of the other pairs"
+        used = [r for r in used if r["used"]]
+        d = mean(used) if used else None
+    return d, (max(dev(r, d) for r in used) if d is not None and used else None)
+
+
+def _focus_differs(ro_a: dict, ro_b: dict, max_focus_diff_m: float) -> float | None:
+    """Focus difference [m] of two frames when it exceeds ``max_focus_diff_m``, else None. A focus change moves the image
+    too (the beam is tilted when the column is misaligned: request 03, about 4 nm per um of focus), so a direction pair
+    must be taken at one focus."""
+    try:
+        df = abs(float(ro_a["focus"]) - float(ro_b["focus"]))
+    except (KeyError, TypeError, ValueError):
+        return None
+    return df if df > max_focus_diff_m else None
+
+
+def estimate_direction_info(pairs: Iterable[Sequence], min_delta_px: float = 2.0, ratio_range: tuple[float, float] = (0.75, 1.3),
+                            max_focus_diff_m: float = 2e-6) -> dict:
     """estimate_direction with its reasons: direction (or None), and per pair delta_m, shift_m, used and why."""
     acc = np.zeros(2)
     rows = []
@@ -162,6 +198,10 @@ def estimate_direction_info(pairs: Iterable[Sequence], min_delta_px: float = 2.0
         if abs(delta) / g < min_delta_px:
             row["why"] = f"drift changed by {abs(delta) / g:.1f} px only"
             continue
+        df = _focus_differs(ro_a, ro_b, max_focus_diff_m)
+        if df is not None:
+            row["why"] = f"focus differs by {df * 1e6:.1f} um"
+            continue
         r = register(img_a, ro_a, img_b, ro_b, max_shift_m=1.6 * abs(delta) + 4 * g)
         if r is None:
             row["why"] = "the frames do not overlap"
@@ -181,14 +221,8 @@ def estimate_direction_info(pairs: Iterable[Sequence], min_delta_px: float = 2.0
         w = (delta / g) ** 2
         acc += w * n
         row.update(used=True, direction=(float(n[0]), float(n[1])), weight=w)
-    norm = float(np.hypot(*acc))
-    direction = (float(acc[0] / norm), float(acc[1] / norm)) if norm > 0 else None
-    used = [r for r in rows if r["used"]]
-    spread = None
-    if direction is not None and len(used) > 1:
-        spread = max(math.degrees(math.acos(max(-1.0, min(1.0, r["direction"][0] * direction[0] + r["direction"][1] * direction[1]))))
-                     for r in used)
-    return {"direction": direction, "pairs": rows, "n_used": len(used), "spread_deg": spread}
+    direction, spread = _combine(rows)
+    return {"direction": direction, "pairs": rows, "n_used": sum(1 for r in rows if r["used"]), "spread_deg": spread}
 
 
 def estimate_direction(pairs: Iterable[Sequence], min_delta_px: float = 2.0) -> tuple[float, float] | None:
@@ -196,9 +230,74 @@ def estimate_direction(pairs: Iterable[Sequence], min_delta_px: float = 2.0) -> 
     one place at different drift values; None when no pair determines it.
 
     A pair counts when its drift changed by at least ``min_delta_px`` grid pixels, its displacement is determined on both
-    axes, and the displacement is 0.6 to 1.5 times the change of the drift. Pairs are weighted by the square of that
-    change."""
+    axes, and the displacement is 0.75 to 1.3 times the change of the drift. Pairs are weighted by the square of that
+    change; with three or more pairs, one more than 20 degrees from the mean of the others is set aside."""
     return estimate_direction_info(pairs, min_delta_px)["direction"]
+
+
+class DriftTracker:
+    """Keeps the frames of a hunt and estimates the drift direction from every pair that shows one place at different
+    drift values, as frames arrive. The direction is fixed for a session, so any pair serves the whole hunt.
+
+        tr = DriftTracker()
+        tr.add(img, readouts)            # after every frame the policy takes; returns the current direction or None
+        x, y = tr.correct(x, y, readouts_of_the_frame_the_position_was_read_from)
+
+    A pair is tried only when the fields overlap by ``min_size_px`` grid pixels each way, the drift changed by at least
+    ``min_delta_px`` grid pixels (1.5 by default: a 150x overview shows a change of 1.5 um as 1.8 pixels), and the focus
+    of the two frames differs by at most ``max_focus_diff_m`` (frames of a focus sweep pair only at equal focus).
+    At most ``max_frames`` frames are kept (the oldest go first, except the first frame of the hunt)."""
+
+    def __init__(self, min_delta_px: float = 1.5, max_frames: int = 12, min_size_px: int = 64, max_focus_diff_m: float = 2e-6) -> None:
+        self.min_delta_px, self.max_frames, self.min_size_px = min_delta_px, max_frames, min_size_px
+        self.max_focus_diff_m = max_focus_diff_m
+        self.frames: list[tuple[np.ndarray, dict]] = []
+        self.pairs: list[dict] = []
+        self.direction: tuple[float, float] | None = None
+        self.spread_deg: float | None = None
+
+    @staticmethod
+    def _extent(ro: dict, shape: tuple[int, int]) -> tuple[float, float, float, float] | None:
+        g = _frame_geometry(ro)
+        if g is None:
+            return None
+        p, sx, sy = g
+        h, w = shape
+        return (sx - (w - 1 - CENTRE_U) * p, sx + CENTRE_U * p, sy - (h - 1 - CENTRE_V) * p, sy + CENTRE_V * p)
+
+    def _candidate(self, a: tuple[np.ndarray, dict], b: tuple[np.ndarray, dict]) -> bool:
+        da, db = parse_drift(a[1]), parse_drift(b[1])
+        ga, gb = _frame_geometry(a[1]), _frame_geometry(b[1])
+        if da is None or db is None or ga is None or gb is None:
+            return False
+        g = max(ga[0], gb[0])
+        if abs(db - da) / g < self.min_delta_px:
+            return False
+        if _focus_differs(a[1], b[1], self.max_focus_diff_m) is not None:
+            return False
+        ea, eb = self._extent(a[1], a[0].shape), self._extent(b[1], b[0].shape)
+        nx = (min(ea[1], eb[1]) - max(ea[0], eb[0])) / g
+        ny = (min(ea[3], eb[3]) - max(ea[2], eb[2])) / g
+        return nx >= self.min_size_px and ny >= self.min_size_px
+
+    def add(self, img: np.ndarray, readouts: dict) -> tuple[float, float] | None:
+        new = (np.asarray(img), readouts)
+        tried = [old for old in self.frames if self._candidate(old, new)]
+        if tried:
+            info = estimate_direction_info([(old, new) for old in tried], min_delta_px=self.min_delta_px,
+                                           max_focus_diff_m=self.max_focus_diff_m)
+            self.pairs.extend(info["pairs"])
+            for r in self.pairs:          # a pair set aside by an earlier mean may agree with a better one
+                if r.get("why", "").startswith("direction ") and "direction" in r:
+                    r["used"] = True
+            self.direction, self.spread_deg = _combine(self.pairs)
+        self.frames.append(new)
+        if len(self.frames) > self.max_frames:
+            del self.frames[1]
+        return self.direction
+
+    def correct(self, x: float, y: float, readouts: Any) -> tuple[float, float]:
+        return correct(x, y, readouts, self.direction)
 
 
 def correct(x: float, y: float, readouts: Any, direction: Sequence[float] | None) -> tuple[float, float]:

@@ -90,10 +90,14 @@ def find_target(frame: np.ndarray, pixel_m: float, task_id: str, atlas: Atlas | 
 
 def measure(frame: np.ndarray, pixel_m: float, task_id: str, centre: tuple[float, float] | None = None,
             tilt: float = 0.0, height_m: float = 0.6e-6, **kw) -> Measurement:
-    """particle tasks: diameter [m] (info has the centre and the stage step); hunt-patch-unetched: side [m];
+    """particle tasks: diameter [m] (hunt-particle-size: particle_size, pass detector=) (info has the centre and the stage step); hunt-patch-unetched: side [m];
     hunt-cone-angle: sidewall angle [rad] of the pillar at ``centre`` (default image centre), from the tilted
     outline when ``tilt`` > 0.1 rad and from the top-down sidewall ring otherwise."""
-    if task_id in ("hunt-particle-find", "hunt-particle-size"):
+    if task_id == "hunt-particle-size":
+        from .particle import particle_size
+
+        return particle_size(frame, pixel_m, kw.pop("detector", "bse"), centre, **kw)
+    if task_id == "hunt-particle-find":
         return measure_particle(frame, pixel_m, centre, **kw)
     if task_id in ("hunt-patch-unetched", "hunt-patch-etched"):
         from .square import measure_square

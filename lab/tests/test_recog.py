@@ -15,7 +15,7 @@ from scipy import ndimage as ndi
 from lab.recog.cone import halfwidth_fit, radial_profile, render_pillar, ring_width, row_halfwidths
 from lab.recog.core import as_float, native_step, phase_shift, stage_delta, xcorr_shift, xcorr_shift_info
 from lab.recog.golden import GoldenDetector
-from lab.recog.particle import find_particles, measure_particle, pick_large_particle
+from lab.recog.particle import EDGE_TO_TRUE, find_particles, measure_particle, particle_size, pick_large_particle
 from lab.recog.reference import Atlas, Tile
 from lab.recog.square import measure_square, render_lattice_patch
 
@@ -175,6 +175,44 @@ class ParticleSynthetic(unittest.TestCase):
             self.assertTrue(m.ok, m.reason)
             self.assertLess(abs(m.value / (d_px * px) - 1.0), 0.02)
             self.assertLess(math.hypot(m.info["u"] - u, m.info["v"] - v), 0.5)
+
+    def test_particle_size_is_the_edge_over_the_detector_factor(self):
+        # A hard disc: its steepest fall is at its outline, so the edge diameter is the disc diameter and the
+        # result is that diameter divided by the factor of the detector.
+        px = 0.1e-6
+        for det in ("bse", "etd"):
+            for k, d_px in enumerate((30.0, 90.0)):
+                m = particle_size(_disc((768, 1024), 480.4, 400.7, d_px, seed=k), px, det, search_px=120)
+                self.assertTrue(m.ok, m.reason)
+                self.assertLess(abs(m.value * EDGE_TO_TRUE[det] / (d_px * px) - 1.0), 0.01)
+                self.assertEqual(m.info["detector"], det)
+                self.assertLess(m.sigma_rel, 0.015)
+
+    def test_particle_size_of_a_sphere_darkening_towards_the_rim(self):
+        # Backscattered electron shading: bright in the middle, falling to the background at the outline.
+        # The half-level diameter reads low; the steepest fall stays at the outline.
+        H, W, d_px, px = 768, 1024, 120.0, 0.05e-6
+        ss = 4
+        yy, xx = (np.mgrid[: H * ss, : W * ss] + 0.5) / ss - 0.5
+        rho = np.hypot(xx - 515.2, yy - 380.9) / (0.5 * d_px)
+        body = np.where(rho < 1.0, np.sqrt(np.clip(1.0 - rho ** 2, 0.0, 1.0)) ** 0.7, 0.0)
+        a = 0.2 + 0.65 * body.reshape(H, ss, W, ss).mean(axis=(1, 3)) + 0.05 * (rho < 1.0).reshape(H, ss, W, ss).mean(axis=(1, 3))
+        a = ndi.gaussian_filter(a, 1.2) + np.random.default_rng(3).normal(0, 0.03, (H, W))
+        a = np.clip(a, 0, 1).astype(np.float32)
+        half = measure_particle(a, px, search_px=150)
+        self.assertLess(half.value / (d_px * px), 0.95)
+        m = particle_size(a, px, "bse", search_px=150)
+        self.assertTrue(m.ok, m.reason)
+        self.assertLess(abs(m.value * EDGE_TO_TRUE["bse"] / (d_px * px) - 1.0), 0.015)
+        self.assertAlmostEqual(m.info["diameter_half_level_m"], half.value)
+
+    def test_particle_size_rejects_defocus_and_the_border(self):
+        m = particle_size(_disc((768, 1024), 512, 384, 40.0, blur=14.0), 1e-7)
+        self.assertFalse(m.ok)
+        self.assertEqual(m.reason, "not_sharp")
+        m = particle_size(_disc((768, 1024), 1010, 384, 40.0), 1e-7, centre=(1010, 384))
+        self.assertFalse(m.ok)
+        self.assertEqual(m.reason, "touches_border")
 
     def test_defocused_is_rejected(self):
         m = measure_particle(_disc((768, 1024), 512, 384, 40.0, blur=14.0), 1e-7)
@@ -1104,8 +1142,10 @@ class Api(unittest.TestCase):
         from lab.recog.api import TASKS, find_target, measure
 
         self.assertEqual(len(TASKS), 9)
-        m = measure(_disc((768, 1024), 512, 384, 80.0), 1e-7, "hunt-particle-size")
+        m = measure(_disc((768, 1024), 512, 384, 80.0), 1e-7, "hunt-particle-size", detector="etd")
         self.assertTrue(m.ok, m.reason)
+        self.assertLess(abs(m.value * EDGE_TO_TRUE["etd"] / 8e-6 - 1.0), 0.01)
+        m = measure(_disc((768, 1024), 512, 384, 80.0), 1e-7, "hunt-particle-find")
         self.assertLess(abs(m.value / 8e-6 - 1.0), 0.02)
         px = 0.127 / 60000 / 1024
         th = math.radians(10.0)

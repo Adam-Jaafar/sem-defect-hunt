@@ -7,17 +7,17 @@ import numpy as np
 from scipy import ndimage as ndi
 
 from lab.recog.core import CENTRE_U, CENTRE_V
-from lab.recog.drift import correct, estimate_direction, estimate_direction_info, parse_drift, register
+from lab.recog.drift import DriftTracker, correct, estimate_direction, estimate_direction_info, parse_drift, register
 
 H, W = 768, 1024
 
 
-def readouts(pixel_m, sx, sy, drift_m, text=True):
+def readouts(pixel_m, sx, sy, drift_m, text=True, focus=0.00992):
     meta = "Z limit ≥ 3.00 mm (touch alarm) · eucentric"
     if drift_m > 0:
         v = drift_m * 1e6
         meta += f" · charge drift {v:.3g} µm" if v >= 1 else f" · charge drift {v * 1e3:.3g} nm"
-    ro = {"pixel": pixel_m, "stage": {"x": sx, "y": sy, "wd": 0.01, "tilt": 0, "rot": 0}}
+    ro = {"pixel": pixel_m, "focus": focus, "stage": {"x": sx, "y": sy, "wd": 0.01, "tilt": 0, "rot": 0}}
     if text:
         ro["panel"] = {"instMeta": "", "stageMeta": meta}
     return ro
@@ -152,6 +152,39 @@ class Direction(unittest.TestCase):
         b = grating.frame(26.4e-9, 0, 0, 0.9e-6, n, seed=2)
         ra, rb = readouts(26.4e-9, 0, 0, 0.1e-6), readouts(26.4e-9, 0, 0, 0.9e-6)
         self.assertIsNone(estimate_direction([((a, ra), (b, rb))]))
+
+    def test_tracker_overview_before_and_after_focus_series(self):
+        # 150x overview at the start (drift 0), survey tiles elsewhere, the overview again after the focus series
+        coarse = Specimen(q=0.4e-6, n=3000, seed=3)
+        n = (math.cos(math.radians(-50)), math.sin(math.radians(-50)))
+        p150 = 0.127 / 150 / 1024
+        tr = DriftTracker()
+        self.assertIsNone(tr.add(coarse.frame(p150, 0, 0, 0.0, n, seed=1), readouts(p150, 0, 0, 0.0)))
+        p2350 = 0.127 / 2350 / 1024
+        for k, (sx, sy) in enumerate([(-462e-6, -131e-6), (-462e-6, -95e-6)]):
+            img = coarse.frame(p2350, sx, sy, 1.4e-6, n, seed=10 + k)
+            self.assertIsNone(tr.add(img, readouts(p2350, sx, sy, 1.4e-6)))   # no overlap with a pair partner yet
+        got = tr.add(coarse.frame(p150, 0, 0, 1.47e-6, n, seed=2), readouts(p150, 0, 0, 1.47e-6))
+        self.assertIsNotNone(got, tr.pairs)
+        self.assertLess(angle_deg(got, n), 4.0, tr.pairs)
+        T = (-450e-6, -120e-6)
+        ro = readouts(p2350, -450e-6, -120e-6, 1.2e-6)
+        x, y = tr.correct(T[0] + 1.2e-6 * n[0], T[1] + 1.2e-6 * n[1], ro)
+        self.assertLess(math.hypot(x - T[0], y - T[1]), 0.1e-6)
+
+    def test_pairs_of_a_focus_sweep_only_at_equal_focus(self):
+        n = (1.0, 0.0)
+        a = self.spec.frame(26.4e-9, 0, 0, 0.1e-6, n, seed=1)
+        b = self.spec.frame(26.4e-9, 0, 0, 0.9e-6, n, seed=2)
+        ra = readouts(26.4e-9, 0, 0, 0.1e-6, focus=0.00992)
+        rb = readouts(26.4e-9, 0, 0, 0.9e-6, focus=0.00992 + 20e-6)
+        info = estimate_direction_info([((a, ra), (b, rb))])
+        self.assertIsNone(info["direction"])
+        self.assertIn("focus differs", info["pairs"][0]["why"])
+        tr = DriftTracker()
+        tr.add(a, ra)
+        self.assertIsNone(tr.add(b, rb))
+        self.assertEqual(tr.pairs, [])
 
     def test_register_sign(self):
         # content moved by +1 um in x between the frames, no drift text needed for register itself

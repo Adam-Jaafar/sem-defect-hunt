@@ -82,13 +82,54 @@ class TestChargeAwareFocus(unittest.TestCase):
         px, sx, sy = 0.127 / 4700 / 1024, 5e-6, -3e-6
         sp = Specimen()
         ro_a, ro_b = readouts(px, sx, sy, 0.2e-6), readouts(px, sx, sy, 1.5e-6)
-        r.hist = [(sp.frame(px, sx, sy, 0.2e-6, n, seed=1), ro_a), (sp.frame(px, sx, sy, 1.5e-6, n, seed=2), ro_b)]
+        from lab.recog.drift import DriftTracker
+
+        r.tracker = DriftTracker()
+        r.tracker.add(sp.frame(px, sx, sy, 0.2e-6, n, seed=1), ro_a)
+        r.tracker.add(sp.frame(px, sx, sy, 1.5e-6, n, seed=2), ro_b)
         x, y = r.drift_fix(sx, sy, ro_b)
         self.assertAlmostEqual(x, sx - 1.5e-6 * n[0], delta=0.1e-6)
         self.assertAlmostEqual(y, sy - 1.5e-6 * n[1], delta=0.1e-6)
         # small drift (below 0.1 x tolerance) or no drift text: unchanged
         self.assertEqual(r.drift_fix(sx, sy, readouts(px, sx, sy, 0.03e-6)), (sx, sy))
         self.assertEqual(r.drift_fix(sx, sy, {"pixel": px, "stage": {"x": sx, "y": sy}}), (sx, sy))
+
+    def test_track_drift_reference_frame(self):
+        trace, p = self._trace("hunt-track-crack")
+        ref = [t for t in trace if t[0] == "drift_ref"]
+        self.assertEqual(len(ref), 1)
+        self.assertEqual((ref[0][1], ref[0][2]), (-520.0, -135.0))
+        first_focus = [t for t in trace if t[0] == "focus"][0]
+        self.assertEqual((first_focus[1], first_focus[2]), (-520.0, -135.0))
+
+
+    def test_gap_comb_overview_flow(self):
+        trace, p = self._trace("hunt-gap-particle")
+        phases = [t[0] for t in trace]
+        self.assertIn("overview", phases)                       # one overview at (0, 0) after the pre-focus
+        ov = [t for t in trace if t[0] == "overview"][0]
+        self.assertEqual((ov[1], ov[2]), (0.0, 0.0))
+        self.assertLess(phases.index("focus"), phases.index("overview"))
+        self.assertIn("survey", phases)                         # proxy: no comb found, fixed points
+
+    def test_tiles_inside_real_comb_boxes(self):
+        import json as _json
+        from PIL import Image
+        from lab.policies import nj_fsm
+        from lab.recog.comb import find_combs
+
+        d = Path.home() / "nano_jacket/data/live_captures_fable/06_comb_overview/soimems_s7"
+        files = sorted(d.glob("*ov250_focused*.png")) if d.exists() else []
+        if not files:
+            self.skipTest("request 06 frames not on this machine")
+        img = np.asarray(Image.open(files[0])).astype(np.float32) / 65535.0
+        px = 0.127 / 250 / img.shape[1]
+        boxes = find_combs(img, px, (0.0, 0.0))
+        self.assertEqual(len(boxes), 2)
+        pts = nj_fsm._Run._grid_in_boxes(boxes, 1650.0)
+        self.assertTrue(all(any(b.x0 <= x <= b.x1 and b.y0 <= y <= b.y1 for b in boxes) for x, y in pts))
+        self.assertFalse(any(abs(x - 211e-6) < 20e-6 for x, _ in pts))   # s7: the column at X +211 has no fingers
+        self.assertLessEqual(len(pts), 24)
 
 
 if __name__ == "__main__":

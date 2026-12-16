@@ -329,6 +329,7 @@ def measure_particle(frame: np.ndarray, pixel_m: float, centre: tuple[float, flo
         if keep.sum() >= 0.5 * re.size:
             info["diameter_edge_m"] = 2.0 * float(np.mean(re[keep])) * pixel_m
             info["edge_rays"] = float(keep.mean())
+            info["edge_spread"] = float(np.std(re[keep]) / np.mean(re[keep]))
     # Edge sharpness per ray (radius at the 75 % level / radius at the 25 % level), median over the rays:
     # a neighbouring structure spoils some rays only. For a round particle this equals the organisers'
     # ratio of the diameters at the two levels.
@@ -359,4 +360,49 @@ def measure_particle(frame: np.ndarray, pixel_m: float, centre: tuple[float, flo
         return Measurement(value, sigma, False, "not_sharp", info)
     if dis > max_disagreement:
         return Measurement(value, sigma, False, "estimates_disagree", info)
+    return Measurement(value, sigma, True, "", info)
+
+
+# Edge diameter (diameter_edge_m of measure_particle) / the simulator's particle_d, by detector.
+# Public simulator, engine mode, 31 in-focus frames of icosahedral particles on soimems, asic and metalens
+# (seeds 101-103): backscattered electron image 0.977 (1000x), 0.980 (2500x), 0.981 (5000x), standard
+# deviation 0.001-0.002; secondary electron image 0.989 (2500x, standard deviation 0.004). particle_d is
+# the circumscribed diameter of the icosahedron; the area-equivalent diameter of its outline is 0.983 of it.
+# Added blur of 2 pixels (standard deviation) changes the ratio by less than 0.2 %; 4 pixels lowers it by 1 %
+# (backscattered) to 5 % (secondary electron image), so the measurement needs an in-focus frame.
+EDGE_TO_TRUE = {"bse": 0.979, "etd": 0.989}
+EDGE_TO_TRUE_SIGMA = 0.004
+
+
+def particle_size(frame: np.ndarray, pixel_m: float, detector: str = "bse", centre: tuple[float, float] | None = None,
+                  search_px: float = 60.0, min_diam_px: float = 15.0, min_sharp: float = 0.7,
+                  min_edge_rays: float = 0.6) -> Measurement:
+    """Diameter of the particle as the simulator defines it (particle_d): the edge diameter of measure_particle
+    divided by EDGE_TO_TRUE[detector].
+
+    The half-level diameter (measure_particle's value) reads 2-12 % low on the simulator's particles: the
+    shading darkens towards the outline, by an amount that depends on the detector and the magnification. The
+    steepest fall of the grey level along each ray lies at the outline for both detectors.
+
+    ok needs: the whole particle in the frame, at least ``min_diam_px`` pixels across, edge sharpness (radius at
+    the 75 % level / radius at the 25 % level) >= ``min_sharp``, and an edge found on ``min_edge_rays`` of the
+    rays. info is measure_particle's, plus diameter_half_level_m, edge_to_true and detector.
+    """
+    m = measure_particle(frame, pixel_m, centre, search_px=search_px, min_diam_px=min_diam_px, min_sharp=0.0,
+                         max_disagreement=1.0)
+    info = dict(m.info or {})
+    det = (detector or "").lower()
+    factor = EDGE_TO_TRUE.get(det, 0.5 * (EDGE_TO_TRUE["bse"] + EDGE_TO_TRUE["etd"]))
+    f_sigma = EDGE_TO_TRUE_SIGMA if det in EDGE_TO_TRUE else 0.5 * (EDGE_TO_TRUE["etd"] - EDGE_TO_TRUE["bse"])
+    info.update(detector=det, edge_to_true=factor, diameter_half_level_m=m.value)
+    if m.reason in ("no_bright_object", "no_region", "touches_border", "too_small"):
+        return Measurement(m.value, 1.0, False, m.reason, info)
+    de = info.get("diameter_edge_m")
+    if de is None or info.get("edge_rays", 0.0) < min_edge_rays:
+        return Measurement(m.value, 0.1, False, "no_edge", info)
+    n = info["edge_rays"] * 180.0
+    sigma = math.hypot(info.get("edge_spread", 0.0) / math.sqrt(n), f_sigma) + 0.25 / max(info["diam_px"], 1.0)
+    value = de / factor
+    if info.get("sharp", 0.0) < min_sharp:
+        return Measurement(value, sigma, False, "not_sharp", info)
     return Measurement(value, sigma, True, "", info)

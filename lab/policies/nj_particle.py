@@ -160,11 +160,16 @@ def measure(img16: np.ndarray, pixel: float, radius_px: int = 60) -> dict[str, f
             "touches": bool(ys.min() == 0 or xs.min() == 0 or ys.max() == h - 1 or xs.max() == w - 1)}
 
 
-def _measure_fable(img16: np.ndarray, pixel: float) -> dict[str, Any] | None:
-    """lab.recog.particle.measure_particle in the form of ``measure`` (gates folded into ``ok``)."""
-    from ..recog.particle import measure_particle  # noqa: PLC0415
+def _measure_fable(img16: np.ndarray, pixel: float, detector: str | None = None) -> dict[str, Any] | None:
+    """lab.recog.particle in the form of ``measure`` (gates folded into ``ok``).
 
-    m = measure_particle((img16 / FULL).astype(np.float32), pixel)
+    With a detector: particle_size, the outline (steepest fall) diameter / 0.979 (bse) or / 0.989 (etd),
+    within 1 % of the simulator particle_d on 36 in-focus engine frames (the half-level diameter of
+    measure_particle reads 2-12 % low). Without: measure_particle (position only)."""
+    from ..recog.particle import measure_particle, particle_size  # noqa: PLC0415
+
+    f = (img16 / FULL).astype(np.float32)
+    m = particle_size(f, pixel, detector) if detector else measure_particle(f, pixel)
     if not np.isfinite(m.value):
         return None
     h, w = img16.shape
@@ -190,6 +195,7 @@ class _Run:
         self.start_detector = self.c.get("detector")
         self.pending: dict[str, Any] = {}
         self.specimen: tuple[str, float] | None = None
+        self.log: list[dict[str, Any]] = []
 
     def write(self, phase: str, **controls: Any) -> None:
         controls = {**self.pending, **controls}
@@ -225,13 +231,14 @@ class _Run:
         for c in find_particles((img / FULL).astype(np.float32), px, exclude=mask,
                                 d_range_m=(p["survey_d_min_um"] * 1e-6, p["survey_d_max_um"] * 1e-6)):
             x, y = self.to_stage(ro, img, p["survey_mag"], c.u - (img.shape[1] - 1) / 2, c.v - (img.shape[0] - 1) / 2)
-            out.append(({"mean": float("inf"), "bg": 0.0}, c.size_m, x, y))
+            out.append(({"mean": float("inf"), "bg": 0.0, "cut": c.kind != "particle"}, c.size_m, x, y))
         return out
 
     def meas(self, img16: np.ndarray, pixel: float) -> dict[str, Any] | None:
         if self.p["recog"] != "fable":
             return measure(img16, pixel)
-        b = _measure_fable(img16, pixel)
+        b = _measure_fable(img16, pixel, str(self.c.get("detector") or "bse")
+                           if self.task.id == "hunt-particle-size" else None)
         # The finder's shape score at this magnification decides what is a particle (Fable: >= 0.8; square
         # pads score 0 at 300x and above, while measure_particle can accept them as particles)
         from ..recog.particle import find_particles  # noqa: PLC0415
@@ -342,16 +349,22 @@ class _Run:
             for img, ro, px in shots:
                 found += self._find(img, ro, px, None)
         self.bright_min = float(np.median(bgs)) + p["verify_rel_bright"] * (hi - float(np.median(bgs)))
+        # Whole particles first: a blob cut by the frame border (finder kind particle-cut, shape score 0 on
+        # layout edges, e.g. 34 um on asic s7) is re-imaged whole by an overlapping survey frame if it is real
+        found.sort(key=lambda e: bool(e[0].get("cut", False)))
         cands: list[tuple[float, float, float]] = []
+        cut: list[bool] = []
         for b, d, x, y in found:
             if b["mean"] < b["bg"] + p["min_rel_bright"] * (hi - b["bg"]):
                 continue
             if all(math.hypot(x - cx, y - cy) > 20e-6 for _, cx, cy in cands):
                 cands.append((d, x, y))
+                cut.append(bool(b.get("cut", False)))
         if p["order"] == "largest":
-            cands.sort(key=lambda e: -e[0])
+            key = lambda i: (cut[i], -cands[i][0])  # noqa: E731
         else:
-            cands.sort(key=lambda e: abs(math.log(e[0] / (p["d_expect_um"] * 1e-6))))
+            key = lambda i: (cut[i], abs(math.log(cands[i][0] / (p["d_expect_um"] * 1e-6))))  # noqa: E731
+        cands = [cands[i] for i in sorted(range(len(cands)), key=key)]
         return cands[: int(p["max_candidates"])]
 
     def sweep(self, key: str, centre: float, step: float, n: int, phase: str) -> tuple[float, bool]:
@@ -378,6 +391,8 @@ class _Run:
         if self.task.id not in TASKS:
             raise PolicyUnsupported(self.task.id)
         cands = self.survey()
+        self.log.append({"specimen": self.specimen, "candidates_um": [[round(d * 1e6, 2), round(x * 1e6, 1), round(y * 1e6, 1)]
+                                                                      for d, x, y in cands]})
         fallback = None   # (x, y, mag, diameter) of the best view that failed a gate
         md = str(p["measure_detector"])
         if md != "same":
@@ -390,6 +405,9 @@ class _Run:
             self.write("zoom", stageX=x, stageY=y, mag=p["verify_mag"])
             img, ro = self.frame("zoom")
             b = self.meas(img, 0.127 / p["verify_mag"] / img.shape[1])
+            self.log.append({"zoom_at_um": [round(x * 1e6, 1), round(y * 1e6, 1)],
+                             "meas": None if b is None else {k: (round(float(v), 4) if isinstance(v, (int, float)) else v)
+                                                             for k, v in b.items() if k in ("diameter", "fill", "ok", "reason", "score")}})
             if (b is None or b["touches"] or not (p["verify_min_fill"] <= b["fill"] <= p["verify_max_fill"])
                     or b["aspect"] > p["verify_max_aspect"] or b["round"] > p["max_round"]
                     or b["mean"] < self.bright_min
@@ -480,7 +498,9 @@ def run(session: LabSession, task: TaskInfo, rng: np.random.Generator, params: d
     unknown = set(params or {}) - set(DEFAULTS)
     if unknown:
         raise ValueError(f"unknown nj_particle parameters {sorted(unknown)}")
+    r = _Run(session, task, {**DEFAULTS, **(params or {})})
+    session.policy_log = r.log          # specimen, candidates and checks, saved by the rehearsal
     try:
-        _Run(session, task, {**DEFAULTS, **(params or {})}).run()
+        r.run()
     except RunOver:
         raise

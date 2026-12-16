@@ -135,6 +135,11 @@ DEFAULTS: dict[str, Any] = {
     "drift_correct": True,         # correct a locate answer for the charge drift (recog/drift.py): the readouts give
                                    # its size, frames of the answer field at different drift give its direction
     "drift_min_frac": 0.1,         # below this fraction of the tolerance the drift is ignored
+    "comb_overview_mag": 0.0,      # gap-particle: after the pre-focus, one levelled overview at stage (0, 0) at this
+                                   # magnification; recog.comb.find_combs gives the comb boxes, and the survey (and
+                                   # survey2) tile only them, without overlap. [] from find_combs: the fixed points
+    "drift_ref_um": "",            # "x,y": a non-periodic field (asic: window corner) where the pre_focus sweep ran;
+                                   # after the survey one frame there at a sampled focus gives the drift direction
 }
 
 EXPECTED_DIAM_UM = {
@@ -187,8 +192,9 @@ class _Run:
         self.golden = None
         self.atlas = None
         self.log: list[dict[str, Any]] = []
-        self.hist: list[tuple[np.ndarray, dict[str, Any]]] = []   # frames with their readouts (drift direction)
-        self.drift_dir: tuple[float, float] | None = None
+        self.meta: list[dict[str, Any]] = []                      # stage and focus of every frame
+        self.tracker = None                                         # recog.drift.DriftTracker (drift direction)
+        self.last_ro: dict[str, Any] = {}
         self.focused = False
         self.mode = str(p["detect_mode"])
         if self.mode == "grating":    # old name: the reference-free detectors started with the wire arrays
@@ -214,36 +220,100 @@ class _Run:
         self.s.phase = phase
         img, ro = self.s.acquire()
         img8 = _to8(img)
-        self.hist.append((img8, ro))
+        st = ro.get("stage") or {}
+        self.meta.append({"x": st.get("x"), "y": st.get("y"), "focus": ro.get("focus"), "phase": phase})
+        self.last_ro = ro
+        if self.p["drift_correct"]:
+            if self.tracker is None:
+                from ..recog.drift import DriftTracker  # noqa: PLC0415
+
+                self.tracker = DriftTracker(max_frames=32)
+            try:
+                self.tracker.add(img8, ro)
+            except Exception as exc:  # noqa: BLE001  (the drift estimate must never stop a hunt)
+                self.log.append({"drift_tracker_error": repr(exc)[:120]})
         return img8, ro
 
-    def drift_fix(self, x: float, y: float, ro: dict[str, Any]) -> tuple[float, float]:
-        """Answer corrected for the charge drift of the frame (readouts ``ro``) it was read from. The direction comes
-        from frames whose field contains the answer, taken at different drift values (e.g. survey tile and zoom)."""
-        p = self.p
-        if not p["drift_correct"]:
-            return x, y
-        from ..recog import drift  # noqa: PLC0415
+    @staticmethod
+    def _grid_in_boxes(boxes, mag: float) -> list[tuple[float, float]]:
+        """Tile centres covering each box without overlap (1024 x 768 field at ``mag``)."""
+        fx = 0.127 / mag
+        fy = 0.75 * fx
+        pts = []
+        for b in boxes:
+            nx = max(1, int(math.ceil((b.x1 - b.x0) / fx - 1e-9)))
+            ny = max(1, int(math.ceil((b.y1 - b.y0) / fy - 1e-9)))
+            xs = [0.5 * (b.x0 + b.x1)] if nx == 1 else list(np.linspace(b.x0 + 0.5 * fx, b.x1 - 0.5 * fx, nx))
+            ys = [0.5 * (b.y0 + b.y1)] if ny == 1 else list(np.linspace(b.y0 + 0.5 * fy, b.y1 - 0.5 * fy, ny))
+            for j, y in enumerate(ys):           # serpentine: short moves
+                for x in (xs if j % 2 == 0 else xs[::-1]):
+                    pts.append((float(x), float(y)))
+        return pts
 
-        d = drift.parse_drift(ro)
+    def comb_tiles(self, tiles: list[tuple[float, float]]) -> list[tuple[float, float]]:
+        """Pre-focus on the first fixed tile, one overview at (0, 0), comb boxes, tiles inside them."""
+        from ..recog.comb import find_combs  # noqa: PLC0415
+
+        p = self.p
+        if p["auto_level_steps"] or p["pre_focus"]:
+            self.auto_level()
+            if p["pre_focus"]:
+                self.fine_focus()
+            self.focused = True
+        om = float(p["comb_overview_mag"])
+        self.write("overview", stageX=0.0, stageY=0.0, mag=om)
+        img, ro = self.frame("overview")
+        px = float(ro.get("pixel", 0.127 / om / img.shape[1]))
+        st = ro.get("stage") or {}
+        try:
+            boxes = find_combs(img, px, (float(st.get("x", 0.0)), float(st.get("y", 0.0))))
+        except Exception as exc:  # noqa: BLE001  (fall back to the fixed points)
+            self.log.append({"find_combs_error": repr(exc)[:120]})
+            boxes = []
+        self.log.append({"comb_boxes_um": [[round(b.x0 * 1e6, 1), round(b.x1 * 1e6, 1), round(b.y0 * 1e6, 1),
+                                            round(b.y1 * 1e6, 1), round(b.confidence, 2)] for b in boxes]})
+        p["pre_focus"], p["auto_level_steps"] = False, 0          # done; the survey starts with a write
+        self.survey_first = {"mag": float(p["survey_mag"])}
+        if not boxes:
+            return tiles
+        p["candidate_boxes_um"] = ";".join(f"{b.x0 * 1e6:.1f},{b.x1 * 1e6:.1f},{b.y0 * 1e6:.1f},{b.y1 * 1e6:.1f}" for b in boxes)
+        if p["survey2_mag"]:
+            p["survey2_points_um"] = ";".join(f"{x * 1e6:.2f},{y * 1e6:.2f}"
+                                              for x, y in self._grid_in_boxes(boxes, float(p["survey2_mag"])))
+        return self._grid_in_boxes(boxes, float(p["survey_mag"]))
+
+    def drift_reference_frame(self) -> None:
+        """One frame at drift_ref_um, at the sampled focus nearest to the present one, so that it pairs with the
+        pre_focus sweep frame taken there earlier at a higher drift (asic: about 2 actions in all)."""
+        p = self.p
+        spec = str(p["drift_ref_um"]).strip()
+        if not spec or not p["drift_correct"] or (self.tracker is not None and self.tracker.direction is not None):
+            return
+        rx, ry = (float(v) * 1e-6 for v in spec.split(","))
+        foci = [m["focus"] for m in self.meta if m["x"] is not None and m["focus"] is not None
+                and abs(float(m["x"]) - rx) < 2e-6 and abs(float(m["y"]) - ry) < 2e-6]
+        if not foci or self.actions_left() <= p["reserve_actions"] + p["fine_focus_points"] + 6:
+            return
+        f_now = float(self.c.get("focus", foci[0]))
+        f_ref = min(foci, key=lambda f: abs(float(f) - f_now))
+        self.write("drift_ref", stageX=rx, stageY=ry, focus=float(f_ref))
+        self.frame("drift_ref")
+        self.pending["focus"] = f_now                 # restored with the next write (the zoom)
+        self.log.append({"drift_ref": True, "direction": self.tracker.direction if self.tracker else None})
+
+    def drift_fix(self, x: float, y: float, ro: dict[str, Any]) -> tuple[float, float]:
+        """Answer corrected for the charge drift of the frame (readouts ``ro``) it was read from."""
+        p = self.p
+        if not p["drift_correct"] or self.tracker is None:
+            return x, y
+        from ..recog.drift import parse_drift  # noqa: PLC0415
+
+        d = parse_drift(ro)
         if d is None or d < p["drift_min_frac"] * self.tol:
             return x, y
-        if self.drift_dir is None:
-            near = []
-            for img, r in self.hist[-24:]:
-                st, px = r.get("stage") or {}, r.get("pixel")
-                if not px or "x" not in st:
-                    continue
-                hw, hh = 0.5 * px * img.shape[1], 0.5 * px * img.shape[0]
-                if abs(float(st["x"]) - x) < hw and abs(float(st["y"]) - y) < hh:
-                    near.append((img, r))
-            pairs = [(near[i], near[j]) for i in range(len(near)) for j in range(i + 1, len(near))][:20]
-            info = drift.estimate_direction_info(pairs)
-            self.drift_dir = info["direction"]
-            self.log.append({"drift_direction": self.drift_dir, "pairs": len(pairs), "used": info["n_used"],
-                             "spread_deg": info["spread_deg"]})
-        cx, cy = drift.correct(x, y, ro, self.drift_dir)
-        self.log.append({"drift_m": d, "answer": (x, y), "corrected": (cx, cy)})
+        cx, cy = self.tracker.correct(x, y, ro)
+        self.log.append({"drift_m": d, "direction": self.tracker.direction, "spread_deg": self.tracker.spread_deg,
+                         "answer": (x, y), "corrected": (cx, cy)})
         return cx, cy
 
     def actions_left(self) -> int:
@@ -622,7 +692,7 @@ class _Run:
         """Survey on the atlas, then zoom straight onto the candidate for the view the judge checks
         (in view, magnified, sharp) and submit the position measured against the atlas."""
         p, s = self.p, self.s
-        cands = self.golden_survey(tiles)
+        cands = self.golden_survey(tiles, first=getattr(self, "survey_first", None))
         if p["survey2_mag"] and p["survey2_points_um"] and not any(c["snr"] >= p["golden_min_snr"] for c in cands):
             weak1 = cands
             pts2 = [tuple(float(v) * 1e-6 for v in q.split(",")) for q in str(p["survey2_points_um"]).split(";") if q]
@@ -638,6 +708,7 @@ class _Run:
             s.phase = "submit"
             s.submit(x=float(self.c["stageX"]), y=float(self.c["stageY"]))
             return
+        self.drift_reference_frame()
         for k, cand in enumerate(cands):
             last = k == len(cands) - 1
             if self.actions_left() <= p["reserve_actions"] + p["fine_focus_points"] + 2 or self.time_left() < 30:
@@ -660,7 +731,7 @@ class _Run:
             if not sharp_ok and not last and nxt_ok:
                 continue                                # no clear focus peak: try the next candidate
             s.phase = "submit"
-            cx, cy = self.drift_fix(cx, cy, vro if zref is not None else self.hist[-1][1])
+            cx, cy = self.drift_fix(cx, cy, vro if zref is not None else self.last_ro)
             s.submit(x=cx, y=cy)
             return
 
@@ -714,6 +785,8 @@ class _Run:
         if self.mode != "adam":
             tiles = self.tiles()
             self.align_and_first_tile(tiles)
+            if float(p["comb_overview_mag"]) > 0:
+                tiles = self.comb_tiles(tiles)
             self.golden_survey_tiles = len(tiles)
             return self.golden_run(tiles)
         tiles = self.tiles()
