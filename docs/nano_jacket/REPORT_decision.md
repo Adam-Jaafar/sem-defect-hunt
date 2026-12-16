@@ -24,6 +24,10 @@ Each decision (where to look, when to stop surveying, when and how far to zoom, 
 | patch-unetched | 7 | 8 / 8 s | | 22.8 µm (the accepted practice answer was 22.77 µm) |
 | cone-angle | 7, 11, 731 | 60-69 / 69-78 s | | 24/24 frames at 30000x usable; readings 2.5-2.6° |
 
+Two answers read from single sandbox frames:
+
+![Measurements read from single frames](figures/fig2_frames_measure.png)
+
 **Limits.**
 - The sandbox seeds contain no hunt defect. These runs show that each flow finishes, fits the budget and raises no false alarm; they do not show that a real defect is found and confirmed.
 - Confirm thresholds are set just above the largest false score on 3 defect-free seeds per specimen. They may be too high or too low for real defects.
@@ -31,27 +35,53 @@ Each decision (where to look, when to stop surveying, when and how far to zoom, 
 
 ## 2. Findings from the sandbox rehearsals, and what changed
 
-| # | Finding | Change in the policy | Limits |
-|---|---|---|---|
-| 1 | asic charges on every re-exposure at 5.5 kV, spot 5. A focus bracket on one field measured the charging: sharpness 0.28 → 0.08 over five frames, focus chosen 120 µm off | Every bracket frame on a fresh field; a flat bracket keeps the prior focus. The bracket then peaks clearly (1.33 vs 0.19-0.58) | Measured at this beam setting and on a few sandbox seeds only |
-| 2 | 15 focus/stigmator frames charged a dark box round a particle that was already sharp | Answer from the zoom frame when it passes every gate: 40 actions → 13 on mems seed 11 | One sandbox case |
-| 3 | A border-cut layout edge outranked real round objects in a noisy survey | Whole objects ranked first, nearest the expected 5-10 µm size | One sandbox case (asic seed 7) |
-| 4 | Comb finger ends score like gap anomalies (12.3) | Candidates within 8 µm of a comb box end are dropped | Seen on seed 731 only; a real grain within 8 µm of a box end would be missed |
-| 5 | Charge drift moves the image 1.1-1.4 µm during a track hunt in the engine (tolerance 0.6 µm) | Locate answers corrected from the readouts: error 0.05-0.16 µm on 4 engine seeds | Engine only; sandbox drift stayed below 0.05 µm, so the correction never acted there |
-| 6 | The half-level particle diameter reads 2-12 % low | Outline diameter / 0.979 (backscattered) or / 0.989 (secondary): within 1 % on 36 engine frames (tolerance 4 %) | Engine frames only; no known answer in the sandbox |
+All images in this section are sandbox frames from the rehearsals (no submission), contrast stretched for display only.
 
-### Cone-angle: joint focus and stigmator under strong astigmatism
+### 2.1 Charging on asic: refocus on fresh fields
 
-The sandbox column carries a hidden astigmatism of about 0.3 (stigmator units) on all three metalens seeds. A focus sweep then shows two peaks, the two focal lines, and frames there show stripes instead of pillars. The flow:
+**Finding.** At 5.5 kV and spot 5, every re-exposure charges the asic surface. A focus bracket taken on one field therefore measured the charging, not the focus: on track-crack seed 11 the sharpness fell from 0.28 to 0.08 over five frames, and the chosen focus was 120 µm off, which blurred the whole survey (fig. 3, left).
 
-1. Focus sweep at 5000x on the test area; focus at the midpoint of the two peaks; the peak spacing gives the size of the astigmatism (fig. 2a).
-2. A 12-frame scan around a ring of that radius finds its direction (fig. 2b), then 1D scans refine StigX and StigY.
-3. At 30000x, StigX, StigY and focus are each set to the narrowest pillar edge, since blur can only widen it (fig. 3).
+**Change.** Every bracket frame now lands on a fresh field of the neighbouring band, and a flat bracket keeps the prior focus. The bracket then peaks clearly (1.33 against 0.19-0.58) and the survey is sharp (fig. 3, right).
+
+![Track-crack survey frames before and after the focus walk](figures/fig3_frames_track.png)
+
+**Limits.** Measured at this one beam setting and on a few sandbox seeds.
+
+### 2.2 Particles: answer from the zoom frame
+
+**Finding.** On particle-find (mems seed 11), 15 focus and stigmator frames charged a dark box round a particle that was already sharp, and the run ended on a fallback guess after 40 actions (fig. 4, left).
+
+**Change.** When the zoom frame already passes every gate, the policy answers from it. The same seed then took 13 actions and ended on a sharp 116 px particle at 2002x (fig. 4, right).
+
+![Particle-find last frames before and after](figures/fig4_frames_particle.png)
+
+**Limits.** One sandbox case.
+
+### 2.3 Other findings
+
+| Finding | Change in the policy | Limits |
+|---|---|---|
+| A border-cut layout edge outranked real round objects in a noisy survey | Whole objects ranked first, nearest the expected 5-10 µm size | One sandbox case (asic seed 7) |
+| Comb finger ends score like gap anomalies (12.3) | Candidates within 8 µm of a comb box end are dropped | Seen on seed 731 only; a real grain within 8 µm of a box end would be missed |
+| Charge drift moves the image 1.1-1.4 µm during a track hunt in the engine (tolerance 0.6 µm) | Locate answers corrected from the readouts: error 0.05-0.16 µm on 4 engine seeds | Engine only; sandbox drift stayed below 0.05 µm, so the correction never acted there |
+| The half-level particle diameter reads 2-12 % low | Outline diameter / 0.979 (backscattered) or / 0.989 (secondary): within 1 % on 36 engine frames (tolerance 4 %) | Engine frames only; no known answer in the sandbox |
+
+### 2.4 Cone-angle: joint focus and stigmator under strong astigmatism
+
+**Finding.** The sandbox column carries a hidden astigmatism of about 0.3 (stigmator units) on all three metalens seeds. A focus sweep then shows two peaks, the two focal lines, and frames there show stripes instead of pillars, so the angle estimator found nothing (fig. 5, left).
+
+![Cone-angle frames before and after stigmation](figures/fig5_frames_cone.png)
+
+**Change.** The flow (fig. 5, right):
+
+1. Focus sweep at 5000x on the test area; focus at the midpoint of the two peaks; the peak spacing gives the size of the astigmatism (fig. 6a).
+2. A 12-frame scan around a ring of that radius finds its direction (fig. 6b), then 1D scans refine StigX and StigY.
+3. At 30000x, StigX, StigY and focus are each set to the narrowest pillar edge, since blur can only widen it (fig. 7).
 4. The answer is the median of the frames with the narrowest edges; a frame whose narrowest edge is over 65 nm is treated as blurred and the prior (7°) is answered.
 
-![Cone-angle focal lines and ring scan](figures/fig2_cone_astigmatism.png)
+![Cone-angle focal lines and ring scan](figures/fig6_cone_astigmatism.png)
 
-![Cone-angle fine stage](figures/fig3_cone_fine_stage.png)
+![Cone-angle fine stage](figures/fig7_cone_fine_stage.png)
 
 Three estimator failures found on real sandbox frames were fixed: bright frame-border artefacts (border crop), background gradients (flattening along both axes), and wrong centres on wide pillars with a bright rim (point-symmetry centring). After each fix the engine calibration was rechecked: 7.4-7.7 % RMS error, 10 of 12 seeds within the 10 % tolerance.
 
@@ -66,11 +96,11 @@ Three estimator failures found on real sandbox frames were fixed: bright frame-b
 | Approach | What was done | Result | Limits |
 |---|---|---|---|
 | Rule-based state machine | Used as the policy (section 1) | Runs every hunt type in 6-83 actions | Thresholds from few defect-free seeds; hit rate unknown |
-| Bayesian optimisation (optuna, tree-structured Parzen estimator) | Tuned the policy's parameters on the offline proxy, training and validation seeds kept apart | 47-100 % of seeds solved per task on the proxy (fig. 4) | The proxy's layouts and image look differ from the competition; these numbers do not predict live scores; live parameters come from sandbox frames instead |
+| Bayesian optimisation (optuna, tree-structured Parzen estimator) | Tuned the policy's parameters on the offline proxy, training and validation seeds kept apart | 47-100 % of seeds solved per task on the proxy (fig. 8) | The proxy's layouts and image look differ from the competition; these numbers do not predict live scores; live parameters come from sandbox frames instead |
 | Reinforcement learning | Not tried | | A judgement, not an experimental result: the sandbox is too slow for the episodes it needs (one per operator, about 1.3 s per frame), and the proxy is not faithful. The team's earlier RL baseline was not reproduced |
 | LLM in the control loop | Not tried; used offline to review frames and logs | | Also a judgement: latency of seconds per step and non-deterministic choices. Not measured |
 
-![Bayesian optimisation on the offline proxy](figures/fig4_bo_offline.png)
+![Bayesian optimisation on the offline proxy](figures/fig8_bo_offline.png)
 
 ## 4. Expectations under the current conditions
 

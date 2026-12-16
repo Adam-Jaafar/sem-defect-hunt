@@ -75,7 +75,7 @@ a2.set_xticks([0, 90, 180, 270, 330])
 a2.set_xlabel(f"direction on the stigmator ring (deg), radius {ring['stig_ring']}")
 a2.set_title("b. Ring scan at the midpoint focus")
 a2.set_ylim(0, 0.85)
-save(fig, "fig2_cone_astigmatism.png")
+save(fig, "fig6_cone_astigmatism.png")
 
 
 # 3. Cone-angle fine stage at 30000x: fall width w1090 vs offset (same run)
@@ -92,7 +92,7 @@ for axp, e in zip(axs, ws):
 axs[0].set_ylabel("pillar edge width w1090 (nm)")
 fig.suptitle("Fine stage at 30000x: each setting is tuned to the narrowest pillar edge (sandbox metalens seed 731)",
              x=0.125, ha="left", fontsize=10.5, fontweight="bold", color=TEXT, y=1.04)
-save(fig, "fig3_cone_fine_stage.png")
+save(fig, "fig7_cone_fine_stage.png")
 
 
 # 4. Offline proxy: share of seeds solved, control vs our policy tuned by Bayesian optimisation
@@ -114,5 +114,5 @@ ax.grid(axis="x", visible=False)
 ax.legend(frameon=False, loc="upper left", fontsize=9, ncol=2, bbox_to_anchor=(0, 1.0))
 ax.set_yticks([0, 20, 40, 60, 80, 100])
 ax.set_title("Offline proxy only (20 seeds per task); not a prediction of live scores")
-save(fig, "fig4_bo_offline.png")
+save(fig, "fig8_bo_offline.png")
 print("ok", sorted(p.name for p in OUT.glob("*.png")))
