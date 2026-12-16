@@ -16,7 +16,8 @@ from typing import Any, Iterable
 
 # The calibrators sweep in fixed steps, so each one works at its own magnification. Checked on simulated mild astigmatism, 10 runs:
 # DirectionalSplitCalibrator 1 to 2 right at 2000x and 4500x, 10 at 9000x. ColumnCalibrator 10 right at 2000x, 0 at 9000x.
-ALIGN_MAG = {"DirectionalSplitCalibrator": 9000.0, "ColumnCalibrator": 2000.0}
+ALIGN_MAG = {"DirectionalSplitCalibrator": 9000.0, "ColumnCalibrator": 2000.0,
+             "PreparedCalibrator": 5000.0, "CoarseToFineCalibrator": 5000.0}      # below 5000x they leave the stigmators alone
 
 # RefFreeDetector (branch nj/integration-v1), confirm and typical score as its author recommends. Checked here on 32 drawings with a defect
 # per magnification, sharp and with 0.18 um blur: at least 9.3 for the particle and 69 for the others. 1152 drawings without one: below 8.

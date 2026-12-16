@@ -1,8 +1,13 @@
 """DecisionAgent with a rendered scene (scripts/decision_scene.py). Numbers in the names refer to the review of commit ea08752f."""
+import contextlib
+import importlib.util
+import io
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 
 import numpy as np
 from scipy import ndimage
@@ -11,10 +16,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 
 from compare_calibrators import AstigmaticSession  # noqa: E402
-from decision_scene import WireScene  # noqa: E402
+from decision_scene import ServerScene, WireScene  # noqa: E402
 from sem_defect_hunt import decision_agent as D  # noqa: E402
 from sem_defect_hunt.decision_agent import BudgetedSession, BudgetExhausted, DecisionAgent, as_tiles  # noqa: E402
-from sem_defect_hunt.decision_checks import Optics, charge_drift_um, charged, diagnose, optics_error, peak_verdict  # noqa: E402
+from sem_defect_hunt.decision_checks import Optics, charge_drift_um, charged, diagnose, optics_error, peak_verdict, signal  # noqa: E402
 from sem_defect_hunt.decision_profiles import plan_for, zoom_for  # noqa: E402
 from sem_defect_hunt.directional_alignment import DirectionalSplitCalibrator  # noqa: E402
 from sem_defect_hunt.explorer import CoarseExplorer, Waypoint  # noqa: E402
@@ -855,6 +860,393 @@ class Evidence(unittest.TestCase):
         s.readouts = lambda: {**real(), "stage": {**real()["stage"], "tilt": s.c["tilt"]}}
         r, s, _ = find((5e-6, 0.0, 40, 40), scene=s, align_at=V21.BORDER)
         self.assertEqual((r.status, s.c["bsX"], s.c["tilt"], r.trace[0]["do"]), (D.VERIFIED, 0.0, 0.0, "level"))
+
+
+LIVE = importlib.util.find_spec("sem_defect_hunt.live_adapter") is not None
+
+
+class ChargedServer(ServerScene):
+    """Charges in the etd picture until it is coated or in low vacuum. Coated, it is dark unless the setting `helps` is used."""
+
+    def __init__(self, *a, helps=None, bse_is_fine=False, locked=(), **k):
+        super().__init__(*a, **k)
+        self.helps, self.bse_is_fine, self.locked = helps or {}, bse_is_fine, locked
+        self.c.update(detector="etd", hv=15000.0, spot=3.0, pres=0.0)
+
+    def charged(self):
+        return self.c["coat"] == "none" and not self.c["lowVac"] and not (self.bse_is_fine and self.c["detector"] == "bse")
+
+    def readouts(self):
+        ro = super().readouts()
+        ro.update(charging=self.charged(), lowVac=self.c["lowVac"], spot=self.c["spot"])
+        return ro
+
+    def set(self, **k):
+        if set(k) & set(self.locked):
+            raise RuntimeError(f"403: {sorted(set(k) & set(self.locked))} locked")
+        return super().set(**k)
+
+    def wait(self, seconds):
+        w = super().wait(seconds)
+        coated_dark = self.c["coat"] != "none" and not all(self.c[q] == v for q, v in self.helps.items())
+        if self.charged():
+            self.last[:] = 65535
+        elif coated_dark:
+            self.last[:] = np.where(np.arange(1024) % 8 < 6, 0, 900)
+        return w
+
+
+class Handover(unittest.TestCase):
+    """What a calibrator and a recovery procedure get, and how it is counted."""
+
+    def spy(self, name="Spy", does=None):
+        seen = {}
+
+        def align_column(self, live, init_readouts=None):
+            c = live.get()
+            seen.update(mag=c["mag"], live=type(live).__name__)
+            if does:
+                does(live)
+            return SimpleNamespace(focus_m=c["focus"], stig_x=c["stigX"], stig_y=c["stigY"])
+
+        return type(name, (), {"align_column": align_column})(), seen
+
+    def test_the_calibrator_gets_its_magnification_with_and_without_a_place(self):
+        for place in (None, (WireScene.EDGE, 170e-6)):
+            for mag in (None, 10000.0):
+                c, seen = self.spy()
+                s = ServerScene(3)
+                a = DecisionAgent(c, Detector(s), align_at=place, align_mag=mag)
+                self.assertEqual(a._align(BudgetedSession(s, 600, 149), a.align_mag or 4500.0, 60), "done")
+                self.assertEqual(seen["mag"], mag or 4500.0)
+
+    def test_a_refused_magnification_or_a_crash_changes_nothing(self):
+        c, seen = self.spy()
+        s = ServerScene(3)
+        real = s.set
+        s.set = lambda **k: real(**{**k, "mag": min(k.get("mag", s.c["mag"]), 3000.0)})
+        a, before = DecisionAgent(c, Detector(s), align_mag=10000.0), dict(s.c)
+        self.assertIn("magnification is 3000", a._align(BudgetedSession(s, 600, 149), 10000.0, 60))
+        self.assertEqual((seen, s.c["focus"]), ({}, before["focus"]))
+
+        def crash(live):
+            live.set(focus=0.0105)
+            raise RuntimeError("503")
+
+        s = ServerScene(3)
+        f = s.c["focus"]
+        a = DecisionAgent(self.spy(does=crash)[0], Detector(s))
+        self.assertIn("failed: RuntimeError", a._align(BudgetedSession(s, 600, 149), 5000.0, 60))
+        self.assertEqual(s.c["focus"], f)
+
+    def test_pictures_of_the_server_at_low_resolution(self):
+        s = ServerScene(3, None, focus_error=0.0)
+        s.set(stageX=s.EDGE, mag=5000, res="512x384")
+        f = s.acquire()[0]
+        self.assertEqual((f.shape, D.native(f, "512x384").shape, D.native(f, "1024x768").shape), ((768, 1024), (384, 512), (768, 1024)))
+        for stig, z in (((0.0, 0.0), 0.0), ((0.1, 0.0), 10e-6), ((0.05, -0.1), -15e-6)):
+            s = ServerScene(2, None, stig, focus_error=0.0)
+            s.c["focus"] += z
+            a = DecisionAgent(Calibrator(), Detector(s), align_at=(s.EDGE, 0.0))
+            a._check_optics(BudgetedSession(s, 600, 149))
+            self.assertAlmostEqual(a.optics.blur_um, s.blur_um(), delta=0.03)
+
+    def test_old_rows_after_a_change_of_the_detector_are_not_used(self):
+        s, used = ServerScene(3, None, focus_error=0.0), []
+        a = DecisionAgent(Calibrator(), Detector(s), align_at=(s.EDGE, 0.0), on_charging=lambda q: q.set(detector="etd"))
+        b = BudgetedSession(s, 600, 149)
+        s.acquire()
+        a._recover(b, "test")
+        fault = a._fault
+        a._fault = lambda f, *k: (used.append(s.mixed), fault(f, *k))[1]
+        a._check_optics(b)
+        self.assertFalse(any(used))
+        self.assertEqual(s.c["detector"], "etd")
+
+    def test_one_owner_for_charging(self):
+        c = self.spy("PreparedCalibrator")[0]
+        c.coat = "auto"
+        with self.assertRaises(ValueError):
+            DecisionAgent(c)
+
+    def test_proven_stigmators_are_used_again_in_the_same_run_only(self):
+        s, c = WireScene(target=(5e-6, 0.0), focus_error=0.0), Calibrator()
+        s.c.update(hv=5000.0, spot=5.0)
+        a = DecisionAgent(c, Detector(s, (5e-6, 0.0, 40, 40)), align_at=V21.BORDER)
+        self.assertEqual(a.find(s, TILES, 2000, 4000).status, D.VERIFIED)
+        s.c["stigX"] = 0.2
+        r = a.find(s, TILES, 2000, 4000)
+        self.assertEqual((r.status, c.runs, s.c["stigX"]), (D.VERIFIED, 0, 0.0))
+        s.c.update(stigX=0.2, hv=2000.0)                         # another voltage: they may be wrong
+        a.find(s, TILES, 2000, 4000)
+        self.assertEqual(c.runs, 1)
+        s, n = WireScene(target=(5e-6, 0.0), focus_error=0.0), c.runs
+        s.c.update(hv=5000.0, spot=5.0, stigX=0.2)               # another session
+        a.find(s, TILES, 2000, 4000)
+        self.assertEqual(c.runs, n + 1)
+
+    def test_signal(self):
+        good = WireScene(1).acquire()[0]
+        dark = np.where(np.random.default_rng(0).random((768, 1024)) < 0.67, 0, 3000).astype(np.uint16)
+        flat = np.random.default_rng(0).normal(30000, 2000, (768, 1024)).astype(np.uint16)
+        self.assertEqual([signal(f)[1].split()[0] for f in (dark, flat, np.full_like(dark, 65535))], ["dark", "featureless", "white"])
+        s = WireScene(1, focus_error=0.0)
+        s.set(mag=5000)
+        self.assertTrue(signal(s.acquire()[0])[0], good.shape)
+
+    # ---------------------------------------------------------- with the alignment package of main
+    @unittest.skipUnless(LIVE, "needs live_adapter.py and specimen_prep.py from main")
+    def test_prepared_calibrator_within_the_budget(self):
+        from sem_defect_hunt.prepared_alignment import PreparedCalibrator
+        s = ServerScene(0, (0.0, 0.0), (0.2, 0.1))
+        a = DecisionAgent(PreparedCalibrator(coat="never"), Detector(s, (0.0, 0.0, 40, 40)), align_at=(s.EDGE, 170e-6), same_pattern=True)
+        self.assertEqual(a.align_mag, 5000.0)
+        r = a.find(s, [(0.0, 0.0)], 4500, 5000)
+        self.assertNotIn("failed", str(r.trace))
+        self.assertEqual((r.status, r.actions), (D.VERIFIED, s.n))
+        self.assertLess(s.blur_um(), 0.2)
+        s = ServerScene(0, (0.0, 0.0), (0.2, 0.1))               # hardly any budget: stopped, not overrun
+        a.find(s, [(0.0, 0.0)], 4500, 5000, actions=45)
+        self.assertLessEqual(s.n, 44)
+
+    def recover(self, s, **k):
+        a = DecisionAgent(Calibrator(), Detector(s), align_at=(s.EDGE, 170e-6), on_charging=D.charging_recovery(**k))
+        b = BudgetedSession(s, 600, 149)
+        said = a._recover(b, "test")
+        self.assertEqual(b.used()[1], s.n)
+        return said
+
+    @unittest.skipUnless(LIVE, "needs live_adapter.py and specimen_prep.py from main")
+    def test_recovery_and_signal_after_the_coating(self):
+        s = ChargedServer(3, focus_error=0.0)                    # coated and fine
+        self.assertIn("coated: good", self.recover(s))
+        for helps in ({"detector": "bse"}, {"hv": 20000.0}, {"hv": 30000.0}):
+            s = ChargedServer(3, focus_error=0.0, helps=helps)
+            said = self.recover(s)
+            self.assertIn("coated: dark", said)
+            self.assertEqual({q: s.c[q] for q in helps}, helps, said)
+            self.assertEqual(s.c["detector"], helps.get("detector", "etd"))      # what did not help is taken back
+        s = ChargedServer(3, focus_error=0.0, helps={"hv": -1.0})
+        self.recover(s)
+        self.assertEqual((s.c["coat"], s.c["hv"], s.c["detector"]), ("au", 15000.0, "etd"))
+
+    @unittest.skipUnless(LIVE, "needs live_adapter.py and specimen_prep.py from main")
+    def test_recovery_of_a_specimen_that_is_coated_already(self):
+        for helps, after in (({"hv": 20000.0}, 20000.0), ({}, 15000.0)):     # dark: voltage; good: nothing is changed
+            s = ChargedServer(3, focus_error=0.0, helps=helps)
+            s.c["coat"] = "au"
+            said = self.recover(s)
+            self.assertEqual((s.c["hv"], s.c["detector"]), (after, "etd"), said)
+            self.assertNotIn("vent", s.calls)
+        s = ChargedServer(3, focus_error=0.0, helps={"hv": 20000.0})
+        s.c["coat"] = "au"                                       # cone-angle: voltage and spot stay
+        self.recover(s, locked=("coat", "hv", "spot"))
+        self.assertEqual((s.c["hv"], s.c["spot"]), (15000.0, 3.0))
+
+    @unittest.skipUnless(LIVE, "needs live_adapter.py and specimen_prep.py from main")
+    def test_charging_that_only_shows_at_high_magnification(self):
+        s = ChargedServer(3, focus_error=0.0)
+        charged = s.charged
+        s.charged = lambda: charged() and s.c["mag"] > 6000
+        s.c["mag"] = 8000.0
+        self.assertIn("coated: good", self.recover(s))
+
+    @unittest.skipUnless(LIVE, "needs live_adapter.py and specimen_prep.py from main")
+    def test_the_detector_has_settled_also_after_taking_it_back(self):
+        s = ChargedServer(3, focus_error=0.0, helps={"hv": -1.0})
+        said = self.recover(s, after=({"detector": "bse"},))
+        self.assertEqual((s.c["detector"], s.mixed), ("etd", False), said)
+
+    @unittest.skipUnless(LIVE, "needs live_adapter.py and specimen_prep.py from main")
+    def test_recovery_respects_the_task(self):
+        cone = dict(locked=["coat", "autoFocus"], specimen="metalens", brief="Measure the angle between the pillar sidewall and the vertical.")
+        s = ChargedServer(3, focus_error=0.0, locked=("coat",))
+        a = DecisionAgent(Calibrator(), Detector(s), align_at=(s.EDGE, 170e-6), on_charging=D.recovery_for(cone))
+        said = a._recover(BudgetedSession(s, 600, 149), "test")
+        self.assertEqual((s.c["coat"], s.c["lowVac"], s.c["hv"], s.c["spot"], s.vacuum), ("none", True, 15000.0, 3.0, "vac"), said)
+        self.assertNotIn("vent", s.calls)
+        s = ChargedServer(3, focus_error=0.0, bse_is_fine=True)  # the chip: our own setting first, no coating needed
+        a = DecisionAgent(Calibrator(), Detector(s), align_at=(s.EDGE, 170e-6), on_charging=D.recovery_for(dict(specimen="asic")))
+        said = a._recover(BudgetedSession(s, 600, 149), "test")
+        self.assertEqual((s.c["coat"], s.c["detector"], s.c["hv"]), ("none", "bse", 5000.0), said)
+
+    @unittest.skipUnless(LIVE, "needs live_adapter.py and specimen_prep.py from main")
+    def test_whole_hunt_on_a_charged_specimen(self):
+        s = ChargedServer(3, (0.0, 0.0), focus_error=0.0, helps={"detector": "bse"})
+        a = DecisionAgent(align_at=(s.EDGE, 170e-6), same_pattern=True, confirm_snr=3.0, typical_snr=2.5, on_charging=D.charging_recovery())
+        r = a.find(s, [(0.0, 0.0)], 4500, 5000)
+        self.assertEqual((r.status, r.actions), (D.VERIFIED, s.n), r.trace)
+        self.assertLess(s.blur_um(), 0.2)
+
+
+class SandboxStandIn(ChargedServer):
+    """The automatic procedures know the truth, charging starts above 6000x, and the detectors see different brightness."""
+
+    def __init__(self, opened=None):
+        super().__init__(5, None, (0.2, -0.1), bse_is_fine=True, old_rows=0.1)
+        self.c.update(stageX=self.EDGE, stageY=0.0)
+        self.opened = opened if opened is not None else []
+        self.opened.append(self)
+
+    def act(self, name):
+        if name == "autoFocus":
+            self.c["focus"] = self.surface
+        if name == "autoStig":
+            self.c.update(stigX=-self.split / 150, stigY=self.diagonal / 150)
+        return super().act(name)
+
+    def charged(self):
+        return super().charged() and self.c["mag"] > 6000
+
+    def pattern(self, x, y, px):
+        a = super().pattern(x, y, px)
+        return a if self.c["detector"] == "bse" else 0.9 - 0.6 * a
+
+    def close(self):
+        self.opened.remove(self)
+
+
+@unittest.skipUnless(LIVE, "needs the alignment package from main")
+class SandboxScript(unittest.TestCase):
+    def run_parts(self, *parts, specimen="asic", scene=SandboxStandIn, fail_at=None):
+        import sandbox_check_decision as K
+        opened, count = [], []
+
+        def another():
+            count.append(len(opened))
+            if opened or len(count) == fail_at:
+                raise RuntimeError("429: session_limit")
+            return SandboxStandIn(opened)
+
+        with tempfile.TemporaryDirectory() as d:
+            r = K.run(scene(opened), Path(d), specimen, parts, lambda *a: None, another)
+            self.assertTrue((Path(d) / "result.json").is_file())
+        self.assertEqual(len(opened), 0 if "calibrate" in parts and r["valid"] else 1)      # otherwise main() closes it
+        self.assertFalse(any(q.submitted for q in opened))
+        self.attempts = len(count)
+        return r
+
+    def test_blur(self):
+        r = self.run_parts("blur")
+        self.assertEqual((r["valid"], r["complete"], len(r["blur"])), (True, True, 9))
+        for q in r["blur"]:
+            self.assertAlmostEqual(q["blur_um"], q["expected_blur_um"], delta=0.03)
+
+    def test_switch_finds_the_old_rows_in_both_directions(self):
+        r = self.run_parts("switch")["switch"]
+        self.assertEqual([(q["change"], q["detector_before"], q["detector_after"]) for q in r], [("etd to bse", "etd", "bse"), ("bse to etd", "bse", "etd")])
+        for q in r:
+            self.assertAlmostEqual(q["old_rows_1"], 0.1, delta=0.01)
+            self.assertLess(q["old_rows_2"], 0.01)
+
+    def test_a_refused_change_of_the_detector_is_not_a_result(self):
+        class Refuses(SandboxStandIn):
+            def set(self, **k):
+                return {"ok": False, "applied": {}, "errors": {"detector": "refused"}} if k == {"detector": "bse"} else super().set(**k)
+
+        class Ignores(SandboxStandIn):
+            def set(self, **k):
+                return super().set(**({} if k == {"detector": "bse"} else k))
+
+        for scene in (Refuses, Ignores):
+            r = self.run_parts("switch", scene=scene)
+            self.assertFalse(r["complete"])
+            self.assertEqual([(q["usable"], q["old_rows_1"]) for q in r["switch"]], [(False, None)] * 2)
+
+    def test_old_rows_of_pictures_that_say_nothing(self):
+        import sandbox_check_decision as K
+        black, grey = np.zeros((768, 1024), np.uint16), np.full((768, 1024), 30000, np.uint16)
+        self.assertEqual([K.old_rows(q, q, q) for q in (black, grey)], [None, None])
+        self.assertIsNone(K.old_rows(grey, black, grey))
+
+    def test_recovery_is_compared_at_the_same_view(self):
+        for part, specimen in (("recover", "asic"), ("cone", "metalens")):
+            q = self.run_parts(part, specimen=specimen)[part]
+            view = [{k: q[w]["settings"][k] for k in ("stageX", "stageY", "mag", "res", "dwell")} for w in ("control_before", "before", "after")]
+            self.assertTrue(view[0] == view[1] == view[2] and view[0]["mag"] == 10000.0, view)
+            self.assertEqual((q["forced"], q["trigger"], bool(q["steps"])), (True, "charged", True))
+            self.assertEqual(q["actions"], q["actions_outside_steps"] + sum(w["actions"] for w in q["steps"]))
+        self.assertEqual([q["after"]["settings"][k] for k in ("coat", "hv", "spot", "lowVac")], ["none", 5500.0, 5.0, True])
+
+    def test_drift_alone_is_a_reason_and_is_judged_afterwards(self):
+        class Shifted(SandboxStandIn):
+            def charged(self):
+                return False
+
+            def readouts(self):
+                ro = super().readouts()
+                if self.c["mag"] >= 10000 and self.c["coat"] == "none":
+                    ro["panel"] = {"stageMeta": "charge drift 8.72 \u00b5m"}
+                return ro
+
+        q = self.run_parts("recover", scene=Shifted)["recover"]
+        self.assertEqual((q["trigger"], q["before"]["signal_good"], q["before"]["flag"], q["before"]["drift_um"]), ("drift", True, False, 8.72))
+        self.assertIn("still shifted", q["steps"][0]["result"])  # the settings of the chip alone do not stop the drift
+        self.assertEqual((q["after"]["drift_um"], q["after"]["settings"]["coat"]), (0.0, "au"))
+        q = self.run_parts("cone", scene=Shifted, specimen="metalens")["cone"]
+        self.assertEqual((q["trigger"], q["limits_um"], q["after"]["settings"]["coat"]), ("none for the picture, drift unknown", {}, "none"))
+
+    def test_calibrators_start_alike_with_one_session_at_a_time(self):
+        q = self.run_parts("calibrate", "blur")
+        r = q["calibrate"]
+        self.assertEqual((len(r), q["complete"], len(q["blur"])), (12, True, 9))
+        for start in {w["start"] for w in r}:
+            same = [w for w in r if w["start"] == start]
+            self.assertTrue(all(w["before"] == same[0]["before"] and w["start_ok"] for w in same))
+            self.assertEqual(len({w["arm"] for w in same}), 4)
+        self.assertGreater(len({next(w["arm"] for w in r if w["start"] == s and w["order"] == 0) for s in {w["start"] for w in r}}), 1)
+        ran = [w["calibration"] for w in r]
+        self.assertEqual({w["attempted"] for w in ran}, {True, False})
+        self.assertTrue(all(w["completed"] for w in ran if w["attempted"]))
+
+    def test_the_command_with_a_server_that_allows_one_session(self):
+        import sandbox_check_decision as K
+        from sem_defect_hunt import sandbox
+        opened, most = [], [0]
+
+        class Client:
+            def __init__(self, *a):
+                pass
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *e):
+                pass
+
+            def sandbox_sessions(self):
+                return list(opened)
+
+            def scored_run_open(self):
+                return False
+
+            def session(self, specimen, seed):
+                if opened:
+                    raise RuntimeError("429: session_limit")
+                s = SandboxStandIn(opened)
+                s.id = id(s)
+                most[0] = max(most[0], len(opened))
+                return s
+
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(sandbox, "SandboxClient", Client), mock.patch.object(K, "ROOT", Path(d)), \
+                mock.patch.object(sandbox, "load_credentials", lambda: ("https://example.invalid", "x")), contextlib.redirect_stdout(io.StringIO()), \
+                mock.patch.object(sys, "argv", ["x", "--parts", "calibrate"]):
+            K.main()                                             # ends without an error code: valid and complete
+            self.assertEqual(len(list(Path(d).rglob("result.json"))), 1)
+        self.assertEqual((opened, most), ([], [1]))
+
+    def test_calibrate_stops_at_the_first_refused_session(self):
+        r = self.run_parts("calibrate", fail_at=3)
+        self.assertEqual((len(r["calibrate"]), self.attempts, r["complete"]), (2, 3, False))
+        self.assertIn("session_limit", r["failed"]["calibrate"])
+
+    def test_a_useless_reference_is_not_valid(self):
+        import sandbox_check_decision as K
+        s = SandboxStandIn()
+        s.pattern = lambda x, y, px: 0.5 + 0.0 * (x + y)
+        with tempfile.TemporaryDirectory() as d:
+            r = K.run(s, Path(d), "asic", ["blur", "calibrate"], lambda *a: None, lambda: self.fail("opened a session"))
+            self.assertEqual((r["valid"], r["calibrate"]), (False, []))
 
 
 if __name__ == "__main__":

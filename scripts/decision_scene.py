@@ -90,6 +90,68 @@ TASKS = {
 }
 
 
+class ServerScene(WireScene):
+    """WireScene behind the calls of a semtwin session: pictures are always 1024 x 768, at a lower resolution each value fills a block.
+
+    Stigmators: 150 um per unit, and stigY turns the line foci as measured on the sandbox (lower line focus at 90 - phi / 2 degrees)."""
+
+    def __init__(self, seed=0, target=(0.0, 0.0), stig_error=(0.0, 0.0), old_rows=0.026, **k):
+        x, y = stig_error
+        super().__init__(seed, target, split=150.0 * x, diagonal=-150.0 * y, unit_um=150.0, **k)
+        self.c.update(stigX=0.0, stigY=0.0, coat="none", lowVac=False, hv=5000)
+        self.vacuum = "vac"
+        self.old_rows, self.mixed, self.last, self.n, self.calls = old_rows, False, None, 0, []
+
+    def readouts(self):
+        ro = super().readouts()
+        w, h = map(int, self.c["res"].split("x"))
+        ro.update(t=self.t, frameTime=1.3 * w * h / (1024 * 768) * self.c.get("dwell", 1e-6) / 1e-6, charging=False, beam=True, vacuum=self.vacuum,
+                  coat=self.c["coat"], hv=self.c["hv"])
+        return ro
+
+    def set(self, **k):
+        self.calls.append(k)
+        self.mixed |= "detector" in k and k["detector"] != self.c["detector"]
+        super().set(**k)
+        return {"ok": True, "applied": k, "errors": {}}
+
+    def act(self, name):
+        self.n += 1
+        self.calls.append(name)
+        self.vacuum = {"vent": "vented", "pump": "vac"}.get(name, self.vacuum)
+        return {"ok": True}
+
+    def state(self):
+        return {"readouts": self.readouts(), "controls": dict(self.c), "run": {"time_used": self.t, "actions_used": self.n}}
+
+    def wait(self, seconds):
+        fresh = seconds > 1.5 * self.readouts()["frameTime"]
+        t = self.t + seconds
+        sign, self.unit = self.unit, 150.0
+        x, y = self.c["stigX"], self.c["stigY"]
+        self.c["stigY"] = -y                                     # see the docstring
+        f, _ = WireScene.acquire(self)
+        self.c["stigY"], self.unit, self.t = y, sign, t
+        k = 1024 // f.shape[1]
+        f = np.repeat(np.repeat(f, k, 0), k, 1)
+        if self.mixed and not fresh and self.last is not None:
+            rows = round(self.old_rows * f.shape[0])
+            f[-rows:] = self.last[-rows:]
+        self.mixed, self.last = False, f
+        return {"readouts": self.readouts(), "controls": dict(self.c)}
+
+    def image(self):
+        return self.last.copy()
+
+    def acquire(self, margin=0.05):
+        ro = self.wait(self.readouts()["frameTime"] + margin)["readouts"]
+        return self.image(), ro
+
+    def blur_um(self):
+        z = (self.c["focus"] - self.surface) * 1e6
+        return 0.0054 * float(np.hypot(z, np.hypot(self.split + 150.0 * self.c["stigX"], self.diagonal - 150.0 * self.c["stigY"])))
+
+
 class TaskScene(WireScene):
     """One defect of the given task at a random place of the searched field, or none."""
 

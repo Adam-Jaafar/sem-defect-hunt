@@ -30,6 +30,7 @@ from .agent import _image_rotation
 from .alignment import ColumnCalibrator
 from .decision import Policy
 from .decision_checks import (
+    ASTIGMATISM,
     CHANGED,
     CHARGING,
     DEFOCUS,
@@ -49,6 +50,7 @@ from .decision_checks import (
     optics_error,
     pattern_angle,
     peak_verdict,
+    signal,
     trial_stig,
 )
 from .decision_profiles import ALIGN_MAG, zoom_for
@@ -143,6 +145,136 @@ class BudgetedSession:
         raise PermissionError("DecisionAgent only proposes. Submit outside of it.")
 
 
+def native(frame: Any, res: str) -> Any:
+    """The server always sends 1024 x 768 pixels. At a lower scan resolution each value fills a block; here it becomes one pixel again."""
+    a = np.asarray(frame)
+    k = a.shape[1] // int(res.split("x")[0])
+    if k < 2:
+        return a
+    h, w = a.shape[0] // k, a.shape[1] // k
+    return np.rint(a[:h * k, :w * k].reshape(h, k, w, k).mean((1, 3))).astype(a.dtype)
+
+
+# These calibrators talk to the server through live_adapter.LiveAlignmentSession (read-outs, settling after a change, native resolution).
+LIVE_CALIBRATORS = ("PreparedCalibrator", "CoarseToFineCalibrator")
+
+
+# The setting of our own practice pictures of the chip: not charged and rich in contrast without a coating, at 2000x and 4000x.
+CHIP_BEAM = {"detector": "bse", "hv": 5000.0, "spot": 5.0}
+
+
+def charging_recovery(remedy: str = "coat", first: Iterable[dict] = (), after: Iterable[dict] = ({"detector": "bse"}, {"hv": 20000.0}, {"hv": 30000.0}),
+                      locked: Iterable[str] = ()) -> Callable[[Any], str]:
+    """DecisionAgent(on_charging=charging_recovery()): what to do about charging, with specimen_prep.charging_guard in the middle.
+
+    first: settings to try before anything else, they cost less than a coating. Then the guard: coat, or low vacuum (remedy="lowvac").
+    after: if the picture is then dark or featureless, settings to try one by one, each on top of the state after the guard. Not yet tested on
+    the server. What does not help is taken back. Controls in `locked` are never touched, and the voltage is not raised without a coating,
+    because that could bring the charging back. Every command goes through the budget; DecisionAgent checks the optics again afterwards.
+    procedure.log has the result, the actions and the instrument time of every step."""
+    locked = set(locked)
+
+    def procedure(session: Any) -> str:
+        from .live_adapter import LiveAlignmentSession
+        from .specimen_prep import charging_guard, coat, expose, low_vacuum
+        live = LiveAlignmentSession(session)
+
+        def left() -> int:
+            return session.actions - session.hold[1] - session.used()[1]
+
+        def attempt(step: dict) -> tuple[bool, str] | None:
+            """None: not allowed, refused or already set."""
+            now = session.get()
+            if locked & set(step) or all(now.get(k) == v for k, v in step.items()):
+                return None
+            try:
+                live.set(**step)
+                return judge(expose(live)[0])
+            except (RuntimeError, ValueError) as e:
+                return False, f"refused: {e}"
+
+        def judge(frame: Any) -> tuple[bool, str]:
+            ro = session.readouts()
+            if charged(frame, ro):
+                return False, "still charged"
+            if charge_drift_um(ro) > procedure.max_drift_um:
+                return False, f"still shifted by charge, {charge_drift_um(ro):.2f} um"
+            return signal(frame)
+
+        def text(step: dict) -> str:
+            return ", ".join(f"{k}={v:g}" if isinstance(v, float) else f"{k}={v}" for k, v in step.items())
+
+        said, log, loose = [], [], False
+        procedure.log = log
+
+        def note(what: str, result: str, since: tuple[int, float]) -> None:
+            n, t = session.used()[1], float(session.readouts().get("t", 0.0))
+            said.append(f"{what}: {result}")
+            log.append(dict(step=what, result=result, actions=n - since[0], instrument_s=round(t - since[1], 2)))
+
+        def since() -> tuple[int, float]:
+            return session.used()[1], float(session.readouts().get("t", 0.0))
+
+        def finish() -> str:
+            if loose:
+                live.acquire()                                   # settle after taking a setting back, or the next picture has old rows
+            return "; ".join(said)
+
+        def keep(steps: Iterable[dict]) -> bool:
+            nonlocal loose
+            for step in steps:
+                now, begin = session.get(), since()
+                before = {k: now[k] for k in (*step, "brightness", "contrast") if k in now}
+                if left() < 7:                                   # to try it, to set the exposure and to take it back
+                    said.append("no budget for more")
+                    return False
+                got = attempt(step)
+                if got is None:
+                    continue
+                loose = not got[0]
+                if loose:
+                    live.set(**before)
+                note(text(step), got[1], begin)
+                if got[0]:
+                    return True
+            return False
+
+        if keep(first):
+            return finish()
+        if left() < 16:                                          # never stop half way, with the chamber open or the beam off
+            said.append("no budget for a coating")
+            return finish()
+        begin, loose = since(), False
+        how = "lowvac" if "coat" in locked else remedy
+        done = charging_guard(live, remedy=how)
+        good, why = judge(live.acquire()[0])
+        if done == "not_needed" and "shifted" in why and session.readouts().get("coat") in (None, "none"):
+            # The guard looks for white pictures. A good one can still be shifted as a whole; a coating was seen to stop that.
+            try:
+                coat(live) if how == "coat" else low_vacuum(live)
+                done = "coated" if how == "coat" else "low_vacuum"
+                good, why = judge(expose(live)[0])
+            except (RuntimeError, ValueError) as e:
+                why += f"; refused: {e}"
+        note(done, why, begin)
+        if not good:                                             # it may have been coated before: what counts is the coating, not who made it
+            coated = session.readouts().get("coat") not in (None, "none")
+            keep(s for s in after if coated or "hv" not in s)
+        return finish()
+
+    procedure.settles = True                # its last picture is taken after the detector has settled
+    procedure.max_drift_um = math.inf       # DecisionAgent puts the limit of the task here
+    return procedure
+
+
+def recovery_for(challenge: dict) -> Callable[[Any], str]:
+    """The recovery for one task, from challenge["locked"], ["specimen"] and the brief."""
+    locked = set(challenge.get("locked") or ())
+    if "sidewall" in str(challenge.get("brief", "")).lower():
+        locked |= {"hv", "spot"}            # the measurement of the angle is calibrated at one voltage and probe size
+    return charging_recovery(first=(CHIP_BEAM,) if challenge.get("specimen") == "asic" else (), locked=locked)
+
+
 def as_tiles(tiles: Iterable[Any]) -> list[tuple[float, float]]:
     """Waypoint objects (x_m, y_m) or pairs, as unique pairs in the same order."""
     out: list[tuple[float, float]] = []
@@ -204,11 +336,13 @@ class DecisionAgent:
         drift_tol_m: float = 12e-6,
         local_check: bool = True,
         on_charging: Callable[[Any], Any] | None = None,
-        recovery_actions: int = 30,
+        recovery_actions: int = 40,
         max_drift_m: float | None = None,
         local_step: tuple[float, float] = (0.0, 0.0),
     ) -> None:
         self.calibrator = calibrator or ColumnCalibrator()
+        if getattr(self.calibrator, "coat", "never") == "auto":
+            raise ValueError('only one may treat charging: PreparedCalibrator(coat="never") with on_charging=charging_recovery()')
         self.detector = detector or DefectDetector()
         self.confirm_snr = confirm_snr      # both depend on the detector's scale and have to be set with practice runs
         self.typical_snr = typical_snr
@@ -245,6 +379,7 @@ class DecisionAgent:
         self.local_step = tuple(local_step)
         self.local_check = local_check      # measure the focus at the target and before "nothing there": 4 actions, 1.5 s
         self.all_places = list(self.places)
+        self.column: tuple[Any, dict, dict] | None = None        # (session, voltage and probe, stigmators) that were proven sharp
         self._reset()
         self.focus_from_wd = focus_from_wd  # tasks start 300 to 500 um out of focus; the surface lies within about 120 um of the stage
         self.same_pattern = same_pattern    # True when all tiles show the same pattern, so that their sharpness can be compared
@@ -284,6 +419,7 @@ class DecisionAgent:
             want = {"stageX": x, "stageY": y, "mag": self.check_mag, **turn, **base, **k}
             s.set(**want, res="512x384", dwell=1e-6, reduced=False)
             frame, ro = s.acquire()
+            frame = native(frame, "512x384")
             fault = self._fault(frame, ro, want, math.inf)
             matched &= fault not in ("frozen", "stage", "settings")
             at = ro.get("stage") or {}
@@ -329,6 +465,8 @@ class DecisionAgent:
         self.angle = angle
         if any(bad) or (self.optics.directions == 0 and self.optics.why in (CHANGED, EXPOSURE) and flag):
             self.optics = Optics(directions=0, why=CHARGING)
+        if self._sharp():
+            self.column = (getattr(self, "session", None), self._beam(s), {k: base[k] for k in ("stigX", "stigY") if k in base})
         self.reference, self.settings = state, {k: v for k, v in base.items() if k != "focus"}
         return f"{self._diagnosis()}, blur radius {self.optics.blur_um:.2f} um"
 
@@ -379,8 +517,17 @@ class DecisionAgent:
         self.recovered = True
         _, n = s.used()
         s.hold = (self.FINAL_S, max(self.CHECK_N + self.FINAL_N, s.actions - n - self.recovery_actions))
+        detector = s.readouts().get("detector")
+        if hasattr(self.on_charging, "max_drift_um"):
+            self.on_charging.max_drift_um = self.max_drift_m * 1e6
         try:
+            if self.places:                                      # there are edges for certain, so a featureless picture means something
+                # At the magnification of the trouble: charging grows with it, and at a lower one the procedure would see nothing to do.
+                high = max(self.check_mag, float(s.get()["mag"]))
+                s.set(stageX=self.places[0][0], stageY=self.places[0][1], mag=high, res="1024x768", dwell=1e-6, reduced=False)
             said = self.on_charging(s)
+            if s.readouts().get("detector") != detector and not getattr(self.on_charging, "settles", False):
+                s.acquire()                                      # the first picture after a change of the detector has old rows
         except (BudgetExhausted, RuntimeError, ValueError) as e:     # for example a control that is locked in this task
             said = f"stopped: {e}"
         finally:
@@ -405,6 +552,22 @@ class DecisionAgent:
             said += [f"focus moved {move:+.0f} um", self._check_optics(s)]
         return said
 
+    @staticmethod
+    def _beam(s: BudgetedSession) -> dict:
+        now = s.get()
+        return {k: now.get(k) for k in ("hv", "spot")}
+
+    def _reuse(self, s: BudgetedSession) -> bool:
+        """Stigmators that were right earlier in this run, at this voltage and probe size, are right everywhere on the sample: sandbox
+        measurements found them the same within 0.003 over 200 um. Set them again instead of a whole calibration, if they were changed."""
+        if not self.column or self.column[1] != self._beam(s) or not s.room(self.FINAL_S, 1 + self.CHECK_N + self.FINAL_N):
+            return False
+        now = s.get()
+        if all(abs(float(now[k]) - v) < 0.02 for k, v in self.column[2].items()):
+            return False
+        s.set(**self.column[2])
+        return True
+
     def _prepare(self, s: BudgetedSession, mag: float, align_actions: int) -> str:
         """Find out what is wrong and do the cheapest thing that helps: nothing, move the focus, or calibrate."""
         said = []
@@ -419,6 +582,8 @@ class DecisionAgent:
                 if not freed:
                     return "; ".join([*said, "needs the charging recovery"])
                 said += [freed, self._check_optics(s)]
+            if self._diagnosis() == ASTIGMATISM and self._reuse(s):
+                said += ["stigmators of before", self._check_optics(s)]
             said += self._refocus(s)
         if self._diagnosis() == CHARGING:                        # calibrating on a charged picture is useless
             return "; ".join(said)
@@ -437,6 +602,13 @@ class DecisionAgent:
                     said += self._refocus(s)
         return "; ".join(said)
 
+    def _for_calibrator(self, s: BudgetedSession) -> Any:
+        """The session as this calibrator needs it. The adapter is put around the budget, so its commands are counted and limited too."""
+        if type(self.calibrator).__name__ not in LIVE_CALIBRATORS:
+            return s
+        from .live_adapter import LiveAlignmentSession
+        return LiveAlignmentSession(s)
+
     def _align(self, s: BudgetedSession, mag: float, align_actions: int) -> str:
         """Align within the budget. If it fails or runs out, the controls from before come back."""
         if not s.room(self.FINAL_S, min(align_actions, 8) + self.FINAL_N + 1):
@@ -447,18 +619,21 @@ class DecisionAgent:
         _, n = s.used()
         s.hold = (self.FINAL_S, max(self.FINAL_N + 1, s.actions - n - align_actions))
         try:
-            if self.places:
-                s.set(stageX=self.places[0][0], stageY=self.places[0][1], mag=mag)
+            place = dict(stageX=self.places[0][0], stageY=self.places[0][1]) if self.places else {}
+            s.set(mag=mag, **place)
+            got = float(s.get()["mag"])
+            if abs(got / mag - 1) > 0.02:                        # refused or limited: the calibrator would work with wrong steps
+                raise ValueError(f"magnification is {got:.0f}, not {mag:.0f}")
             # The server's readouts() has no contrast, brightness or stigmators; without them a calibrator starts from defaults.
-            r = self.calibrator.align_column(s, init_readouts={**s.readouts(), **s.get()})
+            r = self.calibrator.align_column(self._for_calibrator(s), init_readouts={**s.readouts(), **s.get()})
             good, why = dict(focus=safe_wd_guard(r.focus_m), stigX=r.stig_x, stigY=r.stig_y), "done"
             last = getattr(getattr(self.calibrator, "last_result", None), "status", "")
             if str(last).startswith("hold"):
                 good, why = keep, f"held: {last}"
         except BudgetExhausted as e:
             good, why = keep, f"stopped: {e}"
-        except ValueError as e:
-            good, why = keep, f"failed: {e}"
+        except Exception as e:                                   # whatever goes wrong in a calibrator must not end a scored run
+            good, why = keep, f"failed: {type(e).__name__}: {e}"
         finally:
             s.hold = (0.0, 0)
         s.set(**good, **back)
@@ -540,6 +715,7 @@ class DecisionAgent:
                 want = {"stageX": x + k * way[0], "stageY": y + k * way[1], "mag": self.check_mag, "focus": f + d * 1e-6}
                 s.set(**want, res="512x384", dwell=1e-6, reduced=False)
                 frame, ro = s.acquire()
+                frame = native(frame, "512x384")
                 shots.append(frame)
                 self.fault = self._fault(frame, ro, want, 0.1 * hfw_from_mag(self.check_mag))
                 if self.fault:
@@ -654,6 +830,9 @@ class DecisionAgent:
         zoom_mag: one value, or the (lowest, highest) allowed; then it follows from the size that the search saw.
         One of the actions is always left over: the answer counts as one."""
         self._reset()
+        if self.column and self.column[0] is not session:
+            self.column = None                                   # another session is another column
+        self.session = session
         actions -= 1
         s, log = BudgetedSession(session, seconds, actions), []
         p = Policy(as_tiles(tiles), seconds=seconds, actions=actions, typical=self.typical_snr, focus_n=align_actions,

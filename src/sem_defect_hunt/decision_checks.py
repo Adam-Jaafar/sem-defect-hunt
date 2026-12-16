@@ -97,6 +97,17 @@ def charged(frame: np.ndarray, readouts: dict) -> bool:
     return float((a >= 0.997).mean()) > 0.6 or (bool(readouts.get("charging")) and float(high - low) < 0.3)
 
 
+def signal(frame: np.ndarray) -> tuple[bool, str]:
+    """Is there enough to align on: not dark, not white, and edges well above the noise? A coated specimen can lose its charge and be black."""
+    a = np.asarray(frame)
+    a = a / (np.iinfo(a.dtype).max if a.dtype.kind == "u" else 1.0)
+    black, white = float((a <= 0.003).mean()), float((a >= 0.997).mean())
+    e = _energies([frame], 0.0, 4.5 * a.shape[1] / 1024)[0]
+    edges = float(e[:2].max() / max(e[2], MIN_EDGE))
+    why = "dark" if black > 0.4 else "white" if white > 0.2 else "featureless" if edges < 10 else ""
+    return not why, f"{why or 'good'} (black {100 * black:.0f} %, white {100 * white:.0f} %, edges {edges:.0f} x noise)"
+
+
 def charge_drift_um(readouts: dict) -> float:
     """How far charge shifts the whole picture, as the server writes it in the status text of the stage. 0 when it says nothing."""
     text = str((readouts.get("panel") or {}).get("stageMeta", ""))
