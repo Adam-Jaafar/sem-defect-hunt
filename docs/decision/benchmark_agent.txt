@@ -1,0 +1,22 @@
+These modules are not on this branch and are skipped: CenterROICalibrator, VoidAndDefectDetector
+
+no astigmatism
+                                                    verified  verified   not ready,  not ready   mean   actions
+                                                      right     WRONG     x,y right   x,y wrong   time   mean/max
+ColumnCalibrator           DefectDetector               9         0           0           3       26 s    59/88
+perfect alignment          DefectDetector               9         0           0           3       19 s    16/18
+DirectionalSplitCalibrator DefectDetector               9         0           0           3       20 s    26/34
+
+mild, as in the sandbox
+                                                    verified  verified   not ready,  not ready   mean   actions
+                                                      right     WRONG     x,y right   x,y wrong   time   mean/max
+ColumnCalibrator           DefectDetector               7         0           2           3       39 s    93/98
+perfect alignment          DefectDetector               9         0           0           3       19 s    16/18
+DirectionalSplitCalibrator DefectDetector               2         0           7           3       36 s    47/63
+
+strong, as in track-crack
+                                                    verified  verified   not ready,  not ready   mean   actions
+                                                      right     WRONG     x,y right   x,y wrong   time   mean/max
+ColumnCalibrator           DefectDetector               0         0           3           9       35 s    91/101
+perfect alignment          DefectDetector               9         0           0           3       19 s    16/18
+DirectionalSplitCalibrator DefectDetector               0         0           0          12       23 s    33/36

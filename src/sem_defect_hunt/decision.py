@@ -79,6 +79,7 @@ class Policy:
     crowd: float = 1.                   # how much equals of a hit lower its chance
     refused: float = 1.
     max_focus: int = 3
+    look_twice: bool = False            # refocus and search again when nothing was found, also when every zoom is already in focus
     hits: list = field(default_factory=list)
 
     def __post_init__(self):
@@ -132,7 +133,7 @@ class Policy:
                 if not (p >= self.sure_at and top.last == 'yes' and rate < 3 * p / self.t_ref):
                     self.last = (a.do, now)
                     return a
-        if (top is None or top.last == 'no') and not self.n_focus and not self.zoom_focused and self.fits(
+        if (top is None or top.last == 'no') and not self.n_focus and (self.look_twice or not self.zoom_focused) and self.fits(
                 left, actions_left, self.focus_s + self.look_s, self.focus_n + self.look_n):
             self.blurred, self.last = [i for i in range(len(self.tiles)) if i not in self.todo], ('refocus', now)
             return Action('refocus', why='nothing found, so the search frames may have been blurred')
