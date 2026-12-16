@@ -196,6 +196,27 @@ class TestMetrologyAndVLM(unittest.TestCase):
         self.assertAlmostEqual(cand.u, 190.0 * (1024.0 / w), delta=25.0)
         self.assertAlmostEqual(cand.v, 130.0 * (768.0 / h), delta=25.0)
 
+    def test_detect_and_measure_bright_unetched_square(self) -> None:
+        rng = np.random.default_rng(23)
+        h, w = 384, 512
+        yy, xx = np.mgrid[0:h, 0:w]
+        pillars = 21000.0 + 3500.0 * np.sin(2.0 * np.pi * xx / 7.0) * np.cos(2.0 * np.pi * yy / 7.0)
+        pillars += rng.normal(0.0, 2000.0, size=(h, w))
+        disk = (xx - 256) ** 2 + (yy - 192) ** 2 <= 165 ** 2
+        img = np.where(disk, pillars, 10000.0 + rng.normal(0.0, 1500.0, size=(h, w)))
+        img[130:250, 196:316] = 61000.0 + rng.normal(0.0, 2000.0, size=(120, 120))
+        frame = np.clip(img, 0, 65535).astype(np.uint16)
+
+        brief = "Measure the side length of the unetched square on the metalens in metres. Look for a flat film with no pillars."
+        cand, _ = VoidAndDefectDetector().detect(frame, mag=900.0, brief=brief)
+        self.assertEqual(cand.method, "smooth_patch_void")
+        self.assertAlmostEqual(cand.u, 256.0 * (1024.0 / w), delta=15.0)
+        self.assertAlmostEqual(cand.v, 192.0 * (768.0 / h), delta=15.0)
+
+        m_res = measure_feature(frame, mag=900.0, brief=brief)
+        self.assertEqual(m_res.kind, "square_side")
+        self.assertAlmostEqual(m_res.pixel_span, 120.0, delta=2.0)
+
 
 if __name__ == "__main__":
     unittest.main()

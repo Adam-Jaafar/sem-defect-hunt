@@ -348,6 +348,80 @@ class VoidAndDefectDetector(DefectDetector):
             heatmap=heatmap,
         )
 
+    def _detect_bright_unetched_patch(
+        self,
+        clean: np.ndarray,
+        mag: float,
+        srot_rad: float,
+    ) -> tuple[AnomalyCandidate | None, np.ndarray]:
+        """Detect a bright flat unetched-film square inside a textured metalens pillar array."""
+        h, w = clean.shape
+        scale = w / float(DEFAULT_IMAGE_WIDTH)
+        mag_factor = max(1.0, min(2.4, math.sqrt(max(mag, 250.0) / 250.0)))
+        sm_int = ndimage.gaussian_filter(clean, sigma=max(2.0, 3.5 * scale * mag_factor))
+
+        pil_ref = float(np.percentile(sm_int, 60.0))
+        p995 = float(np.percentile(sm_int, 99.5))
+        if pil_ref <= 1e-6:
+            return None, np.zeros_like(clean)
+        pil_mad = float(np.median(np.abs(sm_int - float(np.median(sm_int))))) * 1.4826
+        if p995 < max(1.42 * pil_ref, pil_ref + 4.0 * max(pil_mad, 1.0)):
+            return None, np.zeros_like(clean)
+
+        thr = 0.5 * (pil_ref + p995)
+        it = max(1, int(round(2 * scale * mag_factor)))
+        bright_raw = ndimage.binary_opening(sm_int >= thr, iterations=it)
+        bright_raw = ndimage.binary_closing(bright_raw, iterations=it)
+        bright_raw = ndimage.binary_fill_holes(bright_raw)
+        blbl, n_b = ndimage.label(bright_raw)
+        if n_b == 0:
+            return None, np.zeros_like(clean)
+
+        min_area = max(80.0, 350.0 * scale * scale * (mag_factor ** 1.5))
+        edge_tol = max(8, int(round(10 * scale)))
+        best: tuple[float, float, float, float, float] | None = None
+        for b_idx in range(1, n_b + 1):
+            ys, xs = np.where(blbl == b_idx)
+            area = float(len(ys))
+            if area < min_area:
+                continue
+            x0, x1, y0, y1 = int(xs.min()), int(xs.max()), int(ys.min()), int(ys.max())
+            bw, bh = float(x1 - x0 + 1), float(y1 - y0 + 1)
+            fill_r = area / max(1.0, bw * bh)
+            asp = max(bw, bh) / max(1.0, min(bw, bh))
+            n_edges = int(x0 <= edge_tol) + int(x1 >= w - 1 - edge_tol) + int(y0 <= edge_tol) + int(y1 >= h - 1 - edge_tol)
+            if n_edges >= 2 or bw >= 0.78 * w or bh >= 0.78 * h:
+                continue
+            if fill_r < 0.42 or asp > 1.80:
+                continue
+            vals = clean[ys, xs]
+            mean_i = float(vals.mean())
+            gain = (mean_i - pil_ref) / pil_ref
+            if gain < 0.35 or float(vals.std()) / max(1.0, mean_i) > 0.35:
+                continue
+            cx = 0.5 * (float(xs.mean()) + 0.5 * float(x0 + x1))
+            cy = 0.5 * (float(ys.mean()) + 0.5 * float(y0 + y1))
+            rank = area * fill_r * gain
+            if best is None or rank > best[0]:
+                best = (rank, cx, cy, area, gain)
+
+        if best is None:
+            return None, np.zeros_like(clean)
+        _, cx, cy, area, gain = best
+        heatmap = np.maximum(0.0, sm_int - pil_ref)
+        return self._build_void_candidate(
+            cx=cx,
+            cy=cy,
+            w=w,
+            h=h,
+            area_px=area,
+            score=max(10.0, gain * 100.0),
+            snr=max(5.0, gain * 30.0),
+            mag=mag,
+            srot_rad=srot_rad,
+            heatmap=heatmap,
+        )
+
     def detect_smooth_patch_anomaly(
         self,
         frame: np.ndarray,
@@ -369,6 +443,10 @@ class VoidAndDefectDetector(DefectDetector):
         )
         if expect_dark_void:
             return self._detect_dark_void_patch(clean, mag=mag, srot_rad=srot_rad)
+        if any(k in text_low for k in ("unetched", "flat film", "no pillars")):
+            bright_cand, bright_map = self._detect_bright_unetched_patch(clean, mag=mag, srot_rad=srot_rad)
+            if bright_cand is not None:
+                return bright_cand, bright_map
 
         sm = ndimage.gaussian_filter(clean, sigma=max(1.2, 2.2 * scale * mag_factor))
         win = max(7, int(round(17 * scale * mag_factor)) | 1)

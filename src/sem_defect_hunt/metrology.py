@@ -45,6 +45,88 @@ def _fwhm_widths_px(profile: np.ndarray) -> list[float]:
     return widths
 
 
+def _subpixel_profile_span(profile: np.ndarray, center_idx: int, thresh: float) -> float | None:
+    """Measure sub-pixel width between half-max threshold crossings outward from `center_idx`."""
+    if center_idx <= 0 or center_idx >= len(profile) - 1:
+        return None
+    left_slice = profile[center_idx::-1]
+    right_slice = profile[center_idx:]
+    if not np.any(left_slice < thresh) or not np.any(right_slice < thresh):
+        return None
+    l_off = int(np.argmax(left_slice < thresh))
+    r_off = int(np.argmax(right_slice < thresh))
+    lx_i = center_idx - l_off + 1
+    rx_i = center_idx + r_off - 1
+    if lx_i <= 0 or rx_i + 1 >= len(profile) or rx_i <= lx_i:
+        return None
+    lx = (lx_i - 1) + (thresh - float(profile[lx_i - 1])) / max(1e-6, float(profile[lx_i] - profile[lx_i - 1]))
+    rx = float(rx_i) + (float(profile[rx_i]) - thresh) / max(1e-6, float(profile[rx_i] - profile[rx_i + 1]))
+    span = float(rx - lx)
+    return span if span > 2.0 else None
+
+
+def _measure_bright_square_side_px(clean: np.ndarray) -> float | None:
+    """Measure side length [px] of a bright flat unetched square via sub-pixel 1D half-max edges."""
+    h, w = clean.shape
+    scale = w / float(DEFAULT_IMAGE_WIDTH)
+    sm = ndimage.gaussian_filter(clean, sigma=max(1.2, 2.5 * scale))
+    bg_ref = float(np.percentile(sm, 60.0))
+    hi_ref = float(np.percentile(sm, 99.5))
+    mad_bg = float(np.median(np.abs(sm - float(np.median(sm))))) * 1.4826
+    if bg_ref <= 1e-6 or hi_ref < max(1.42 * bg_ref, bg_ref + 4.0 * max(mad_bg, 1.0)):
+        return None
+
+    thr = 0.5 * (bg_ref + hi_ref)
+    it = max(1, int(round(2 * scale)))
+    mask = ndimage.binary_fill_holes(ndimage.binary_opening(sm >= thr, iterations=it))
+    labels, n_lbl = ndimage.label(mask)
+    if n_lbl == 0:
+        return None
+
+    cy, cx = h / 2.0, w / 2.0
+    min_area = max(400.0, 0.008 * float(h * w))
+    best: tuple[float, int, int, int, int, float, float] | None = None
+    for lbl in range(1, n_lbl + 1):
+        ys, xs = np.where(labels == lbl)
+        area = float(len(ys))
+        if area < min_area:
+            continue
+        x0, x1, y0, y1 = int(xs.min()), int(xs.max()), int(ys.min()), int(ys.max())
+        bw, bh = float(x1 - x0 + 1), float(y1 - y0 + 1)
+        fill_r = area / max(1.0, bw * bh)
+        asp = max(bw, bh) / max(1.0, min(bw, bh))
+        if fill_r < 0.45 or asp > 1.75:
+            continue
+        mean_i = float(clean[ys, xs].mean())
+        if (mean_i - bg_ref) / bg_ref < 0.35 or float(clean[ys, xs].std()) / max(1.0, mean_i) > 0.35:
+            continue
+        dist = float(np.hypot(ys.mean() - cy, xs.mean() - cx))
+        rank = area * fill_r / (1.0 + dist * 0.05)
+        if best is None or rank > best[0]:
+            best = (rank, x0, x1, y0, y1, fill_r, area)
+
+    if best is None:
+        return None
+    _, x0, x1, y0, y1, fill_r, area = best
+    bw_i, bh_i = x1 - x0 + 1, y1 - y0 + 1
+    if fill_r >= 0.78 and bw_i >= 20 and bh_i >= 20:
+        ym0, ym1 = y0 + bh_i // 5, y1 - bh_i // 5
+        xm0, xm1 = x0 + bw_i // 5, x1 - bw_i // 5
+        prof_x = clean[ym0:ym1, :].mean(axis=0)
+        prof_y = clean[:, xm0:xm1].mean(axis=1)
+        pad = max(8, int(bw_i * 0.08))
+        band = max(20, int(bw_i * 0.35))
+        seg_x = np.concatenate([prof_x[max(0, x0 - pad - band) : max(1, x0 - pad)], prof_x[min(w - 1, x1 + pad) : min(w, x1 + pad + band)]])
+        seg_y = np.concatenate([prof_y[max(0, y0 - pad - band) : max(1, y0 - pad)], prof_y[min(h - 1, y1 + pad) : min(h, y1 + pad + band)]])
+        in_x, out_x = float(np.median(prof_x[xm0:xm1])), float(np.median(seg_x)) if seg_x.size else bg_ref
+        in_y, out_y = float(np.median(prof_y[ym0:ym1])), float(np.median(seg_y)) if seg_y.size else bg_ref
+        wx = _subpixel_profile_span(prof_x, (x0 + x1) // 2, 0.5 * (in_x + out_x))
+        hy = _subpixel_profile_span(prof_y, (y0 + y1) // 2, 0.5 * (in_y + out_y))
+        if wx is not None and hy is not None:
+            return 0.5 * (wx + hy)
+    return float(np.sqrt(area))
+
+
 def measure_feature(
     frame: np.ndarray,
     mag: float,
@@ -76,9 +158,17 @@ def measure_feature(
                 pixel_pitch_m=px_m,
             )
 
-    # 1b. Side length of a flat unetched square (e.g., flat film region inside patterned metalens)
+    # 1b. Side length of a flat unetched square (bright flat film OR equal-intensity smooth square)
     if any(k in text for k in ("unetched", "flat film", "side length", "square")):
         clean = ndimage.median_filter(gray, size=3)
+        bright_side = _measure_bright_square_side_px(clean)
+        if bright_side is not None:
+            return MetrologyResult(
+                value_m=bright_side * px_m,
+                kind="square_side",
+                pixel_span=bright_side,
+                pixel_pitch_m=px_m,
+            )
         scale = w / float(DEFAULT_IMAGE_WIDTH)
         sm = ndimage.gaussian_filter(clean, sigma=max(0.9, 1.8 * scale))
         win = max(7, int(13 * scale) | 1)
