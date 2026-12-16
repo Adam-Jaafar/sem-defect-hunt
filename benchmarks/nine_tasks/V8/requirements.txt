@@ -1,0 +1,6 @@
+numpy>=1.26
+scipy>=1.11
+pillow>=10.0
+matplotlib>=3.8
+# Live virtual SEM twin client (install once Git is available):
+# semtwin[mcp,gym] @ git+https://github.com/daguiam/semtwin-hackathon

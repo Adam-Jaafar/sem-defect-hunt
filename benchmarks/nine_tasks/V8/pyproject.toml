@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sem-defect-hunt"
+version = "0.1.0"
+description = "Autonomous 4-stage SEM alignment, search, and defect localization prototype for ML for Microscopy Hackathon 3 (Card 3.2)."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    { name = "Adam Jaafar", email = "rafaajmada@gmail.com" },
+]
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "pillow>=10.0",
+    "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+v7 = ["opencv-python-headless>=4.9"]
+v6 = ["torch>=2.6", "opencv-python-headless>=4.9", "scikit-learn>=1.5"]
+v5 = ["torch>=2.6", "opencv-python-headless>=4.9"]
+standalone = ["playwright>=1.49"]
+semtwin = [
+    "semtwin[mcp,gym] @ git+https://github.com/daguiam/semtwin-hackathon",
+]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"sem_defect_hunt.v5" = ["weights/*.pt", "persistent.c"]
+"sem_defect_hunt.v6" = ["weights/*.npz", "weights/*.json"]
