@@ -101,9 +101,9 @@ class TaskScene(WireScene):
             y = (np.round(y / 7e-6) + 0.5) * 7e-6                # between two fingers
         self.target = (float(x), float(y)) if defect else None
 
-    def tiles(self):
+    def tiles(self, mag=None):
         """Positions that cover the field with 15 % overlap."""
-        w = 0.127 / self.search_mag
+        w = 0.127 / (mag or self.search_mag)
         out = []
         for half, step in zip(self.field, (0.85 * w, 0.85 * 0.75 * w)):
             n = max(1, int(np.ceil(2 * half / step)))

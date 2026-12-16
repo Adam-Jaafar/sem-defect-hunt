@@ -27,7 +27,8 @@ from typing import Any, Iterable
 from .agent import _image_rotation
 from .alignment import ColumnCalibrator
 from .decision import Policy
-from .decision_checks import edge_energy, peak_verdict
+from .decision_checks import DEFOCUS, SHARP, diagnose, edge_energy, far_off, optics_error, peak_verdict
+from .decision_profiles import ALIGN_MAG, zoom_for
 from .detector import DefectDetector
 from .kinematics import clamp_stage, hfw_from_mag, safe_wd_guard
 
@@ -35,6 +36,7 @@ VERIFIED = "verified"                       # seen again in a fresh, centred, fo
 UNCERTAIN = "uncertain"                     # a candidate, but at least one check failed: see Found.checks
 REJECTED = "rejected"                       # every candidate was refuted by a closer look
 NOT_FOUND = "not_found"                     # no candidate at all
+UNRESOLVED = "unresolved"                   # nothing found, or every candidate refuted, in pictures too blurred to rule a defect out
 BUDGET_EXHAUSTED = "budget_exhausted"       # time or actions ended before the last checks
 
 SPAN_REF_PX = 1024                          # detectors report spans in pixels of a 1024 px wide frame
@@ -140,7 +142,8 @@ class _View:
 
 
 class DecisionAgent:
-    FINAL_N = 10                            # actions kept for the last checks: 1 look, 6 trial settings, 1 last look, 2 spare
+    FINAL_N = 10                            # actions kept for the last checks: at most 1 look, 6 trial settings, 1 last look, 2 spare
+    CHECK_N = 6                             # one check of the optics
     FINAL_S = 20.0
 
     def __init__(
@@ -157,6 +160,11 @@ class DecisionAgent:
         same_pattern: bool = False,
         focus_tol: float = 3.5,
         stig_tol: float = 0.05,
+        max_blur_um: float = 0.18,
+        align_mag: float | None = None,
+        check_mag: float = 5000.0,
+        check_first: bool = True,
+        trusted: bool = True,
     ) -> None:
         self.calibrator = calibrator or ColumnCalibrator()
         self.detector = detector or DefectDetector()
@@ -171,11 +179,74 @@ class DecisionAgent:
         # the error is larger than the tolerance. 3.5 depths of focus are 21 um at 4000x, a blur radius of 0.11 um.
         self.focus_tol = focus_tol
         self.stig_tol = stig_tol            # in stigmator units; their strength on the server has not been measured
+        self.max_blur_um = max_blur_um      # largest blur radius that counts as sharp; what the server accepts is not known
+        # Each calibrator works at its own magnification, see decision_profiles.ALIGN_MAG. Unknown ones get search_mag.
+        self.align_mag = align_mag or ALIGN_MAG.get(type(self.calibrator).__name__)
+        self.check_mag = check_mag
+        self.check_first = check_first      # ask whether the picture is already sharp before calibrating
+        self.trusted = trusted              # False: this detector cannot tell this defect from a sound sample, so nothing is verified
+        self.optics = None                  # the last check at align_at; None when it was not possible
         self.same_pattern = same_pattern    # True when all tiles show the same pattern, so that their sharpness can be compared
         p = inspect.signature(self.detector.detect).parameters
         self._takes_brief = "brief" in p or any(q.kind is q.VAR_KEYWORD for q in p.values())
 
     # ------------------------------------------------------------ microscope
+    def _check_optics(self, s: BudgetedSession) -> str:
+        """Five small pictures at align_at. Nothing is changed for good. Afterwards self.optics says how much blur is left.
+
+        The stage is level and the settings stay as they are, so the result also holds at the target. This saves the trials there,
+        and it is better: align_at has edges in both directions, the target often has not."""
+        self.optics = None
+        if self.align_at is None or not s.room(self.FINAL_S, self.CHECK_N + self.FINAL_N):
+            return "optics not checked"
+        now = s.get()
+        f, g, step, trial = float(now["focus"]), float(now.get("stigY", 0.0)), 35.0, 0.08
+        g = max(-1.0 + trial, min(1.0 - trial, g))
+        shots = []
+        for k in ({}, {"focus": f - step * 1e-6}, {"focus": f + step * 1e-6}, {"stigY": g - trial}, {"stigY": g + trial}):
+            s.set(**{"stageX": self.align_at[0], "stageY": self.align_at[1], "mag": self.check_mag, "res": "512x384", "dwell": 1e-6,
+                     "reduced": False, "focus": f, "stigY": g, **k})
+            shots.append(s.acquire()[0])
+            if len(shots) == 3 and max(sum(edge_energy(q, 4.5)[:2]) for q in shots[1:]) > 1.5 * sum(edge_energy(shots[0], 4.5)[:2]):
+                break                                            # far from focus: no need to look at the stigmator
+        s.set(focus=f, stigY=float(now.get("stigY", 0.0)))
+        self.optics = far_off(shots[0], tuple(shots[1:3])) if len(shots) < 5 else optics_error(
+            shots[0], tuple(shots[1:3]), tuple(shots[3:5]), step)
+        return f"{self._diagnosis()}, blur radius {self.optics.blur_um:.2f} um"
+
+    def _diagnosis(self) -> str:
+        return diagnose(self.optics, self.max_blur_um)
+
+    def _sharp(self) -> bool:
+        return self._diagnosis() == SHARP
+
+    def _refocus(self, s: BudgetedSession) -> list[str]:
+        """Plain defocus: move the focus by what was measured and check again. No calibration."""
+        said = []
+        for _ in range(2):
+            if self._diagnosis() != DEFOCUS or not s.room(self.FINAL_S, 1 + self.CHECK_N + self.FINAL_N):
+                break
+            move = self.optics.focus_um if math.isfinite(self.optics.focus_um) else 70.0 * self.optics.side
+            s.set(focus=safe_wd_guard(float(s.get()["focus"]) + move * 1e-6))
+            said += [f"focus moved {move:+.0f} um", self._check_optics(s)]
+        return said
+
+    def _prepare(self, s: BudgetedSession, mag: float, align_actions: int) -> str:
+        """Find out what is wrong and do the cheapest thing that helps: nothing, move the focus, or calibrate."""
+        said = []
+        if self.check_first and self.align_at is not None:
+            said = [self._check_optics(s)]
+            said += self._refocus(s)
+        if not self._sharp():
+            old, was = self.optics, {k: v for k, v in s.get().items() if k in ("focus", "stigX", "stigY", "contrast", "brightness")}
+            said += [self._align(s, self.align_mag or mag, align_actions), self._check_optics(s)]
+            said += self._refocus(s)
+            if old is not None and self.optics is not None and old.blur_um < self.optics.blur_um:
+                s.set(**was)                                     # the calibrator made it worse
+                self.optics = old
+                said.append("kept the settings from before")
+        return "; ".join(said)
+
     def _align(self, s: BudgetedSession, mag: float, align_actions: int) -> str:
         """Align within the budget. If it fails or runs out, the controls from before come back."""
         if not s.room(self.FINAL_S, min(align_actions, 8) + self.FINAL_N + 1):
@@ -237,6 +308,23 @@ class DecisionAgent:
             return "no"
         return "yes" if v.snr >= self.confirm_snr and v.span_px >= self.min_span_px else "unclear"
 
+    def _quick_final(self, s: BudgetedSession, x: float, y: float, mag: float, brief: str) -> tuple[dict, float, float]:
+        """The optics were proven at align_at and not changed since: only the target has to be seen again, centred."""
+        for attempt in (0, 1):
+            v = self._look(s, x, y, mag, brief)
+            if self._verdict(v, x, y, mag) == "no":
+                return dict(seen=False, refuted=True), x, y
+            off = math.hypot(v.x - x, v.y - y)
+            if off <= self.centre_tol_m or attempt:
+                break
+            x, y = v.x, v.y
+        arrived = v.stage is None or math.hypot(v.stage[0] - x, v.stage[1] - y) < self.centre_tol_m
+        return dict(
+            seen=v.snr >= self.confirm_snr and self._local(v), refuted=False, large_enough=v.span_px >= self.min_span_px,
+            centred=off <= self.centre_tol_m and arrived, focus="sharp", blur_um=round(self.optics.blur_um, 3), snr=round(v.snr, 1),
+            span_px=round(v.span_px, 1), offset_um=round(off * 1e6, 3),
+        ), x, y
+
     def _final(self, s: BudgetedSession, x: float, y: float, mag: float, brief: str) -> tuple[dict, float, float]:
         """Fresh pictures of the answer. Ends with the stage on the target and the focus that was judged."""
         v = self._look(s, x, y, mag, brief)
@@ -268,9 +356,11 @@ class DecisionAgent:
         ), x, y
 
     # ------------------------------------------------------------- the hunt
-    def find(self, session: Any, tiles: Iterable[Any], search_mag: float, zoom_mag: float, seconds: float = 600.0,
+    def find(self, session: Any, tiles: Iterable[Any], search_mag: float, zoom_mag: float | tuple[float, float],
+             seconds: float = 600.0,
              actions: int = 150, align_actions: int = 60, brief: str = "") -> Found:
-        """Look, zoom, realign and stop as the policy says. align_actions: the most that one alignment may use."""
+        """Look, zoom, realign and stop as the policy says. align_actions: the most that one alignment may use.
+        zoom_mag: one value, or the (lowest, highest) allowed; then it follows from the size that the search saw."""
         s, log = BudgetedSession(session, seconds, actions), []
         p = Policy(as_tiles(tiles), seconds=seconds, actions=actions, typical=self.typical_snr, focus_n=align_actions,
                    end_n=self.FINAL_N, end_s=self.FINAL_S, zoom_focused=True, look_twice=True)
@@ -282,7 +372,7 @@ class DecisionAgent:
             c, h = p.best()
             return Found(BUDGET_EXHAUSTED, h.x if h else None, h.y if h else None, c, t, n, {}, log)
 
-    def _hunt(self, s: BudgetedSession, p: Policy, log: list, search_mag: float, zoom_mag: float, align_actions: int,
+    def _hunt(self, s: BudgetedSession, p: Policy, log: list, search_mag: float, zoom_mag: Any, align_actions: int,
               brief: str) -> Found:
         def result(status: str, h: Any = None, chance: float = 0.0, checks: dict | None = None, at: Any = None) -> Found:
             t, n = s.used()
@@ -293,35 +383,57 @@ class DecisionAgent:
             t, n = s.used()
             log.append(dict(do=do, why=why, seconds=round(t, 1), actions=n, **more))
 
-        note("align", self._align(s, search_mag, align_actions))
-        finals, fit = 0, {}
+        note("prepare", self._prepare(s, search_mag, align_actions))
+        if self.optics is not None:
+            # The state of the beam is known. Calibrating again from the same place gives the same result, so searching everything twice
+            # is useless. One more check is allowed when a tile is much less sharp than the others: the focus may have drifted.
+            p.look_twice, p.max_focus = False, 1
+        finals, fit, size = 0, {}, {}
+
+        def zoom(h: Any) -> float:
+            if id(h) in fit:
+                return fit[id(h)]
+            return zoom_for(size.get(h.tile, 0.0), zoom_mag) if isinstance(zoom_mag, (tuple, list)) else zoom_mag
+
         while True:
             t, n = s.used()
             a = p.next(t, s.actions - n)
+            blind = self.optics is not None and not self._sharp()      # too blurred to say that something is not there
             if a.do == "look":
-                v, _ = self._sized_look(s, *a.tile, search_mag, brief)
+                v, mag = self._sized_look(s, *a.tile, search_mag, brief)
+                size[p.tiles.index(a.tile)] = v.span_px * hfw_from_mag(mag) / SPAN_REF_PX
                 sharp = sum(edge_energy(v.frame)[:2]) if self.same_pattern else None
                 p.saw(a.tile, [(v.x, v.y, v.snr)] if self._local(v) else [], sharp)
                 note("look", a.why, tile=a.tile, snr=v.snr, span_px=v.span_px, sharp=sharp)
             elif a.do == "zoom":
-                v, mag = self._sized_look(s, a.hit.x, a.hit.y, fit.get(id(a.hit), zoom_mag), brief)
+                v, mag = self._sized_look(s, a.hit.x, a.hit.y, zoom(a.hit), brief)
                 fit[id(a.hit)] = mag                             # a defect that is too large for zoom_mag is judged at a lower one
                 verdict = self._verdict(v, a.hit.x, a.hit.y, mag)
                 p.checked(a.hit, verdict, v.x, v.y)
                 note("zoom", a.why, mag=mag, snr=v.snr, span_px=v.span_px, verdict=verdict)
             elif a.do == "refocus":
-                note("refocus", f"{a.why}; {self._align(s, search_mag, align_actions)}")
+                note("refocus", f"{a.why}; {self._prepare(s, search_mag, align_actions)}")
                 p.refocused()
             elif a.do == "stop":
-                return result(BUDGET_EXHAUSTED if p.todo else NOT_FOUND)
+                if p.todo:
+                    return result(BUDGET_EXHAUSTED)
+                return result(UNRESOLVED if blind else NOT_FOUND, checks=dict(diagnosis=self._diagnosis()))
             else:
                 h = a.hit
                 if h.last == "no":
-                    return result(BUDGET_EXHAUSTED if p.todo else REJECTED, h, a.chance)
-                if not s.room(0.0, 8):
+                    return result(BUDGET_EXHAUSTED if p.todo else UNRESOLVED if blind else REJECTED, h, a.chance,
+                                  dict(diagnosis=self._diagnosis()))
+                if not s.room(0.0, 2 if self._sharp() else 8):
                     return result(BUDGET_EXHAUSTED, h, a.chance)
                 finals += 1
-                checks, x, y = self._final(s, h.x, h.y, fit.get(id(h), zoom_mag), brief)
+                if self._sharp() or self.optics is not None:     # known to be sharp, or known not to be: no trials at the target
+                    checks, x, y = self._quick_final(s, h.x, h.y, zoom(h), brief)
+                    if not checks["refuted"] and not self._sharp():
+                        checks["focus"] = "blurred"
+                    checks["diagnosis"] = self._diagnosis()
+                else:
+                    checks, x, y = self._final(s, h.x, h.y, zoom(h), brief)
+                checks["trusted"] = self.trusted
                 note("final", a.why, **checks)
                 again = finals < 3 and s.room(self.FINAL_S, self.FINAL_N)
                 if checks["refuted"]:
@@ -331,8 +443,8 @@ class DecisionAgent:
                     return result(REJECTED, h, p.best()[0], checks)
                 h.x, h.y = x, y
                 good = checks["seen"] and checks["large_enough"] and checks["centred"]
-                if good and checks["focus"] == "blurred" and again and s.room(self.FINAL_S, align_actions + self.FINAL_N + 2):
-                    note("refocus", f"the answer is out of focus; {self._align(s, search_mag, align_actions)}")
+                if good and checks["focus"] == "blurred" and self.optics is None and again and s.room(self.FINAL_S, align_actions + self.FINAL_N + 2):
+                    note("refocus", f"the answer is out of focus; {self._prepare(s, search_mag, align_actions)}")
                     continue
-                ok = good and checks["focus"] == "sharp" and a.sure
+                ok = good and checks["focus"] == "sharp" and a.sure and self.trusted
                 return result(VERIFIED if ok else UNCERTAIN, h, a.chance, checks)

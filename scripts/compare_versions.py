@@ -1,6 +1,6 @@
-"""V1 (commit ea08752f, read from the git history) against the DecisionAgent of this branch. Same seeds, scenes and settings. Offline.
+"""V1 and V2 (read from the git history) against the DecisionAgent of this branch. Same seeds, scenes and settings. Offline.
 
-    python scripts/compare_versions.py wires|tasks|blur [runs]
+    python scripts/compare_versions.py wires|tasks|blur [runs] [first seed] [versions]
 
 wires   the 108 runs of benchmark_decision_agent.py: one broken wire, three beams, three alignments
 tasks   the six practice tasks that ask for a position, with perfect alignment
@@ -22,10 +22,11 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 
 import benchmark_decision_agent as B  # noqa: E402
 from decision_scene import TASKS, TaskScene, WireScene  # noqa: E402
-from sem_defect_hunt import decision_agent as V2  # noqa: E402
+from sem_defect_hunt import decision_agent as V21  # noqa: E402
 from sem_defect_hunt.alignment import AlignmentResult  # noqa: E402
+from sem_defect_hunt.decision_profiles import plan_for  # noqa: E402
 
-V1_COMMIT = "ea08752f"
+COMMITS = {"V1": ("ea08752f", ("decision", "decision_agent")), "V2": ("af56f8a", ("decision", "decision_checks", "decision_agent"))}
 BRIEFS = {
     "particle-find": "Find the centre of the large loose particle on the sample.",
     "pad-crack": "Find the middle of a narrow crack in a gold contact pad on the MEMS sensor.",
@@ -42,20 +43,21 @@ CONFIRM = {
 }
 
 
-def v1():
-    """The module of V1 under another name, next to the shared files of today."""
-    name = "sem_defect_hunt._v1"
+def old(version):
+    """The decision_agent module of an earlier commit under another name, next to the shared files of today."""
+    commit, parts = COMMITS[version]
+    name = f"sem_defect_hunt._{version.lower()}"
     if name not in sys.modules:
         package = types.ModuleType(name)
         package.__path__ = []
         sys.modules[name] = package
-        for part in ("decision", "decision_agent"):
-            code = subprocess.run(["git", "show", f"{V1_COMMIT}:src/sem_defect_hunt/{part}.py"], cwd=ROOT, capture_output=True,
+        for part in parts:
+            code = subprocess.run(["git", "show", f"{commit}:src/sem_defect_hunt/{part}.py"], cwd=ROOT, capture_output=True,
                                   text=True, check=True).stdout
-            code = code.replace("from .decision import", f"from {name}.decision import").replace("from .", "from sem_defect_hunt.")
+            code = code.replace("from .decision", f"from {name}.decision").replace("from .", "from sem_defect_hunt.")
             m = types.ModuleType(f"{name}.{part}")
             sys.modules[f"{name}.{part}"] = m
-            exec(compile(code, f"v1/{part}.py", "exec"), m.__dict__)
+            exec(compile(code, f"{version}/{part}.py", "exec"), m.__dict__)
     return sys.modules[f"{name}.decision_agent"]
 
 
@@ -72,26 +74,32 @@ class Defocused(B.Perfect):
 
 
 def one(job):
-    version, part, i, det, setting = job
+    version, part, i, det, setting, first = job
     warnings.filterwarnings("ignore")
     cal, detectors = B.parts()
     if part == "tasks":
-        s = TaskScene(setting, 1000 + i, defect=i % 4 != 3)
+        s = TaskScene(setting, 1000 + first + i, defect=i % 4 != 3)
         tiles, search, zoom, border, tolerance, brief = s.tiles(), s.search_mag, s.zoom_mag, s.border(), s.tolerance, BRIEFS[setting]
         calibrator, confirm = B.Perfect(s), CONFIRM[det][setting]
     else:
-        r = np.random.default_rng(1000 + i)                      # the same draws as in benchmark_decision_agent.one
+        r = np.random.default_rng(1000 + first + i)              # the same draws as in benchmark_decision_agent.one
         target = None if i % 4 == 3 else (r.uniform(-6e-6, 6e-6), r.uniform(-52e-6, 52e-6))
         name, split, diagonal = setting if part == "wires" else (setting, 0, 0)
-        s = WireScene(i, target, split=split, diagonal=diagonal)
+        s = WireScene(first + i, target, split=split, diagonal=diagonal)
         calibrator = cal[name](s) if part == "wires" else Defocused(s, name)
         tiles, search, zoom, border, tolerance, brief, confirm = B.TILES, B.SEARCH, B.ZOOM, B.BORDER, 0.6e-6, B.BRIEF, B.CONFIRM
     common = dict(align_at=border, confirm_snr=confirm, typical_snr=confirm * B.TYPICAL / B.CONFIRM)
     if version == "V1":
-        f = v1().DecisionAgent(calibrator, detectors[det](), **common).find(s, tiles, search, zoom)
+        f = old("V1").DecisionAgent(calibrator, detectors[det](), **common).find(s, tiles, search, zoom)
     else:
-        f = V2.DecisionAgent(calibrator, detectors[det](), same_pattern=part != "tasks" or "track" in setting, **common).find(
-            s, tiles, search, zoom, brief=brief)
+        module = old("V2") if version == "V2" else V21
+        detector, same = detectors[det](), part != "tasks" or "track" in setting
+        if version != "V2" and part == "tasks":                  # V2.1 takes thresholds, magnifications and trust from its own table
+            q = plan_for(brief, [detector])
+            common.update(confirm_snr=q.confirm_snr, typical_snr=q.typical_snr, trusted=q.trusted, centre_tol_m=q.centre_tol_m)
+            same, search, zoom, tiles = q.same_pattern, q.search_mag, q.zoom_range, s.tiles(q.search_mag)
+        f = module.DecisionAgent(calibrator, detector, same_pattern=same, **common).find(s, tiles, search, zoom, brief=brief)
+        zoom = min(zoom) if isinstance(zoom, tuple) else zoom
     right = s.target is not None and f.x_m is not None and np.hypot(f.x_m - s.target[0], f.y_m - s.target[1]) < tolerance
     view = 0.4 * 0.75 * 0.127 / s.c["mag"]                       # is the target in the picture, zoomed in and sharp, when the run ends?
     shown = s.target is not None and np.hypot(s.c["stageX"] - s.target[0], s.c["stageY"] - s.target[1]) < view and s.c["mag"] >= zoom / 2 \
@@ -110,7 +118,7 @@ def table(rows, label):
           f" {np.mean(n):5.0f} /{max(n):4d} {np.mean(t):6.0f} /{max(t):4.0f} s", flush=True)
 
 
-def main(part="wires", runs=12):
+def main(part="wires", runs=12, first=0, versions="V1,V2,V2.1"):
     cal, detectors = B.parts()
     if part == "wires":
         beams = (("no astigmatism", 0, 0), ("mild", -36, 0), ("strong", 60, 90))
@@ -125,13 +133,13 @@ def main(part="wires", runs=12):
     total = defaultdict(list)
     with ProcessPoolExecutor() as pool:
         for label, d, setting in settings:
-            for version in ("V1", "V2"):
-                rows = list(pool.map(one, [(version, part, i, d, setting) for i in range(runs)]))
-                table(rows, f"{version}  {label}")
+            for version in versions.split(","):
+                rows = list(pool.map(one, [(version, part, i, d, setting, first) for i in range(runs)]))
+                table(rows, f"{version:5s}{label}")
                 total[version] += rows
     for version, rows in total.items():
-        table(rows, f"{version}  ALL")
+        table(rows, f"{version:5s}ALL")
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:2], *map(int, sys.argv[2:3]))
+    main(*sys.argv[1:2], *map(int, sys.argv[2:4]), *sys.argv[4:5])

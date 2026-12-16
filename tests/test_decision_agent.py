@@ -13,7 +13,8 @@ from compare_calibrators import AstigmaticSession  # noqa: E402
 from decision_scene import WireScene  # noqa: E402
 from sem_defect_hunt import decision_agent as D  # noqa: E402
 from sem_defect_hunt.decision_agent import BudgetedSession, BudgetExhausted, DecisionAgent, as_tiles  # noqa: E402
-from sem_defect_hunt.decision_checks import peak_verdict  # noqa: E402
+from sem_defect_hunt.decision_checks import Optics, diagnose, far_off, optics_error, peak_verdict  # noqa: E402
+from sem_defect_hunt.decision_profiles import plan_for, zoom_for  # noqa: E402
 from sem_defect_hunt.directional_alignment import DirectionalSplitCalibrator  # noqa: E402
 from sem_defect_hunt.explorer import CoarseExplorer, Waypoint  # noqa: E402
 
@@ -241,6 +242,129 @@ class Review6And7(unittest.TestCase):
         self.assertEqual(find((5e-6, 0.0, 12, 5))[0].status, D.UNCERTAIN)
         self.assertIn(find((5e-6, 0.0, 30, 1))[0].status, (D.REJECTED,))
         self.assertEqual(find(tiles=[])[0].status, D.NOT_FOUND)
+
+
+class V21(unittest.TestCase):
+    BORDER = (WireScene.EDGE, 0.0)
+
+    def test_blur_is_measured_in_um(self):
+        for z, split, diagonal in ((0, 0, 0), (20, 0, 0), (-15, 12, 0), (5, -10, 20)):
+            s = WireScene(1, None, split=split, diagonal=diagonal, focus_error=0.0)
+            s.c["focus"] += z * 1e-6
+            a = DecisionAgent(Calibrator(), Detector(s), align_at=self.BORDER)
+            a._check_optics(BudgetedSession(s, 600, 150))
+            self.assertAlmostEqual(a.optics.blur_um, s.blur_um(), delta=0.03)
+            self.assertAlmostEqual(s.c["focus"], s.surface + z * 1e-6, delta=1e-12)      # put back
+
+    def test_no_calibration_when_already_sharp(self):
+        c = Calibrator()
+        r, s, _ = find((5e-6, 0.0, 40, 40), scene=WireScene(target=(5e-6, 0.0), focus_error=0.0), calibrator=c, align_at=self.BORDER)
+        self.assertEqual((c.runs, r.status), (0, D.VERIFIED))
+        self.assertLess(r.actions, 12)
+
+    def test_calibration_when_blurred(self):
+        s, c = WireScene(target=(5e-6, 0.0), focus_error=0.0), Calibrator()
+        s.c["focus"] += 250e-6                                   # too far for two focus moves
+        r, s, _ = find((5e-6, 0.0, 40, 40), scene=s, calibrator=c, align_at=self.BORDER)
+        self.assertEqual((c.runs, r.status), (1, D.VERIFIED))
+
+    def test_useless_calibration_is_not_repeated_and_nothing_is_verified(self):
+        s, c = WireScene(target=(5e-6, 0.0), split=60.0, diagonal=90.0), Calibrator()
+        r, s, _ = find((5e-6, 0.0, 40, 40), scene=s, calibrator=c, align_at=self.BORDER)
+        self.assertEqual((c.runs, r.status, r.checks["focus"]), (1, D.UNCERTAIN, "blurred"))
+
+    def test_worse_calibration_is_undone(self):
+        s = WireScene(target=(5e-6, 0.0), focus_error=0.0, split=-36.0)
+        r, s, _ = find((5e-6, 0.0, 40, 40), scene=s, calibrator=Calibrator(focus=0.0099 + 80e-6), align_at=self.BORDER)
+        self.assertLess(s.blur_um(), 0.25)
+        self.assertFalse(r.ready)
+
+    def test_untrusted_detector_never_verifies(self):
+        r, _, _ = find((5e-6, 0.0, 40, 40), trusted=False)
+        self.assertEqual(r.status, D.UNCERTAIN)
+
+    def test_detector_is_chosen_by_task(self):
+        class DefectDetector(Detector):
+            pass
+
+        class VoidAndDefectDetector(Detector):
+            pass
+
+        old, new = DefectDetector(None), VoidAndDefectDetector(None)
+        pad = "Find the middle of a narrow crack in a gold contact pad on the MEMS sensor."
+        self.assertIs(plan_for(pad, [old, new]).detector, new)
+        self.assertFalse(plan_for(pad, [old]).trusted)
+        self.assertEqual(plan_for("Find the centre of a complete break in a wire on the fourth metal layer (M4).", [old]).task, "track-crack")
+        self.assertFalse(plan_for("Measure something else.", [old, new]).trusted)
+
+    def test_zoom_follows_the_size(self):
+        self.assertEqual(zoom_for(1e-6, (1000, 5000)), 5000)
+        self.assertEqual(zoom_for(100e-6, (1000, 5000)), 1000)
+        self.assertAlmostEqual(zoom_for(10e-6, (1000, 5000)), 2540)
+
+
+class ConstantFrames(unittest.TestCase):
+    """Reported after V2: three constant frames were called ("sharp", 2)."""
+
+    def frames(self):
+        r = np.random.default_rng(0)
+        shape = (192, 256)
+        for v in (0, 32768, 65535):
+            yield f"constant {v}", lambda v=v: np.full(shape, v, np.uint16)
+        for v in (0, 120, 255):
+            yield f"constant 8 bit {v}", lambda v=v: np.full(shape, v, np.uint8)
+        yield "one pixel", lambda: np.where(np.arange(192 * 256).reshape(shape) == 9000, 33000, 32768).astype(np.uint16)
+        yield "last bit", lambda: (32768 + r.integers(0, 2, shape)).astype(np.uint16)
+        yield "rare last bit", lambda: (32768 + (r.random(shape) < 0.02)).astype(np.uint16)
+        yield "ramp", lambda: np.broadcast_to(np.linspace(32000, 33500, 256), shape).astype(np.uint16)
+
+    def test_they_prove_nothing(self):
+        for name, make in self.frames():
+            f = [make() for _ in range(5)]
+            self.assertEqual(peak_verdict(*f[:3]), ("flat", 0), name)
+            o = optics_error(f[0], tuple(f[1:3]), tuple(f[3:]), 35.0)
+            self.assertEqual((o.directions, diagnose(o, 0.18)), (0, "no_signal"), name)
+            self.assertEqual(diagnose(far_off(f[0], tuple(f[1:3])), 0.18), "no_signal", name)
+
+
+class Diagnosis(unittest.TestCase):
+    """Defocus, astigmatism, or no target? Decides between moving the focus, calibrating and going on."""
+    BORDER = (WireScene.EDGE, 0.0)
+
+    def run_one(self, target=None, focus_um=0.0, things=(), calibrator=None, **beam):
+        s, c = WireScene(target=target, focus_error=0.0, **beam), calibrator or Calibrator()
+        s.c["focus"] += focus_um * 1e-6
+        class Empty(Detector):                                   # like the real ones: nothing found is 800 px large
+            def detect(self, frame, mag, srot_rad=0.0):
+                q, m = super().detect(frame, mag, srot_rad)
+                q.approx_span_px = q.approx_span_px if q.snr > 2 else 806.0
+                return q, m
+
+        a = DecisionAgent(c, Empty(s, *things), align_at=self.BORDER)
+        return a.find(s, TILES, 2000, 4000), s, c
+
+    def test_table(self):
+        for want, o in (("sharp", Optics(5, 5, 5, 0.05, 2)), ("defocus", Optics(40, 5, 5, 0.22, 2)), ("astigmatism", Optics(0, 40, 0, 0.22, 2)),
+                        ("unknown", Optics(5, 0, 0, 0.03, 1)), ("unknown", None), ("no_signal", Optics(0, 0, 0, float("inf"), 0))):
+            self.assertEqual(diagnose(o, 0.18), want)
+
+    def test_defocus_moves_the_focus_without_calibrating(self):
+        for z in (-110, -60, 45, 60, 110):
+            r, s, c = self.run_one((5e-6, 0.0), z, [(5e-6, 0.0, 40, 40)])
+            self.assertEqual((c.runs, r.status), (0, D.VERIFIED), z)
+            self.assertLess(s.blur_um(), 0.18)
+
+    def test_astigmatism_calibrates_once(self):
+        r, _, c = self.run_one((5e-6, 0.0), 0, [(5e-6, 0.0, 40, 40)], split=-50.0)
+        self.assertEqual((c.runs, r.status, r.checks["diagnosis"]), (1, D.UNCERTAIN, "astigmatism"))
+
+    def test_sharp_and_nothing_there_moves_on(self):
+        r, _, c = self.run_one()
+        self.assertEqual((c.runs, r.status, r.checks["diagnosis"]), (0, D.NOT_FOUND, "sharp"))
+        self.assertEqual(sum(q["do"] == "look" for q in r.trace), len(TILES))
+
+    def test_blurred_and_nothing_seen_does_not_claim_absence(self):
+        self.assertEqual(self.run_one(split=60.0, diagonal=90.0)[0].status, D.UNRESOLVED)
 
 
 class RealCalibrator(unittest.TestCase):
