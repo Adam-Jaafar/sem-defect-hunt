@@ -29,7 +29,7 @@ tests differ a lot from offline data, so sandbox-tested results are marked as su
 | Rotation fix | Ours (merged in main), Adam's copy | Same law | Keep main's |
 | Sandbox guard | Mengkun's `SandboxClient`, ours (`lab/live/safe_client.py`), Yichen's, Olivia's live client has **none** (calls start/submit directly) | | Never run Olivia's live client without a guard |
 | Score time constant | Adam 300 s (`kinematics.py` default_score); Mengkun's comment in `specimen_prep.py` also 300 s; Jie and ours 900 s | Task file: 900 s | 900 s |
-| Time budget | Adam's slides 1200 s | Task file: 600 s | 600 s |
+| Time budget | Adam's slides 1200 s (that is the **practice** budget: try-hunt-* have 1200 s wall, 420 actions, 3 attempts) | Scored hunt-* in the task file: 600 s, 150 actions, 1 attempt, t_ref 900 s. Time is wall time: idle time between requests counts, and the first write after the budget ends the run (409 budget-time) | 600 s / 150 for scored runs; do not pause to analyse during a run |
 
 ## 3. Integration branch `nj/team-latest` (local, not pushed)
 
@@ -55,6 +55,14 @@ offline twin only).
   427 s left) and the second pass reached w 14.9 nm.
 - **Engine, 96 seeds:** hybrid + rescue 70 against 67 correct for full scans, 4 fewer actions, not significant.
 - Bayesian optimisation and RL on the engine were **stopped** until the team version above is confirmed as latest.
+
+## 4b. Run rules measured by Mengkun (handover §2.6, `report/practice/README.md`)
+
+- Each operator has **2 session slots**, shared by sandbox and challenge runs; with two practice runs open, a sandbox cannot start. Keep one slot free.
+- Do not run a sandbox during a scored run on the same operator: requests slow from about 0.5 s to 1.7 s.
+- His cone-angle practice re-test run was left open (`report/practice/README.md`); on a shared operator it may hold a slot.
+- Known v2.2 limits (open): it can report "ready" on frames with charging stripes (handover §4.13, practice item 10); on cone-angle, where coating is locked, 60 Pa low vacuum does not remove the stripes (19-29 % of rows stay striped). The 19/21 above is for clean far starts in the sandbox.
+- Other advice: keep the aperture closed; on coated dark specimens use a larger spot, or BSE at 20 kV or more; refocus after moving more than 50 µm on a tilted stage; 6 of the practice problems are still untested.
 
 ## 5. Open items
 
