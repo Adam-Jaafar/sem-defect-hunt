@@ -577,8 +577,12 @@ class _Run:
         if self.task.id == "hunt-particle-find":
             if self.left() < 2:
                 return
-            self.write("verify", stageX=fx, stageY=fy, mag=fmag)
+            amag = fmag
+            if fd and float(fd) > 0:   # smoke test 17:03: right place at 400x, "target too small in the image"
+                amag = float(np.clip(p["final_px"] * 0.127 / (1024 * float(fd)), fmag, 100000.0))
+            self.write("verify", stageX=fx, stageY=fy, mag=amag)
             self.frame("verify")
+            self.log.append({"fallback_answer_mag": round(amag)})
             s.phase = "submit"
             s.submit(x=fx, y=fy)
         else:

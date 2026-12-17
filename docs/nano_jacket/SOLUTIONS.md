@@ -59,6 +59,13 @@ compares them with the settings shipped the night before.
 The final-config full round (each of 3 operators ran all 9 hunts) was 26/27 right. The one miss was particle-find: the
 4 candidates it checked were all wrong. That is why particle-find now checks up to 20 candidates.
 
+A last smoke round ran the committed config with no overrides, one run per hunt: 7/9. Both misses had found the target
+but answered with a view that was too small:
+- gap-particle saw a clear grain, held it back because it was below 15 px even at 8000x, and sent nothing;
+- particle-find answered its last resort at 400x ("target too small in the image").
+
+Both paths now answer magnified (section 3).
+
 ## 3. Notes per hunt
 
 **track-crack, track-short.**
@@ -70,6 +77,8 @@ The final-config full round (each of 3 operators ran all 9 hunts) was 26/27 righ
 
 **gap-particle.**
 - `lab/jie/grain.py` (Jie Fan) works in the gaps between comb fingers.
+- If grain.py holds back a clear sighting and sends nothing, `jie_gap` answers that sighting at 16000x. grain.py itself
+  is unchanged.
 - Each row has its running median subtracted, so only short features remain. A grain is round, so the rows above and
   below are bright too; a detector dash is one row high. `lab/jie/streaks.py` removes those dashes first.
 
@@ -82,6 +91,8 @@ against 128-153 s wall), and +180 ± 22 per run in the ENGINE.
 - Both hunts check up to 20 survey candidates. With only 4, the particle was often at survey rank 5-11, behind wire ends
   and pads (asic: the 4 first candidates were pads in both particle-find misses). With 20, no wrong particle passed the
   gates in 9 particle-find runs; the one miss found no candidate that passed.
+- When nothing passes, particle-find answers its best candidate at the magnification where that candidate spans 60 px,
+  not at 400x.
 - **Size correction.** Small particles read low: about 0.25 µm low at 5.5 µm and 0.3-0.56 µm at 4.1-4.2 µm, nothing at
   7-10 µm. Above 1150x, which means particles below about 6.3 µm, the answer is d + 1.6/d µm.
   - Fitted on server brackets: practice answers that were tried again at ×0.96 and ×1.04 to bracket the truth.
@@ -162,7 +173,7 @@ NJ_ENV_FILE=... NJ_APPROVED=hunt-pad-crack python -m lab.live.score_run --challe
 The cone network weights (`angle_net` in `live_params.json`) are a file on the team server, not in git. Without them,
 the cone policy falls back to the formula.
 
-Tests: `python -m pytest lab/tests` (190 passed).
+Tests: `python -m pytest lab/tests` (193 passed).
 
 ## 6. Who contributed what
 

@@ -15,6 +15,7 @@ The answer goes through our session's submit (the same one-answer rule and loggi
 from __future__ import annotations
 
 import json
+import re
 import math
 import time
 from typing import Any
@@ -63,6 +64,10 @@ class Throttled:
             time.sleep(dt / self.clock.get("scale", 1.0))
             ro = self.readouts()
         return self.image(), ro
+
+
+HELD_MAG = 16000.0        # a held sighting is answered here (8000x is grain.py's ceiling)
+HELD_MIN_SIGNAL = 12.0    # signal of the sighting in its last frame (grain.py's LOOK floor)
 
 
 def sync(sess: Any, th: Any) -> None:
@@ -115,10 +120,30 @@ def run(gun: Any, task: Any, rng: Any, params: dict) -> None:
         sess.submit(x=float(answer["x"]), y=float(answer["y"]))     # raises RunOver
         return {}
 
+    seen_at: list[tuple[float, float, float]] = []
+
+    def note(m: str) -> None:
+        print(m, flush=True)
+        g = re.match(r"\s*grain at \(([-\d.]+), ([-\d.]+)\) um: signal [-\d.]+, [-\d.]+, ([-\d.]+)", m)
+        if g:
+            seen_at.append((float(g[1]) * 1e-6, float(g[2]) * 1e-6, float(g[3])))
+
     sess.phase = "jie_grain"
-    grain.solve(shown, out, send, note=lambda m: print(m, flush=True))
+    grain.solve(shown, out, send, note=note)
     log.update(answer=None, repairs=session.repairs, wall_s=round(time.time() - log["t0"], 1))
     (out / "send.json").write_text(json.dumps(log, indent=1, default=str))
     sync(sess, th)
+    held = [q for q in seen_at if q[2] >= HELD_MIN_SIGNAL]
+    if held and sess.status == "running":
+        # smoke test 17:00 (soimems, (141.75, -36.10) um, signal 21/44/41): a clear grain below 15 px at 8000x was held
+        # back and nothing was sent. Answer it at HELD_MAG, in view and twice the span of 8000x.
+        x, y, z = max(held, key=lambda q: q[2])
+        shown.set(stageX=x, stageY=y, mag=HELD_MAG)
+        shown.wait(0.25)
+        shown.acquire()
+        sync(sess, th)
+        print(f"  jie grain: held sighting answered ({x * 1e6:.2f}, {y * 1e6:.2f}) um at {HELD_MAG:.0f}x, signal {z:.1f}", flush=True)
+        sess.submit(x=float(x), y=float(y))     # raises RunOver
+        return
     print("  jie grain: no answer", flush=True)
     _ = math, rng, task, params
