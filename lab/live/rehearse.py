@@ -19,6 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
+from ..gun_guard import GunGuard
 from ..policies import get_policy
 from ..session import RunOver
 from ..tasks import resolve
@@ -26,7 +27,8 @@ from .calibrate import ROOT
 from .live_session import LiveLabSession
 from .safe_client import SandboxBusy, SandboxClient, ServerDown, SessionLost
 
-SKIP = {"gtX", "gtY", "gsX", "gsY", "apX", "apY", "scX", "scY"}
+GUN = {"gtX", "gtY", "gsX", "gsY"}
+SKIP = {"apX", "apY", "scX", "scY"}          # the gun controls are applied: the scored starts misalign the gun
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -38,6 +40,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--params", default="{}", help="JSON; merged over lab/data/live_params.json unless --no-live")
     ap.add_argument("--no-live", action="store_true", help="do not start from lab/data/live_params.json")
     ap.add_argument("--quiet-s", type=float, default=120.0, help="operator free this long before we open")
+    ap.add_argument("--keep-gun", action="store_true", help="leave the gun aligned as the sandbox opens it (the old rehearsals)")
     args = ap.parse_args(argv)
     task = resolve(args.task)[0]
     live = {} if args.no_live else json.loads(
@@ -61,13 +64,17 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit(f"{task.id}: the specimen varies, give --specimen (mems, asic, soimems, metalens)")
         with client.sandbox(specimen, args.seed) as box:
             client.context = {"block": "rehearsal", "task": task.id}
-            box.set(op="set_start", **{k: v for k, v in start.items() if k not in SKIP})
+            box.set(op="set_start", **{k: v for k, v in start.items() if k not in SKIP | (GUN if args.keep_gun else set())})
             sess = LiveLabSession(box, task, out)
+            guard = GunGuard(sess)
+            print(f"  gun transmission at the start {sess.readouts().get('gunTransmission')}", flush=True)
             try:
-                policy(sess, task, np.random.default_rng(args.seed), params)
+                policy(guard, task, np.random.default_rng(args.seed), params)
             except RunOver:
                 pass
             sess.save()
+            (out / "gun.json").write_text(json.dumps(guard.gun_log, indent=1))
+            print(f"  gun {guard.gun_log}", flush=True)
     except (SandboxBusy, SessionLost, ServerDown) as exc:
         print(f"stopped: {type(exc).__name__}: {exc}", flush=True)
         if sess is not None:

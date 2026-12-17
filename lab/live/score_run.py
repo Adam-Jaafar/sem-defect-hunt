@@ -30,6 +30,7 @@ def main(argv: list[str] | None = None) -> int:
     if not (cid == args.approved == os.environ.get("NJ_APPROVED")) or not cid.startswith("hunt-"):
         print(f"refused: --challenge {cid!r}, --approved {args.approved!r}, NJ_APPROVED {os.environ.get('NJ_APPROVED')!r}")
         return 3
+    from ..gun_guard import GunGuard
     from ..policies import get_policy
     from ..session import RunOver
     from ..tasks import load_tasks
@@ -48,12 +49,14 @@ def main(argv: list[str] | None = None) -> int:
     raw = client.call("start", lambda: client._client.start(cid))
     box = Sandbox(client, raw)
     sess = ScoredLabSession(box, task, args.approved, out)
+    guard = GunGuard(sess)                   # every scored start has the gun controls at 0 and autoSource locked
     try:
-        policy(sess, task, np.random.default_rng(0), params)
+        policy(guard, task, np.random.default_rng(0), params)
     except RunOver:
         pass
     finally:
         sess.save()
+        (out / "gun.json").write_text(json.dumps(guard.gun_log, indent=1))
     print(json.dumps({"status": sess.status, "actions": sess.actions, "t": round(sess.t, 1),
                       "submission": sess.submission}, default=str, indent=1))
     return 0
