@@ -32,9 +32,13 @@ python -m lab.live.practice_run --challenge try-hunt-track-crack
 NJ_APPROVED=hunt-track-crack python -m lab.live.score_run --challenge hunt-track-crack --approved hunt-track-crack
 ```
 
+`--resume` relies on the player guide ("You can stop your script and continue the run later: start returns the same
+session again"); it was not tried on a scored run.
+
 Both use the same code (`practice_run.play()`), with the flags and parameters of the hunt from `live_params.json`.
 `score_run` refuses any id it was not given twice, blocks every request to another challenge or session, waits until
-the operator has no open session, and if the policy itself fails on a locate hunt it still sends the stage position.
+the operator has no open session, and if the policy itself fails it still answers: the stage position for a locate hunt,
+the prior for cone-angle and particle-size. A failing prelude (alignment) is logged and the policy runs without it.
 
 ## 3. Final setting per hunt and the evidence
 
@@ -49,9 +53,9 @@ ENGINE = the public simulator run offline with our own seeds (paired runs, same 
 | particle-find | defaults | right 3 of 3 (asic, unknown) | asic 39/53, soimems 28/28 |
 | particle-size | `measure_detector bse`, `final_px 60` | right 4 of 5 since BSE; the miss was metalens at 120 px | ETD fails at ~120 px; 60 px: same hits, 5-6x less spread |
 | cone-angle | angle network C, formula as fallback | right 5 of 5 (the last 2 answered by network C); the network agrees with every correct answer | 96 policy hunts: 85 vs 74 within 10 %, score +0.173 ± 0.036 |
-| track-short | `col_align` v3 at low dose (1000x, 0.3 µs), `blob_k_sigma 25` | right 4 of 4 with these settings; none before | strict 10/12 vs 0/12 |
-| track-crack | `col_align` v3 at low dose, `min_zoom_ratio 2.8` | right 2 of 6 samples with these settings; none before | strict 7/12 vs 0/12 |
-| gap-particle | `col_align` v3 + Mengkun's calibrator on the target | none so far | strict 3/12, the best variant |
+| track-short | `col_align` v3 at low dose (1000x, 0.3 µs), `blob_k_sigma 25` | right 4 of 4 with these settings; none before | strict 10/12 vs 0/12 at the live astigmatism |
+| track-crack | `col_align` v3 at low dose, `min_zoom_ratio 2.8` | right 1 of 5 samples with these settings (one more right with the shift probe, which is off); none before | strict 7/12 vs 0/12 at the live astigmatism |
+| gap-particle | `col_align` v3 + Mengkun's calibrator on the target | none so far | strict 3/12, the best variant (default engine start) |
 
 The low-dose stigmator series was the turning point for the track hunts: at 2000x and 1 µs the alignment field on the
 asic chip charges and the fit fails; at 1000x and 0.3 µs it converges in 2-3 rounds.
@@ -60,12 +64,12 @@ asic chip charges and the fit fails; at 1000x and 0.3 µs it converges in 2-3 ro
 
 - **Gun**: every start has the gun controls at 0 (transmission 0.04-0.06, frames are noise). `GunGuard` fixes it in 5
   writes and watches every frame; the gun was also rewritten mid-run once and was caught.
-- **Astigmatism**: the starts have 0.6-0.9 of stigmator error, larger than in the simulator. Without correction no
+- **Astigmatism**: the starts have about 0.5-1.0 of stigmator error, larger than in the simulator. Without correction no
   track or pad target is sharp; per-axis stigmator searches on wire fields do not see it (the image is sharpest at a
   line focus). Fixed by the focal-series alignment above.
-- **track-crack position** (open): with the alignment, 4 of 6 live samples were judged "not at the target". Not
-  explained yet; a measured image-shift correction (`stig_shift_probe_d`, off) did no harm in a live test but could not
-  act on the failing sample.
+- **track-crack position** (open): with the alignment, 4 of 5 live samples were judged "not at the target". Not
+  explained yet. A measured image-shift correction (`stig_shift_probe_d`) is **off**: in the ENGINE it cut track-short
+  from 10/12 to 4/12 strict; live it acted once (a right answer) and could not act on the failing sample.
 - **gap-particle** (open): on some samples the 0.3-0.5 µm grain is not visible at the survey magnification; on others a
   strong grain is found and judged not to be the target.
 - **Charging drift**: one track-short sample drifts 0.6 µm; the answer there can be 0.5 µm off.
