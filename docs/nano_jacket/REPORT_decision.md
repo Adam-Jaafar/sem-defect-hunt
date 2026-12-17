@@ -4,6 +4,8 @@ Yilong, decision module · 16 December 2026 · branch `nj/integration-v1`
 
 **Summary.** Every one of the 9 hunt types now has a complete decision flow that runs end to end in the sandbox, and four approaches to the decision problem (rule-based state machine, Bayesian optimisation, reinforcement learning, LLM) have each been tried or assessed. All evidence below comes from sandbox sessions, the public simulator in engine mode, or the offline proxy. **No scored challenge was started and nothing was submitted**, so the hit rate on real defects is still unknown.
 
+Overview page: `docs/nano_jacket/progress_and_replay.html` (one self-contained file, 14 MB; download and open it in a browser). It lists each request and what was done, the engine results of §2.7, and a frame-by-frame replay of four sandbox rehearsals.
+
 Code: `lab/policies/` (one policy per hunt family), `lab/recog/` (detectors and estimators), `src/sem_defect_hunt/reffree_detector.py` (adapter for `agent.py`). Tests: `lab/tests/` (set `SEM_CHALLENGES` to a saved copy of `GET /v1/challenges`; it is not in git).
 
 ## 1. Complete flows for the 9 hunt types
