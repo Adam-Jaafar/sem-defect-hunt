@@ -130,13 +130,57 @@ Two fixes followed, both checked on the same synthetic set and on the unit tests
 
 **Limits.** The defect appearance is our own model (uniform disc, line or box, 1 px blur, the frame's own noise), not the engine's or a real defect's, so these numbers are an upper bound and a sanity check. Bridges stay weak on seed 11, where the wire-to-gap contrast is half that of seed 7. Particles of 3 µm are below what the 150x survey resolves.
 
+### 2.7 Cone-angle: fewer frames per hunt (in-episode search)
+
+The cone flow of §2.4 scans fixed grids. Three options in `lab/policies/nj_cone.py`, all off by default:
+
+- `adaptive_search`: refocus, the 1D stigmator scans and the 30000x fine stage climb from the centre instead of scanning the grid: frames at k = 0, −1, +1, one step past the best end while it improves, then a 3-point parabola. The first coarse focus scan stays a full grid, because it has to see both focal lines.
+- `adaptive_fine=False` ("hybrid"): the climb at 5000x only; the 30000x fine stage keeps its full grid.
+- `rescue`: when the area gives no answer (no usable frame, or still blurred) and at least 70 actions and 250 s are left, the area is measured once more on full grids instead of submitting the prior.
+
+**Sandbox, 4 seeds, unscored, no submit** (full grid in the afternoon, adaptive in the evening, so wall times are not comparable):
+
+| Seed | Full grid: actions / wall / readings | Adaptive: actions / wall / readings |
+|---|---|---|
+| 202 | 69 / 311 s / 2.3-2.5° | 46 / 234 s / 2.7-3.0° |
+| 23 | 65 / 330 s / 3.1-3.3° | 42 / 179 s / blurred, prior 7° |
+| 101 | 60 / 452 s / 2.1-2.4° | 42 / 314 s / 2.35-2.56° |
+| 404 | 65 / 531 s / 2.1-2.3° | 39 / 175 s / 2.05-2.3° |
+
+The sandbox has no known answer, so this only shows the frame saving and one failure: on seed 23 the 5000x stigY contrast is flat near its optimum and the climb stopped at 0.047, where the full grid went on to 0.2.
+
+**Public simulator engine, 48 of our own seeds (9001-9048), true angle from the page (ENGINE, one GPU).** The survey step is replaced by the true area position, because the engine's metalens layout differs from the sandbox's; everything after it is the policy as it runs in the sandbox. Correct means within the 10 % tolerance. Score proxy = q · exp(−simulated time / 900 s), q = 1 − 0.5 · error / tolerance, 0 when wrong; the charge term is left out.
+
+| Mode | Correct | Prior submitted | Median error | Actions (mean) | Simulated time (mean) | Residual astigmatism (median) | Score proxy |
+|---|---|---|---|---|---|---|---|
+| Full grid | 35 / 48 | 5 | 5.4 % | 66.1 | 107 s | 0.013 | 0.527 |
+| Adaptive | 33 / 48 | 6 | 5.9 % | 46.8 | 72 s | 0.019 | 0.505 |
+| Hybrid | 35 / 48 | 7 | 4.3 % | 56.0 | 89 s | 0.014 | 0.548 |
+| Full grid + rescue | 36 / 48 | 2 | 5.4 % | 72.0 | 117 s | 0.013 | 0.538 |
+| Hybrid + rescue | 37 / 48 | 3 | 4.3 % | 64.3 | 104 s | 0.013 | 0.570 |
+
+Paired on the same seeds, hybrid minus full grid: score proxy +0.020 ± 0.046 (1 standard error), 10 actions and 18 s fewer. Adaptive minus full grid: −0.023 ± 0.052, 19 actions fewer. Hybrid with rescue minus full grid: +0.042 ± 0.041, right on 3 seeds where the full grid was wrong and wrong on 1 where it was right, 1.8 actions fewer on average. Within one standard error, so not yet a reason to change the default; a check on 48 further seeds (full grid against hybrid with rescue) is running.
+
+Takeaways:
+
+- **Hybrid ties the full grid with fewer actions; the difference in score is within noise.** The full adaptive search also saves frames at 30000x, and that costs precision: seeds 9018, 9020 and 9022 were right with the full grid and read high with adaptive (more residual blur); hybrid gets all three back.
+- **The 5000x stigmator climb can stop early where the contrast curve is flat** (engine 9023, 9024; sandbox seed 23): residual astigmatism 0.14-0.18 instead of about 0.01, then no usable 30000x frame. These runs end with more than half the budget left. Rescue measured the area again on 5 (full grid) and 7 (hybrid) of the 48 seeds and turned 1 and 2 of them into right answers (9002; 9023 and 9024), at up to 126 actions and 216 s simulated time per run. On 3 control seeds that answered the first time it changed nothing (same answer, same actions: the engine is deterministic). Caveat for the sandbox: rescue needs 250 s left by the larger of the policy and wall clocks, and with the afternoon's 4-5 s per frame a first pass may already have used more than that.
+- **Most remaining errors come from the estimator, not from the search.** Of the full grid's 13 wrong answers, 8 had a measured value, all 10-24 % too high. Over all answered runs the reading is 5 % high on average, 14 % at 4-5° and 3 % above 9°, and the error grows with the residual blur (correlation 0.61 with the fall width in excess of what the true angle predicts). On the engine the narrowest fall width alone, θ ≈ 0.177 · w_min [nm] − 0.17°, is right on 38 of 48 seeds in leave-one-out against 35 of 48 for the current estimator, for both the full grid and hybrid. **Not adopted:** the slope is a calibration of the engine's beam model, and the sandbox readings so far are 2-3°, below the 4-10° clip of the answer, so whether it carries over is unknown.
+
+**Limits.** One specimen (metalens) and one beam setting; the engine matches the sandbox on the laws we checked (§5, question 1), not on everything. 48 seeds give about ±6 % on a correct rate. No scored run. Scripts: `gpu_test/` on the shared server (engine harness, not in git).
+
+### 2.8 Stigmator once per column (suggested by Mengkun)
+
+Astigmatism is a property of the column, so it does not change between candidates of the same run. `stig_once` (`lab/policies/nj_fsm.py`, off by default) reuses the first stigmator scan for later candidates instead of scanning again; a unit test covers it. Not measured: on the offline proxy no run reached a second candidate, and the sandbox runs so far checked one.
+
 ## 3. Four approaches to the decision problem
 
 | Approach | What was done | Result | Limits |
 |---|---|---|---|
 | Rule-based state machine | Used as the policy (section 1) | Runs every hunt type in 6-83 actions | Thresholds from few defect-free seeds; hit rate unknown |
 | Bayesian optimisation (optuna, tree-structured Parzen estimator) | Tuned the policy's parameters on the offline proxy, training and validation seeds kept apart | 47-100 % of seeds solved per task on the proxy (fig. 8) | The proxy's layouts and image look differ from the competition; these numbers do not predict live scores; live parameters come from sandbox frames instead |
-| Reinforcement learning | Not tried | | A judgement, not an experimental result: the sandbox is too slow for the episodes it needs (one per operator, about 1.3 s per frame), and the proxy is not faithful. The team's earlier RL baseline was not reproduced |
+| In-episode search (a Bayesian-optimisation-like climb inside one hunt) | Cone-angle refocus and stigmator scans climb instead of scanning grids; checked in the sandbox (4 seeds) and on the engine (48 seeds) | Hybrid: same correct rate as the full grid with 10 fewer actions (§2.7) | Gain in score within noise; engine is not the competition |
+| Reinforcement learning | Not tried | | A judgement, not an experimental result. The sandbox is too slow (one per operator, about 1.3 s per frame) and the proxy is not faithful. The engine on one GPU now runs a cone-angle episode in about 2.5 minutes, 6 at a time (§4), which is enough to compare policy variants on 48 seeds within an hour (§2.7) but still far from the thousands of episodes RL needs. The team's earlier RL baseline was not reproduced |
 | LLM in the control loop | Not tried; used offline to review frames and logs | | Also a judgement: latency of seconds per step and non-deterministic choices. Not measured |
 
 ![Bayesian optimisation on the offline proxy](figures/fig8_bo_offline.png)
@@ -145,7 +189,7 @@ Two fixes followed, both checked on the same synthetic set and on the unit tests
 
 - **Rule-based policy.** Expected to finish every hunt inside the budget with few false alarms. Whether it finds and confirms real defects is unknown until a scored run.
 - **Bayesian optimisation.** The most likely route to further gains, because the policy is a few dozen parameters. Gains measured on the offline proxy may not carry over to the competition.
-- **Reinforcement learning.** Unlikely to beat the rule policy reliably in the time left. Worth trying only with a fast and faithful environment.
+- **Reinforcement learning.** Unlikely to beat the rule policy reliably in the time left. The engine on a GPU is fast enough to compare a few variants (§2.7), not to train a policy from scratch.
 - **LLM.** Best used offline (reviewing frames, logs and failures), not for real-time control.
 
 The bottleneck for the last three is the environment, not the method:
@@ -153,12 +197,12 @@ The bottleneck for the last three is the environment, not the method:
 | Environment | Faithful to the competition | Fast | Current use |
 |---|---|---|---|
 | Sandbox on the competition server | Yes | No (one per operator, about 1.3 s per frame) | Rehearsals and parameter checks |
-| Public simulator, engine mode, run offline | Matches on the 6 laws checked (§5, question 1), not proven for the rest | No on our CPU harness (about 76 s per 1024x768 frame) | Detector and estimator tests only |
+| Public simulator, engine mode, run offline | Matches on the 6 laws checked (§5, question 1), not proven for the rest | On one GPU: 0.5-0.9 s per 1024x768 frame, about 100 times our CPU harness (76 s); a cone-angle episode in about 2.5 minutes, 6 at a time. Same picture as on the CPU (correlation 0.99 after a 3-pixel smoothing; the noise differs) | Detector and estimator tests; policy comparison on 48 seeds (§2.7) |
 | Offline proxy | No | Yes | Bayesian optimisation and policy comparison |
 
 ## 5. Questions for the team
 
-1. **Tune the policy on the public simulator engine?** It matches the sandbox on every law checked, but on our CPU harness it is slow. Mengkun suggested comparing the two first; I ran the engine offline on our own seeds (no sandbox time, network requests refused and logged) and compared laws, not per-seed values:
+1. **Tune the policy on the public simulator engine?** It matches the sandbox on every law checked, and on one GPU it is now fast enough. Mengkun suggested comparing the two first; I ran the engine offline on our own seeds (no sandbox time, network requests refused and logged) and compared laws, not per-seed values:
 
    | Law | ENGINE | Sandbox | Verdict |
    |---|---|---|---|
@@ -171,7 +215,7 @@ The bottleneck for the last three is the environment, not the method:
 
    Not compared: charging on asic, detector noise and the server's timing. Results: `lab_scratch/engine_fidelity/` on the shared server, not in git.
 
-   So the engine is a fair place to tune policy parameters, but not a fast one: about 76 s per frame per 8-core slot, so one cone-angle episode of about 65 frames takes about 80 minutes. Reinforcement learning is out of reach in the time left. Bayesian optimisation of 2-3 parameters with about 20 episodes on 6 slots would take several hours; a GPU might be faster, not tested. Before that: is this use allowed by the organisers, and is a gain there worth the CPU time with the time left? Parameters tuned there may still not transfer.
+   So the engine is a fair place to compare policy variants. On our CPU harness it was too slow (about 76 s per frame, 80 minutes per cone-angle episode); on one GPU it takes 0.5-0.9 s per frame, so 48 seeds of one variant take about 20 minutes on 6 slots. The first use is §2.7. Open: is this use allowed by the organisers? Parameters tuned there may still not transfer, and the cone estimator reads differently there (§2.7).
 2. **Test coating, low voltage and low vacuum in our flows?** In the challenge definitions coating is locked only in cone-angle, and voltage and vacuum are locked in none. This could reduce charging on asic. It has not been tested in our flows. For cone-angle a lower voltage would need a new estimator calibration.
 3. **Scored run.** Which hunt to start first, and when. Nothing is started without an explicit go.
 4. **Merge.** Pull request #7 (this branch into main) is open. It adds new files only and merged cleanly with main at dd09ebb in a local check, with all tests passing.
@@ -202,6 +246,6 @@ Two observations on V2.1 (cd3f92d), for Jie to judge: its final check calls a fr
 
 The detector choice matters only under strong astigmatism: there `RefFreeDetector` (either threshold) still finds the target in 9 of 9 runs, and `DefectDetector` in 0 or 1. With no or mild astigmatism both detectors give the same counts. V3 confirms nothing while it judges the beam still astigmatic, which is stricter than V1 and is a reasonable rule for a 1-attempt hunt. Takeaways, for Mengkun and Jie to judge:
 
-- **v2.2 under mild astigmatism (0 / 9): an integration gap, plus a WireScene artefact.** Not the stigmator scale: with WireScene at v2.2's 150 µm per unit the table is unchanged. (1) V3 aligns each calibrator at its entry in `decision_profiles.ALIGN_MAG`, which lists only ColumnCalibrator and DirectionalSplitCalibrator, so v2.2 runs at the search magnification (4500x here). v2.2 skips its stigmator stage below `STIG_MIN_MAG = 5000` and still reports ready, so V3's 5000x check sees the astigmatism (median blur 0.26 µm against V3's 0.18 µm limit; ColumnCalibrator leaves 0.09 µm). This would happen in the sandbox too, for any hunt searched below 5000x through V3. (2) WireScene's astigmatic blur follows θ = +φ/2 at 400 µm per unit, the old offline simulator's law, while the sandbox and the engine follow θ = 90° − φ/2 at 150 µm per unit (§2.5, §5 question 1). v2.2 is built on the sandbox law, so its line-focus walk goes the wrong way in WireScene. Aligned at 5000x, v2.2 confirms 1 / 9; also given WireScene's own law, 6-7 / 9. Suggestions only: an `ALIGN_MAG` entry of at least 5000x for PreparedCalibrator (Jie); v2.2 answering "hold" rather than "ready" when the caller's magnification switches its stigmator stage off (Mengkun); WireScene on the sandbox law, so offline benchmarks of v2.2 mean something. Scripts and tables: `lab_scratch/v22_diag/` on the shared server.
+- **v2.2 under mild astigmatism (0 / 9): an integration gap, plus a WireScene artefact.** Not the stigmator scale: with WireScene at v2.2's 150 µm per unit the table is unchanged. (1) V3 aligns each calibrator at its entry in `decision_profiles.ALIGN_MAG`, which lists only ColumnCalibrator and DirectionalSplitCalibrator, so v2.2 runs at the search magnification (4500x here). v2.2 skips its stigmator stage below `STIG_MIN_MAG = 5000` and still reports ready, so V3's 5000x check sees the astigmatism (median blur 0.26 µm against V3's 0.18 µm limit; ColumnCalibrator leaves 0.09 µm). This would happen in the sandbox too, for any hunt searched below 5000x through V3. (2) WireScene's astigmatic blur follows θ = +φ/2 at 400 µm per unit, the old offline simulator's law, while the sandbox and the engine follow θ = 90° − φ/2 at 150 µm per unit (§2.5, §5 question 1). v2.2 is built on the sandbox law, so its line-focus walk goes the wrong way in WireScene. Aligned at 5000x, v2.2 confirms 1 / 9; also given WireScene's own law, 6-7 / 9. Suggestions only: an `ALIGN_MAG` entry of at least 5000x for PreparedCalibrator (Jie); v2.2 answering "hold" rather than "ready" when the caller's magnification switches its stigmator stage off (Mengkun); WireScene on the sandbox law, so offline benchmarks of v2.2 mean something. Scripts and tables: `lab_scratch/v22_diag/` on the shared server. Jie's V3.1 (`jie-hackathon3` at 8c0be51, offline only) adds `ALIGN_MAG` entries of 5000x for PreparedCalibrator and CoarseToFineCalibrator.
 - **Strong astigmatism.** No calibrator brings the beam close enough for V3 to confirm. In the sandbox our own flows run their own focus and stigmator scans before detecting (§1; for the strongest case, cone-angle, §2.4).
 - **Time.** All rows take 13 to 23 s of simulated time and at most 68 actions, well inside the 600 s and 150 action budget.
