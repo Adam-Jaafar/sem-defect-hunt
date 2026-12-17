@@ -109,11 +109,11 @@
    "box_x_margin_um": 8.0
   },
   "comb": "find_combs (helper f9cf3f2) on a 250x overview at (0,0) after the pre-focus; the 1650x survey and the 2500x second pass tile only the comb boxes. Request 06: boxes contain every finger tile of s731, s7, s11.",
-  "policy_note": "Jie Fan's grain/column chain (lab/jie, 088844a); practice evidence 17 Dec"
+  "policy_note": "Jie Fan's grain/column chain (lab/jie, 088844a): it sets its own beam and survey, so the params and the comb note below are not used by jie_gap. Live practice 8/8; ENGINE 19/20 vs 7/20."
  },
  "hunt-particle-find": {
   "policy": "nj_particle",
-  "note": "Fable REPORT 4.1: specimen varies (practice: find on asic, size on soimems; 5.6 um particle). Specimen from the (0,0) overview picks the mask (mems only); survey bse 150x 3x3; size measured in the start detector (etd). Size range: engine particle_d uniform 5-10 um (practice 5.6 um): verify 4-16 um, survey 3-20 um, candidates nearest 7.5 um first.",
+  "note": "Fable REPORT 4.1: specimen varies (practice: find on asic, size on soimems; 5.6 um particle). Specimen from the (0,0) overview picks the mask (mems only); survey bse 150x 3x3; size measured with the backscattered-electron detector (measure_detector). Size range: engine particle_d uniform 5-10 um (practice 5.6 um): verify 4-16 um, survey 3-20 um, candidates nearest 7.5 um first.",
   "params": {
    "survey_mag": 150.0,
    "survey_points_um": "0,0;-300,-400;0,-400;300,-400;-300,0;300,0;-300,400;0,400;300,400",
@@ -127,15 +127,17 @@
    "survey_d_min_um": 3.0,
    "survey_d_max_um": 20.0,
    "order": "expect",
-   "d_expect_um": 7.5
+   "d_expect_um": 7.5,
+   "max_candidates": 20
   },
   "flags": {
    "coat": "c"
-  }
+  },
+  "note_17dec": "17 Dec: coat; max_candidates 20 (asic: the 4 first candidates were pads in both misses)."
  },
  "hunt-particle-size": {
   "policy": "nj_particle",
-  "note": "Fable REPORT 4.1: specimen varies (practice: find on asic, size on soimems; 5.6 um particle). Specimen from the (0,0) overview picks the mask (mems only); survey bse 150x 3x3; size measured in the start detector (etd). Size range: engine particle_d uniform 5-10 um (practice 5.6 um): verify 4-16 um, survey 3-20 um, candidates nearest 7.5 um first.",
+  "note": "Fable REPORT 4.1: specimen varies (practice: find on asic, size on soimems; 5.6 um particle). Specimen from the (0,0) overview picks the mask (mems only); survey bse 150x 3x3; size measured with the backscattered-electron detector (measure_detector). Size range: engine particle_d uniform 5-10 um (practice 5.6 um): verify 4-16 um, survey 3-20 um, candidates nearest 7.5 um first.",
   "params": {
    "survey_mag": 150.0,
    "survey_points_um": "0,0;-300,-400;0,-400;300,-400;-300,0;300,0;-300,400;0,400;300,400",
@@ -155,7 +157,8 @@
    "measure_frames": 1,
    "size_k_um2": 1.6,
    "size_corr_above_mag": 1150
-  }
+  },
+  "note_17dec": "17 Dec: max_candidates 20 (the particle was at survey rank 5-11 behind pads and wire ends), d_min_um 3.5, measure_frames 1, size correction d + 1.6/d um above 1150x (small particles read low). Live practice: 14/15 at the practice beam, 15/17 at the emulated scored beam (5500 V, spot 5)."
  },
  "hunt-patch-etched": {
   "policy": "nj_fsm",
@@ -193,14 +196,15 @@
  },
  "_metalens": "metalens hunts keep the start voltage and spot (the only accepted answer, Olivia, was at them), contrast 40 / brightness 0 and the levelling rule; revise after request 05.",
  "hunt-cone-angle": {
-  "policy": "nj_cone",
-  "provisional": "cone_angle (helper, engine 12 seeds: 10.4 % RMS, 9/12 within 10 %); request 05 s731 at 30000x reads a flat 3.1 deg, so the sandbox lattice is measurable. Rehearsals s7/s11 saw no lattice: focus (>= 15 um from wd - 84 at wd 0.0114) and a stale 60000x here; now lattice-contrast brackets 5000x +-60 um, 30000x +-8 um, gate 0.3, else the 7 deg prior.",
+  "policy": "nj_cone_jie",
   "params": {
    "survey_mag": 150.0,
    "measure_mag": 30000.0,
    "measure_frames": 3,
    "pre_focus": false,
-   "angle_net": "/storage/yilongdai/nj_angle_net/C/best.pt"
-  }
+   "angle_net": "/home/yilongdai/nano_jacket/data/angle_net_C.onnx",
+   "net_rule": "nj"
+  },
+  "note": "17 Dec: Jie Fan's cone v2 (nj_cone_jie) with our network rule first (net_rule nj: angle network C, ONNX, accepted at mean log sigma <= -1.0 inside 4-10 deg; else Jie's wide-angle estimate above 10 deg; else the formula). Live practice 8/8 (6.35-12.37 deg, 6 above 10 deg); ENGINE Study 9: 4-10 deg 40/40 (+5.0 +- 1.3 vs nj_cone), 10-16 deg 11/20 vs 5/20. nj_cone clipped every answer to 4-10 deg."
  }
 }

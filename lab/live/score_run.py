@@ -38,6 +38,28 @@ def fallback_value(cid: str, params: dict) -> float | None:
     return None
 
 
+def last_resort(sess, task, cid: str, params: dict) -> None:
+    """Answer a run that has none: the stage position for a locate task, the prior for a measure task. A scored run
+    never stays open until 600 s (no answer scores 0 and holds the operator). Never raises; give_up is never sent."""
+    from ..session import RunOver  # noqa: PLC0415
+
+    if sess is None or sess.submission is not None:
+        return
+    if sess.status != "running":
+        print(f"  no answer at status {sess.status!r}: last-resort answer", flush=True)
+        sess.status = "running"                   # a local stop only; the server still has the run open
+    try:
+        if task.answer == "locate":
+            c = sess.get()
+            sess.submit(x=float(c["stageX"]), y=float(c["stageY"]))
+        elif fallback_value(cid, params) is not None:
+            sess.submit(value=fallback_value(cid, params))
+    except RunOver:
+        pass
+    except Exception as exc:  # noqa: BLE001  (the server may refuse it: over budget or closed)
+        print(f"  last-resort answer failed: {type(exc).__name__}: {exc}", flush=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     from .practice_run import add_flag_args
 
@@ -101,15 +123,7 @@ def main(argv: list[str] | None = None) -> int:
         except Exception as exc:  # noqa: BLE001  (a policy bug must not leave a locate run without an answer)
             (out / "policy_error.txt").write_text(traceback.format_exc())
             print(f"  policy error {type(exc).__name__}: {exc}", flush=True)
-            if sess.submission is None and sess.status == "running":
-                try:
-                    if task.answer == "locate":
-                        c = sess.get()
-                        sess.submit(x=float(c["stageX"]), y=float(c["stageY"]))
-                    elif fallback_value(cid, params) is not None:
-                        sess.submit(value=fallback_value(cid, params))
-                except RunOver:
-                    pass
+        last_resort(sess, task, cid, params)      # after a crash, a give-up or a normal return without an answer
     except (SandboxBusy, SessionLost, ServerDown, Blocked) as exc:
         print(f"stopped: {type(exc).__name__}: {exc}", flush=True)
         if raw is not None and (sess is None or sess.submission is None):

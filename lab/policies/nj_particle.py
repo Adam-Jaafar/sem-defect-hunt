@@ -72,7 +72,7 @@ DEFAULTS: dict[str, Any] = {
     "size_corr_above_mag": 0.0,   # verdicts): the outline reads 0.25 um small at 5.5 um, 0.4 um at 4.2 um (k ~ 1.6),
                                   # within 1 % at 7-10 um (final mag <= 1150x); the engine reads -2.5 % above 1150x.
                                   # 0 mag: every measured size. Never applied to the d_expect default.
-    "remeasure": "",              # particle-size: "jie" = after the answer is found, measure it again with Jie Fan's
+    "hunt_hv": None, "hunt_spot": None, "remeasure": "",              # particle-size: "jie" = after the answer is found, measure it again with Jie Fan's
                                   # lab/jie/size.py (BEAM hv 5500 spot 5, particle ~170 px, contrast lowered until the rim is
                                   # not white, own focus series); its value is sent when its edge checks pass, else the
                                   # first value (with the size correction). "" = off
@@ -338,6 +338,10 @@ class _Run:
             first["focus"] = float(self.s.readouts()["stage"]["wd"]) + p["focus_offset_um"] * 1e-6
         if p["stig_prior"]:
             first.update(stigX=p["stig_prior_x"], stigY=p["stig_prior_y"])
+        if p["hunt_hv"] is not None:   # practice emulation of the scored start beam (hunt-particle-size: 5500 V, spot 5)
+            first["hv"] = float(p["hunt_hv"])
+        if p["hunt_spot"] is not None:
+            first["spot"] = int(p["hunt_spot"])
         if p["survey_detector"] == "start":
             del first["detector"]
         else:

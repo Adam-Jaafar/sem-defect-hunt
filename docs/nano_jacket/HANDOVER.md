@@ -1,5 +1,7 @@
 # Nano_jacket handover: the hunt pipeline (Yilong Dai), 17 December 2026
 
+> **Final settings (17 December, 17:00): see [SOLUTIONS.md](SOLUTIONS.md).** Sections 1-5 below describe the night settings of 06:45.
+
 Short note as requested by Mengkun: what this part does, the policy, how to call it, the test results, the failures seen
 and what is still open. Branch `nj/integration-v1` (PR #7). No keys or `.env` files are in this branch.
 

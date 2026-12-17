@@ -31,6 +31,8 @@ from .nj_fsm import _Run as FsmRun
 DEFAULTS: dict[str, Any] = {
     **FSM_DEFAULTS,
     "angle_net": "",
+    "net_rule": "",               # "nj": nj_cone's network rule, tried before the wide branch (else Jie's v2 gate)
+    "angle_net_max_logsig": -1.0,  # net_rule "nj": accept the network at mean log sigma <= this
     "detect_mode": "reffree",
     "survey_mag": 150.0,           # the whole lens and the test area in one frame (request 05)
     "survey_points_um": "0,0",
@@ -516,6 +518,10 @@ class _Run(FsmRun):
         self.log.append({"cone_values_rad": [round(x, 4) for x in vals], "w_min_nm": round(wmin * 1e9, 1),
                          "ok_frames": len(ok), "answer_rad": round(v, 4)})
         from ..recog.cone_review_jie import predict_if_sharp, wide_estimate
+        if p.get("net_rule") == "nj" and p.get("angle_net") and self.time_left() >= 30:
+            net = self._net_nj(None, p)   # None when the network declines
+            if net is not None:
+                return net
         if v > hi and not p.get("answer_w_coef"):
             guess = wide_estimate(vals, wmin * 1e9, pm, self._net_frames, p, self.log, self.time_left())
             if guess is not None:
@@ -529,7 +535,37 @@ class _Run(FsmRun):
         if p.get("angle_net") and self.time_left() < 30:
             self.log.append({"network": "formula only, time reserve"})
             return v
+        if p.get("net_rule") == "nj":
+            return v   # the network declined above
         return predict_if_sharp(v, self._net_frames, p, self.log)
+
+    def _net_nj(self, formula: float, p: dict) -> float:
+        """nj_cone's rule (net_rule "nj"): the network angle when its mean log sigma <= angle_net_max_logsig and it lies in
+        clip_deg, else the formula. Live 15:36: v2's stricter gate (log sigma <= -1.5) answered the formula 6.14 deg (wrong)
+        over the network's 6.93 deg at log sigma -1.47. Never raises."""
+        path = p.get("angle_net")
+        if not path:
+            return formula
+        frames = [img for img, _w, _per in self._net_frames[-12:] if getattr(img, "shape", None) == (768, 1024)]
+        frames = [f if f.dtype == np.uint8 else (np.asarray(f) // 257).astype(np.uint8) for f in frames]
+        if len(frames) < 3:
+            self.log.append({"network": "nj rule: too few frames", "n": len(frames)})
+            return formula
+        try:
+            from ..recog.cone_net_onnx import estimate  # noqa: PLC0415
+
+            v, sigma, n, spread = estimate(str(path), frames)
+        except Exception as exc:  # noqa: BLE001  (the network must never cost the answer)
+            self.log.append({"network": "unavailable", "error": type(exc).__name__})
+            return formula
+        lo, hi = (math.radians(float(x)) for x in str(p["clip_deg"]).split(","))
+        use = (math.isfinite(v) and math.isfinite(sigma) and sigma <= float(p.get("angle_net_max_logsig", -1.0))
+               and lo <= v <= hi)
+        self.log.append({"network": "nj rule", "used": "net" if use else "formula", "formula_rad": formula,
+                         "angle_rad": float(v) if math.isfinite(v) else None,
+                         "mean_log_sigma": float(sigma) if math.isfinite(sigma) else None, "n": int(n),
+                         "spread": float(spread) if math.isfinite(spread) else None})
+        return float(v) if use else formula
 
     def _score_w(self, img: np.ndarray, px: float) -> float:
         """w1090 [m] of an ok cone_angle frame (kept for the answer), else nan."""
@@ -547,7 +583,10 @@ class _Run(FsmRun):
             if (self.p.get("angle_net") and ro.get("mag", self.c.get("mag")) == 30000
                     and ro.get("detector", self.c.get("detector")) == "bse"
                     and ro.get("hv", self.c.get("hv")) == 5500 and ro.get("spot", self.c.get("spot")) == 5
-                    and ro.get("charging") is False):
+                    and (ro.get("charging") is False or self.p.get("net_rule") == "nj")):
+                # net_rule "nj": no charging gate, as nj_cone (live 5/5) and ENGINE Study 9 (40/40 at 4-10 deg, gate off).
+                # Live practice never reported charging here (8/8 passed); a charging scored sample would otherwise
+                # starve the network and fall back to the formula (Study 8 arm B: 24/40).
                 self._net_frames.append((img.copy(),float(wv),period))
             return float(wv)
         return float("nan")

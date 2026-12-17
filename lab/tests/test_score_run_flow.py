@@ -100,5 +100,21 @@ class TestScoreRunFlow(unittest.TestCase):
         self.assertEqual((rc, sent), (1, [("GET", "/v1/challenges")]))
 
 
+    def test_no_answer_after_a_normal_return_is_answered(self):   # review 16:20 I1: jie_gap "no answer" etc.
+        rc, sent, tmp = self.run_main(play=lambda *a, **kw: None)
+        self.assertEqual(rc, 0)
+        self.assertEqual(sent[-1], ("POST", "/v1/sessions/s1/submit"))
+        self.assertEqual(FakeRaw.last.submitted, [{"x": 1e-6, "y": -2e-6}])
+
+    def test_a_policy_give_up_is_answered_and_never_sent(self):
+        def gives_up(flags, task, policy, params, sess, *a, **kw):
+            sess.give_up()
+        rc, sent, _ = self.run_main(play=gives_up)
+        self.assertEqual(rc, 0)
+        self.assertEqual(FakeRaw.last.submitted, [{"x": 1e-6, "y": -2e-6}])
+        self.assertFalse(any("give" in path for _, path in sent))
+        self.assertEqual(sum(path.endswith("/submit") for _, path in sent), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
