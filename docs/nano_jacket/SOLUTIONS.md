@@ -51,7 +51,7 @@ compares them with the settings shipped the night before.
 | gap-particle | `jie_gap` (Jie Fan's grain chain) | 8/8, 7 distinct (old setting: never right) | 19/20, q 0.91, vs 7/20; +635 ± 64 |
 | pad-crack | `nj_fsm`, coat only | 6/6, 5 distinct | +180 ± 22 per run, W/L 20/0 |
 | particle-find | `nj_particle`, coat, `max_candidates 20` | 20 candidates at the emulated scored beam: 8/9; 4 candidates: 9/11 (both misses on asic, 4 pads checked) | coat 54/60 vs 35/60 |
-| particle-size | `nj_particle`, BSE, `final_px 60`, `max_candidates 20`, `d_min_um 3.5`, `measure_frames 1`, size correction (section 3) | practice beam 14/15 (~14 distinct); emulated scored beam 15/17 | 58/60 |
+| particle-size | `nj_particle`, BSE, `final_px 60`, `max_candidates 20`, `d_min_um 3.5`, `measure_frames 1`, size correction (section 3) | practice beam 14/15 (~14 distinct); emulated scored beam 15/17 | 5-10 µm: 58/60; 3.5-6.5 µm at the scored beam: 45/60 vs 26/60 uncorrected, +259 ± 55 |
 | patch-etched | `nj_fsm`, defaults | 7/7 today; 10/11 with 16 December (11 distinct) | 19/20 (coat: no clear gain, +22 ± 45) |
 | patch-unetched | `nj_square`, coat | 6/6, 5 distinct | 20/20; +30 ± 9 |
 | cone-angle | `nj_cone_jie` with `net_rule "nj"`: our network first, Jie Fan's wide-angle estimate when it declines | 8/8 (6.35-12.37°, 6 of them above 10°); old `nj_cone`: 5/5, all 4.2-7.0°, and it clips at 10° | 4-10°: 40/40, q 0.97, +5.0 ± 1.3 vs `nj_cone` (network used on all 40); 10-16°: 11/20 vs 5/20, +209 ± 70 |
@@ -94,6 +94,9 @@ against 128-153 s wall), and +180 ± 22 per run in the ENGINE.
     about 4 % (6.00 → 6.26 µm and 4.32 → 4.69 µm), while three other small particles needed the correction. Single
     readings scatter by about ±0.2 µm. Other rules (k 1.0-1.4, a constant 0.23 µm, a gate at 1300x or 1500x) score
     within noise of this one on the same runs. Without any correction it scores clearly worse.
+  - ENGINE at the scored beam, 3.5-6.5 µm, 60 paired seeds (Study 9): this rule 45/60. The alternatives score lower:
+    a gate at 1500x 39/60, a constant 0.23 µm at 1500x 41/60, and no correction 26/60. Between 1150x and 1500x
+    (5.1-6.5 µm) it is 30/31 against 24/31 uncorrected.
 
 **patch-etched.** `nj_fsm` finds the patch on the metalens with the lens patch finder (`lab/recog`), zooms onto it and
 answers its centre. The coat brought no clear gain, so the hunt runs uncoated.
@@ -135,6 +138,8 @@ width is taken along the fast scan axis only, since charging shears the slow axi
   models the effect. It does not model particles below 5 µm, or the server's sharpness at the practice beam.
 - **Resume.** A lost connection is continued with `--resume` (start returns the open run, per the player guide). This
   has never been needed in a scored run, and the local action and time counters restart at 0.
+- **Small particles not found.** In the ENGINE, particles of 4.7 µm and below were not found in 11 of 60 runs with any
+  setting. The run then answers the 7.5 µm prior, which is wrong. Live, a 4.29 µm particle was found.
 - **Measurement scatter.** A single particle reading scatters by about ±0.2 µm, close to the 4 % tolerance on small
   particles. Most of the remaining particle-size misses come from this scatter.
 
