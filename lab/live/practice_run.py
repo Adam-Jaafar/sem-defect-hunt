@@ -75,9 +75,24 @@ class PracticeLabSession(LiveLabSession):
         self.submission = {"answer": answer, "t": round(self.t, 2), "wall_t": round(self.wall_t, 2), "actions": self.actions + 1,
                            "controls": {k: self.controls.get(k) for k in ("stageX", "stageY", "mag", "focus", "stigX", "stigY", "hv", "spot", "detector")}}
         self.actions += 1
-        r = self.box._c.call("submit", lambda: self.box._s.submit(**answer))
-        self.submission["response"] = r
-        self._note("submit", **answer, response=r)
+        ratios = [float(q) for q in os.environ.get("NJ_SIZE_PROBE", "").split(",") if q.strip()] if value is not None else []
+        if ratios:
+            # Practice-only calibration of the size reading (never in score_run): answer value*ratio in turn until one
+            # is judged correct or the attempts run out; every verdict brackets truth/value (4 % tolerance).
+            tries = []
+            for q in ratios:
+                a = {"value": float(value) * q}
+                r = self.box._c.call("submit", lambda: self.box._s.submit(**a))
+                tries.append({"ratio": q, "value": a["value"], "response": r})
+                self._note("submit", **a, response=r, probe_ratio=q)
+                if (r or {}).get("correct") or not (r or {}).get("attempts_left"):
+                    break
+            self.submission["probe"] = tries
+            self.submission["response"] = next((t["response"] for t in tries if t["ratio"] == 1.0), tries[0]["response"])
+        else:
+            r = self.box._c.call("submit", lambda: self.box._s.submit(**answer))
+            self.submission["response"] = r
+            self._note("submit", **answer, response=r)
         self.status = "submitted"
         raise RunOver("submitted")
 
@@ -86,12 +101,16 @@ class PracticeLabSession(LiveLabSession):
         raise RunOver(self.status)
 
 
-FLAG_KEYS = ("prepared", "prep_target", "prep_mag", "col_align", "col_align_version", "col_align_xy", "col_align_mag",
+FLAG_KEYS = ("coat", "jie_column", "prepared", "prep_target", "prep_mag", "col_align", "col_align_version", "col_align_xy", "col_align_mag",
              "col_align_dwell", "col_align_res")
 
 
 def add_flag_args(ap: argparse.ArgumentParser) -> None:
     """The prelude options, shared by practice_run and score_run. Unset options come from live_params "flags"."""
+    ap.add_argument("--coat", default=None, choices=("c", "au", "pt", "none"),
+                    help="coat prelude first (lab/live/coat.py, after Jie Fan): vent, coat, pump, beam on; c = 20 nm carbon")
+    ap.add_argument("--jie-column", action="store_true", default=None,
+                    help="Jie Fan's column.align (lab/jie: gun, aperture, stigmator centre, focus, stigmators) in place of col_align")
     ap.add_argument("--prepared", action="store_true", default=None,
                     help="Mengkun's PreparedCalibrator v2.2.1 (main) at 5000x before the policy, stig_points=0")
     ap.add_argument("--prep-target", action="store_true", default=None,
@@ -113,7 +132,7 @@ def add_flag_args(ap: argparse.ArgumentParser) -> None:
 
 
 def resolve_flags(live: dict, args: Any) -> dict:
-    flags = {"prepared": False, "prep_target": False, "prep_mag": 0.0, "col_align": False, "col_align_version": 1,
+    flags = {"coat": None, "jie_column": False, "prepared": False, "prep_target": False, "prep_mag": 0.0, "col_align": False, "col_align_version": 1,
              "col_align_xy": None, "col_align_mag": None, "col_align_dwell": None, "col_align_res": None,
              **(live.get("flags") or {})}
     for k in FLAG_KEYS:
@@ -123,6 +142,7 @@ def resolve_flags(live: dict, args: Any) -> dict:
     return flags
 
 
+OWN_COLUMN = ("jie_gap",)
 _PASS = (RunOver, SandboxBusy, SessionLost, ServerDown, Blocked)
 
 
@@ -139,7 +159,53 @@ def play(flags: dict, task: Any, policy: str, params: dict, sess: Any, gun: Any,
     """Everything after the start: the optional preludes and hooks, then the policy until it answers or the run ends.
     The same code for practice and scored runs."""
     spec = COL_SPEC.get(task.id)
+    if policy in OWN_COLUMN:                     # the policy aligns the column itself: no column prelude before it
+        flags = {**flags, "prepared": False, "col_align": False, "prep_target": False, "jie_column": False}
+    if flags.get("jie_column"):                  # one column alignment only
+        flags = {**flags, "col_align": False, "prepared": False}
     prep_mag = float(flags.get("prep_mag") or 0.0)
+    try:
+        if flags.get("coat") and flags["coat"] != "none":
+            from .coat import coat  # noqa: PLC0415
+
+            sess.phase = "coat"
+            t0 = sess.t
+            info = coat(sess, flags["coat"])
+            info["clock_s"] = round(sess.t - t0, 1)
+            (out / "coat.json").write_text(json.dumps(info, indent=1, default=str))
+            print(f"  coat {json.dumps(info, default=str)}", flush=True)
+    except _PASS:
+        raise
+    except Exception as exc:  # noqa: BLE001  (a prelude must never cost the policy its run)
+        _prelude_failed(out, "coat", exc)
+
+    try:
+        if flags.get("jie_column"):
+            from ..jie import beam, column  # noqa: PLC0415
+            from ..policies.jie_gap import Throttled, sync  # noqa: PLC0415
+
+            jt = {"hunt-gap-particle": "gap-particle"}.get(task.id, task.id.replace("hunt-", ""))
+            if jt in column.TASKS:
+                sess.phase = "jie_column"
+                t0 = time.time()
+                th = Throttled(sess.box)
+                steady = beam.Steady(th, note=lambda m: print(m, flush=True))
+                col = column.align(steady, jt, actions=sess.actions, out=out)
+                sess.actions += int(col.get("actions") or 0)
+                if col.get("ok"):
+                    steady.set(stigX=col["stigX"], stigY=col["stigY"], focus=col["focus"])
+                    sess.actions += 1
+                    params["stig_points"] = 0
+                sync(sess, th)
+                sess.controls.update(sess.get())
+                col["wall_s"] = round(time.time() - t0, 1)
+                (out / "jie_column.json").write_text(json.dumps(col, indent=1, default=str))
+                print("  jie_column", {k: v for k, v in col.items() if k in ("ok", "sure", "spec", "rms", "why", "actions", "wall_s")}, flush=True)
+    except _PASS:
+        raise
+    except Exception as exc:  # noqa: BLE001  (a prelude must never cost the policy its run)
+        _prelude_failed(out, "jie_column", exc)
+
     try:
         if flags.get("prepared") and spec:
             import sys  # noqa: PLC0415
@@ -261,6 +327,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--challenge", required=True)
     ap.add_argument("--params", default="{}", help="JSON merged over lab/data/live_params.json")
     ap.add_argument("--quiet-s", type=float, default=120.0)
+    ap.add_argument("--policy", default=None, help="practice only: another policy than live_params (e.g. jie_gap)")
     add_flag_args(ap)
     args = ap.parse_args(argv)
     cid = args.challenge
@@ -274,7 +341,7 @@ def main(argv: list[str] | None = None) -> int:
     op = Path(os.environ.get("NJ_ENV_FILE", ".env")).name.split(".")[-1]
     out = ROOT / "results" / "practice" / f"{time.strftime('%Y-%m-%d_%H%M')}_{cid}_{op}"
     out.mkdir(parents=True, exist_ok=True)
-    (out / "config.json").write_text(json.dumps({"challenge": cid, "policy": live.get("policy"), "params": params, "flags": flags},
+    (out / "config.json").write_text(json.dumps({"challenge": cid, "policy": args.policy or live.get("policy"), "params": params, "flags": flags},
                                                 indent=1))
     client = SandboxClient(log_path=out / "requests.jsonl", max_rps=8.0)
     client.quiet_s = args.quiet_s
@@ -298,7 +365,7 @@ def main(argv: list[str] | None = None) -> int:
         sess = PracticeLabSession(Sandbox(client, raw), task, cid, out)
         gun = GunGuard(sess)
         print(f"  {verb}; gun transmission at the start {sess.readouts().get('gunTransmission')}", flush=True)
-        play(flags, task, live.get("policy", "nj_fsm"), params, sess, gun, raw, out)
+        play(flags, task, args.policy or live.get("policy", "nj_fsm"), params, sess, gun, raw, out)
     except (SandboxBusy, SessionLost, ServerDown, Blocked) as exc:
         print(f"stopped: {type(exc).__name__}: {exc}", flush=True)
         return 2 if isinstance(exc, SessionLost) else 1

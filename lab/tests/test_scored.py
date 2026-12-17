@@ -104,7 +104,7 @@ class TestScored(unittest.TestCase):
         add_flag_args(ap)
         live = {"flags": {"col_align": True, "prep_mag": 10000.0}}
         self.assertEqual(resolve_flags(live, ap.parse_args([])),
-                         {"prepared": False, "prep_target": False, "prep_mag": 10000.0, "col_align": True,
+                         {"coat": None, "jie_column": False, "prepared": False, "prep_target": False, "prep_mag": 10000.0, "col_align": True,
                           "col_align_version": 1, "col_align_xy": None, "col_align_mag": None, "col_align_dwell": None,
                           "col_align_res": None})
         f = resolve_flags(live, ap.parse_args(["--prep-target", "--prep-mag", "12000"]))
@@ -116,6 +116,8 @@ class TestScored(unittest.TestCase):
         self.assertEqual((f["col_align_mag"], f["col_align_dwell"], f["col_align_res"]), (1000.0, 3e-7, "512x384"))
         self.assertEqual(resolve_flags(live, ap.parse_args(["--col-align-version", "3"]))["col_align_version"], 3)
         self.assertEqual(resolve_flags({}, ap.parse_args([]))["col_align"], False)
+        self.assertEqual(resolve_flags({"flags": {"coat": "c"}}, ap.parse_args([]))["coat"], "c")
+        self.assertEqual(resolve_flags({"flags": {"coat": "c"}}, ap.parse_args(["--coat", "none"]))["coat"], "none")
 
 
 if __name__ == "__main__":

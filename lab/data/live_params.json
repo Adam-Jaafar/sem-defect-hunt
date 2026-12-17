@@ -28,10 +28,8 @@
   "drift": "Pre-focus sweep on the lower left window corner (-520, -135) um, a non-periodic field outside both bands; one frame there after the survey at a sampled focus gives the drift direction (helper, DriftTracker).",
   "focus": "Track s11 rehearsal (2026-12-16): a focus bracket on the blank corner only measures the charge (sharpness 0.28 -> 0.08 over 5 frames) and chose the end, -120 um from focus. Now: one frame at the corner (drift pair), the pre-focus bracket on the neighbouring band with each frame on a fresh field; the candidate brackets walk the same way; a flat bracket keeps the prior wd - 91.5 um (asic atlas s7/s11/s731: -90 to -93 um at 2350x).",
   "flags": {
-   "col_align": true,
-   "col_align_version": 3,
-   "col_align_mag": 1000.0,
-   "col_align_dwell": 3e-07
+   "coat": "c",
+   "jie_column": true
   }
  },
  "hunt-track-short": {
@@ -62,10 +60,8 @@
   "charging": "Request 04 (2026-12-15): asic charges at 5.5 kV spot 5 on every re-exposure (fresh 0.31 -> 0.73 in 5 frames; 9400x second frame 0.94). Survey tiles do not overlap; both focus brackets run on the neighbouring band; the candidate gets one zoom and one verify frame.",
   "focus": "Track s11 rehearsal (2026-12-16): a focus bracket on the blank corner only measures the charge (sharpness 0.28 -> 0.08 over 5 frames) and chose the end, -120 um from focus. Now: one frame at the corner (drift pair), the pre-focus bracket on the neighbouring band with each frame on a fresh field; the candidate brackets walk the same way; a flat bracket keeps the prior wd - 91.5 um (asic atlas s7/s11/s731: -90 to -93 um at 2350x).",
   "flags": {
-   "col_align": true,
-   "col_align_version": 3,
-   "col_align_mag": 1000.0,
-   "col_align_dwell": 3e-07
+   "coat": "c",
+   "jie_column": true
   }
  },
  "hunt-pad-crack": {
@@ -87,12 +83,11 @@
    "focus_away_axis": "x_out"
   },
   "flags": {
-   "col_align": true,
-   "col_align_version": 3
+   "coat": "c"
   }
  },
  "hunt-gap-particle": {
-  "policy": "nj_fsm",
+  "policy": "jie_gap",
   "params": {
    "detect_mode": "reffree",
    "hunt_hv": 5500,
@@ -114,12 +109,7 @@
    "box_x_margin_um": 8.0
   },
   "comb": "find_combs (helper f9cf3f2) on a 250x overview at (0,0) after the pre-focus; the 1650x survey and the 2500x second pass tile only the comb boxes. Request 06: boxes contain every finger tile of s731, s7, s11.",
-  "flags": {
-   "col_align": true,
-   "col_align_version": 3,
-   "prep_target": true,
-   "prep_mag": 10000.0
-  }
+  "policy_note": "Jie Fan's grain/column chain (lab/jie, 088844a); practice evidence 17 Dec"
  },
  "hunt-particle-find": {
   "policy": "nj_particle",
@@ -138,6 +128,9 @@
    "survey_d_max_um": 20.0,
    "order": "expect",
    "d_expect_um": 7.5
+  },
+  "flags": {
+   "coat": "c"
   }
  },
  "hunt-particle-size": {
@@ -151,13 +144,17 @@
    "specimen_masks": {
     "mems": "~/nano_jacket/data/live_captures_fable/01_overview/mems_s7::hunt_{det}_m300"
    },
-   "d_min_um": 4.0,
+   "d_min_um": 3.5,
    "d_max_um": 16.0,
    "survey_d_min_um": 3.0,
    "survey_d_max_um": 20.0,
    "order": "expect",
    "d_expect_um": 7.5,
-   "final_px": 60.0
+   "final_px": 60.0,
+   "max_candidates": 20,
+   "measure_frames": 1,
+   "size_k_um2": 1.6,
+   "size_corr_above_mag": 1150
   }
  },
  "hunt-patch-etched": {
@@ -189,6 +186,9 @@
    "hunt_brightness": 0.0,
    "pre_focus": true,
    "auto_level_steps": 4
+  },
+  "flags": {
+   "coat": "c"
   }
  },
  "_metalens": "metalens hunts keep the start voltage and spot (the only accepted answer, Olivia, was at them), contrast 40 / brightness 0 and the levelling rule; revise after request 05.",

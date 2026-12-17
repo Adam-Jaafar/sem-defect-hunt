@@ -67,6 +67,19 @@ DEFAULTS: dict[str, Any] = {
     "min_px": 20.0,
     "min_edge_ratio": 0.7,
     "measure_frames": 2,
+    "size_add_um": 0.0,           # particle-size: correction of a measured diameter d (um), above size_corr_above_mag:
+    "size_k_um2": 0.0,            # d + size_add_um + size_k_um2 / d. Live practice (17 Dec, sizes bracketed by repeated
+    "size_corr_above_mag": 0.0,   # verdicts): the outline reads 0.25 um small at 5.5 um, 0.4 um at 4.2 um (k ~ 1.6),
+                                  # within 1 % at 7-10 um (final mag <= 1150x); the engine reads -2.5 % above 1150x.
+                                  # 0 mag: every measured size. Never applied to the d_expect default.
+    "remeasure": "",              # particle-size: "jie" = after the answer is found, measure it again with Jie Fan's
+                                  # lab/jie/size.py (BEAM hv 5500 spot 5, particle ~170 px, contrast lowered until the rim is
+                                  # not white, own focus series); its value is sent when its edge checks pass, else the
+                                  # first value (with the size correction). "" = off
+    "remeasure_min_actions": 30,  # actions that must be left for the second measurement
+    "sweep_above_mag": 0.0,       # > 0: above this final magnification run the focus and stigmator sweeps even when
+                                  # the last zoom frame is sharp (live practice: final frames above 1250x read
+                                  # 3-5 % small on particles of known size); 0: skip_sweeps_if_sharp alone decides
     "skip_sweeps_if_sharp": True, # the last zoom frame passes every final gate (sharpness included): answer from it,
                                   # without focus and stigmator frames (mems s11 rehearsal: 15 reduced-area frames
                                   # charged a dark box round a particle that was sharp at 2002x, and the verify
@@ -92,6 +105,15 @@ DEFAULTS: dict[str, Any] = {
 }
 
 TASKS = {"hunt-particle-find", "hunt-particle-size"}
+
+
+def corrected_size(d_m: float, mag: float, p: dict[str, Any]) -> float:
+    """A measured particle-size diameter [m] with the size correction of ``p`` (see DEFAULTS)."""
+    add, k = float(p.get("size_add_um", 0.0)), float(p.get("size_k_um2", 0.0))
+    if (add == 0 and k == 0) or mag <= float(p.get("size_corr_above_mag", 0.0)) or d_m <= 0:
+        return d_m
+    d_um = d_m * 1e6
+    return (d_um + add + k / d_um) * 1e-6
 
 
 def _wrap(a: float) -> float:
@@ -396,6 +418,28 @@ class _Run:
             self.pending["reduced"] = False
         return float(best), i in (0, n - 1)
 
+    def _remeasure_jie(self, x: float, y: float, first: float) -> float | None:
+        """Jie Fan's second measurement (lab/jie/size.py) at the particle; its value if its checks pass, else None."""
+        if self.left() < int(self.p["remeasure_min_actions"]):
+            self.log.append({"remeasure": "skipped", "left": self.left()})
+            return None
+        from ..jie import size as jsize  # noqa: PLC0415
+
+        self.s.phase = "remeasure"
+        try:
+            r = jsize.measure(self.s, float(x), float(y), float(first), None)
+        except RunOver:
+            raise
+        except Exception as exc:  # noqa: BLE001  (the first value stays)
+            self.log.append({"remeasure": "error", "why": f"{type(exc).__name__}: {exc}"[:160]})
+            return None
+        b = r.get("bse") or {}
+        self.log.append({"remeasure": "ok" if r.get("ok") else "not good", "first_um": round(first * 1e6, 3),
+                         "again_um": round(float(b.get("value", float("nan"))) * 1e6, 3), "mag": round(float(r.get("mag", 0))),
+                         "focused": bool(r.get("focused")), "clipped": b.get("clipped"), "contrast": b.get("contrast"),
+                         "edge_rays": b.get("edge_rays"), "edge_spread": b.get("edge_spread"), "why": b.get("why")})
+        return float(r["value"]) if r.get("ok") and np.isfinite(r.get("value", float("nan"))) else None
+
     def focus_and_verify(self, b: dict[str, Any], img: np.ndarray, ro: dict[str, Any], mag: float):
         """Centre the particle, focus and stigmator brackets, one verify frame; returns its measurement."""
         p = self.p
@@ -468,13 +512,16 @@ class _Run:
             if mine:
                 fx, fy = self.to_stage(ro, img, mag, b["du"], b["dv"])
                 fallback = (fx, fy, mag, b["diameter"])
-            sharp_now = bool(p["skip_sweeps_if_sharp"]) and self._final_ok(b)
+            sharp_now = (bool(p["skip_sweeps_if_sharp"]) and self._final_ok(b)
+                         and not (float(p["sweep_above_mag"]) > 0 and mag > float(p["sweep_above_mag"])))
             self.log.append({"final_mag": round(mag), "d_um": round(float(b["diameter"]) * 1e6, 2),
                              "d_px": round(float(b["d_px"]), 1), "sharp": round(float(b["edge_ratio"]), 3),
                              "ok": bool(b.get("ok", True)), "answer_here": sharp_now})
             if not sharp_now:
                 b, img, ro = self.focus_and_verify(b, img, ro, mag)
-                if mine and b is not None and not b["touches"]:
+                if mine and b is not None and not b["touches"] and self._final_ok(b):
+                    # only a verify frame that passes the final gates replaces the zoom-frame size (ENGINE
+                    # metalens 76019: a ruined verify frame, 0.63 um, replaced a right 5.27 um and was answered)
                     fx, fy = self.to_stage(ro, img, mag, b["du"], b["dv"])
                     fallback = (fx, fy, mag, b["diameter"])
                 if not self._final_ok(b):
@@ -494,7 +541,17 @@ class _Run:
                 if bb is not None:
                     ds.append(bb["diameter"])
             s.phase = "submit"
-            s.submit(value=float(np.median(ds)))
+            d_ans = float(np.median(ds))
+            if str(p["remeasure"]) == "jie" and self.task.id == "hunt-particle-size":
+                d_re = self._remeasure_jie(x, y, d_ans)
+                if d_re is not None:
+                    s.phase = "submit"
+                    s.submit(value=d_re)
+                    return
+            d_cor = corrected_size(d_ans, mag, p)
+            if d_cor != d_ans:
+                self.log.append({"size_corrected_um": [round(d_ans * 1e6, 3), round(d_cor * 1e6, 3)], "mag": round(mag)})
+            s.submit(value=d_cor)
             return
         # Nothing passed the gates. A wrong answer scores 0 like no answer and the only attempt is used
         # either way, so submit the best guess: the first view that measured a blob, else the largest
@@ -521,7 +578,12 @@ class _Run:
             s.phase = "submit"
             s.submit(x=fx, y=fy)
         else:
-            s.submit(value=float(fd))
+            measured = not any(isinstance(e, dict) and e.get("fallback") == "d_expect" for e in self.log)
+            d_cor = corrected_size(float(fd), fmag, p) if measured else float(fd)
+            if d_cor != float(fd):
+                self.log.append({"size_corrected_um": [round(float(fd) * 1e6, 3), round(d_cor * 1e6, 3)], "mag": round(fmag),
+                                 "path": "fallback"})
+            s.submit(value=d_cor)
 
 
 def run(session: LabSession, task: TaskInfo, rng: np.random.Generator, params: dict | None = None) -> None:

@@ -35,13 +35,19 @@ def get_policy(name: str) -> Callable:
     if name == "nj_cone":
         from .nj_cone import run
         return run
+    if name == "nj_cone_jie":
+        from .nj_cone_jie import run
+        return run
     if name == "nj_particle":
         from .nj_particle import run
         return run
     if name == "particle_size":
         from .particle_size import run
         return run
+    if name == "jie_gap":
+        from .jie_gap import run
+        return run
     raise ValueError(f"Unknown policy {name!r}; available: {', '.join(POLICIES)}")
 
 
-POLICIES = ("oracle", "null", "adam_fsm", "nj_fsm", "nj_policy", "nj_square", "nj_particle", "particle_size")
+POLICIES = ("oracle", "null", "adam_fsm", "nj_fsm", "nj_policy", "nj_square", "nj_particle", "particle_size", "jie_gap")
