@@ -1,0 +1,497 @@
+{
+ "particle-size": [
+  {
+   "run": "2026-12-16_2309_try-hunt-particle-size_candB",
+   "sample": "bbb71a02",
+   "phase": "measure",
+   "mag": 1376,
+   "correct": false,
+   "truth_um": [
+    [
+     9.878,
+     10.429
+    ]
+   ],
+   "values_um": {
+    "ours_submitted": 10.851,
+    "ours_replay": 10.958,
+    "olivia_otsu_area": 10.517,
+    "olivia_halfmax_area": 10.512,
+    "olivia_radial_erf": 10.54,
+    "olivia_feret_mean": 10.674,
+    "olivia_outer_circle": 10.68,
+    "olivia_outer_ellipse": 10.68,
+    "olivia_hough": 11.47,
+    "olivia_ransac_ellipse": 10.729,
+    "olivia_AUTO": 10.683,
+    "adam": 11.73,
+    "adam_kind": "diameter",
+    "yichen": 9.274
+   },
+   "verdict": {
+    "ours_submitted": "WRONG",
+    "ours_replay": "WRONG",
+    "olivia_otsu_area": "?",
+    "olivia_halfmax_area": "?",
+    "olivia_radial_erf": "?",
+    "olivia_feret_mean": "?",
+    "olivia_outer_circle": "?",
+    "olivia_outer_ellipse": "?",
+    "olivia_hough": "WRONG",
+    "olivia_ransac_ellipse": "?",
+    "olivia_AUTO": "?",
+    "adam": "WRONG",
+    "yichen": "WRONG"
+   },
+   "olivia_AUTO_raw": null,
+   "errors": {}
+  },
+  {
+   "run": "2026-12-16_2331_try-hunt-particle-size_env",
+   "sample": "573b8845",
+   "phase": "measure",
+   "mag": 1966,
+   "correct": false,
+   "truth_um": [
+    [
+     0.0,
+     7.19
+    ],
+    [
+     7.789,
+     null
+    ]
+   ],
+   "values_um": {
+    "ours_submitted": 7.477,
+    "ours_replay": 7.781,
+    "olivia_otsu_area": 7.441,
+    "olivia_halfmax_area": 7.368,
+    "olivia_radial_erf": 7.503,
+    "olivia_feret_mean": 7.494,
+    "olivia_outer_circle": 7.56,
+    "olivia_outer_ellipse": 7.561,
+    "olivia_hough": 7.636,
+    "olivia_ransac_ellipse": 7.673,
+    "olivia_AUTO": 7.56,
+    "adam": 6.285,
+    "adam_kind": "diameter",
+    "yichen": NaN
+   },
+   "verdict": {
+    "ours_submitted": "WRONG",
+    "ours_replay": "?",
+    "olivia_otsu_area": "?",
+    "olivia_halfmax_area": "?",
+    "olivia_radial_erf": "?",
+    "olivia_feret_mean": "?",
+    "olivia_outer_circle": "?",
+    "olivia_outer_ellipse": "?",
+    "olivia_hough": "?",
+    "olivia_ransac_ellipse": "?",
+    "olivia_AUTO": "?",
+    "adam": "?",
+    "yichen": "no value"
+   },
+   "olivia_AUTO_raw": null,
+   "errors": {}
+  },
+  {
+   "run": "2026-12-16_2340_try-hunt-particle-size_candB",
+   "sample": "dcb98db6",
+   "phase": "measure",
+   "mag": 2601,
+   "correct": false,
+   "truth_um": [
+    [
+     0.0,
+     5.032
+    ],
+    [
+     5.452,
+     null
+    ]
+   ],
+   "values_um": {
+    "ours_submitted": 5.234,
+    "ours_replay": 5.25,
+    "olivia_otsu_area": 5.036,
+    "olivia_halfmax_area": 4.983,
+    "olivia_radial_erf": 5.057,
+    "olivia_feret_mean": 5.084,
+    "olivia_outer_circle": 5.168,
+    "olivia_outer_ellipse": 5.17,
+    "olivia_hough": 5.043,
+    "olivia_ransac_ellipse": 12.232,
+    "olivia_AUTO": 5.174,
+    "adam": 5.307,
+    "adam_kind": "diameter",
+    "yichen": NaN
+   },
+   "verdict": {
+    "ours_submitted": "WRONG",
+    "ours_replay": "?",
+    "olivia_otsu_area": "?",
+    "olivia_halfmax_area": "?",
+    "olivia_radial_erf": "?",
+    "olivia_feret_mean": "?",
+    "olivia_outer_circle": "?",
+    "olivia_outer_ellipse": "?",
+    "olivia_hough": "?",
+    "olivia_ransac_ellipse": "?",
+    "olivia_AUTO": "?",
+    "adam": "?",
+    "yichen": "no value"
+   },
+   "olivia_AUTO_raw": null,
+   "errors": {}
+  },
+  {
+   "run": "2026-12-16_2344_try-hunt-particle-size_candA",
+   "sample": "bbb71a02",
+   "phase": "measure",
+   "mag": 1445,
+   "correct": true,
+   "truth_um": [
+    [
+     9.878,
+     10.429
+    ]
+   ],
+   "values_um": {
+    "ours_submitted": 10.012,
+    "ours_replay": 9.993,
+    "olivia_otsu_area": 9.401,
+    "olivia_halfmax_area": 8.863,
+    "olivia_radial_erf": 8.695,
+    "olivia_feret_mean": 9.067,
+    "olivia_outer_circle": 9.676,
+    "olivia_outer_ellipse": 9.678,
+    "olivia_hough": 9.89,
+    "olivia_ransac_ellipse": 9.963,
+    "olivia_AUTO": 9.675,
+    "adam": 9.852,
+    "adam_kind": "diameter",
+    "yichen": NaN
+   },
+   "verdict": {
+    "ours_submitted": "RIGHT",
+    "ours_replay": "?",
+    "olivia_otsu_area": "WRONG",
+    "olivia_halfmax_area": "WRONG",
+    "olivia_radial_erf": "WRONG",
+    "olivia_feret_mean": "WRONG",
+    "olivia_outer_circle": "?",
+    "olivia_outer_ellipse": "?",
+    "olivia_hough": "?",
+    "olivia_ransac_ellipse": "?",
+    "olivia_AUTO": "?",
+    "adam": "?",
+    "yichen": "no value"
+   },
+   "olivia_AUTO_raw": null,
+   "errors": {}
+  },
+  {
+   "run": "2026-12-17_0049_try-hunt-particle-size_candB",
+   "sample": "543b3bcc",
+   "phase": "measure",
+   "mag": 1727,
+   "correct": false,
+   "truth_um": [
+    [
+     0.0,
+     7.886
+    ],
+    [
+     8.543,
+     null
+    ]
+   ],
+   "values_um": {
+    "ours_submitted": 8.201,
+    "ours_replay": 8.12,
+    "olivia_otsu_area": 7.842,
+    "olivia_halfmax_area": 7.458,
+    "olivia_radial_erf": 7.324,
+    "olivia_feret_mean": 7.619,
+    "olivia_outer_circle": 8.084,
+    "olivia_outer_ellipse": 8.085,
+    "olivia_hough": 6.058,
+    "olivia_ransac_ellipse": 8.337,
+    "olivia_AUTO": 8.086,
+    "adam": 8.268,
+    "adam_kind": "diameter",
+    "yichen": NaN
+   },
+   "verdict": {
+    "ours_submitted": "WRONG",
+    "ours_replay": "?",
+    "olivia_otsu_area": "?",
+    "olivia_halfmax_area": "?",
+    "olivia_radial_erf": "?",
+    "olivia_feret_mean": "?",
+    "olivia_outer_circle": "?",
+    "olivia_outer_ellipse": "?",
+    "olivia_hough": "?",
+    "olivia_ransac_ellipse": "?",
+    "olivia_AUTO": "?",
+    "adam": "?",
+    "yichen": "no value"
+   },
+   "olivia_AUTO_raw": null,
+   "errors": {}
+  },
+  {
+   "run": "2026-12-17_0053_try-hunt-particle-size_bak_mengkun",
+   "sample": "ea09ad75",
+   "phase": "measure",
+   "mag": 1510,
+   "correct": true,
+   "truth_um": [
+    [
+     9.17,
+     9.934
+    ]
+   ],
+   "values_um": {
+    "ours_submitted": 9.537,
+    "ours_replay": 9.553,
+    "olivia_otsu_area": 9.01,
+    "olivia_halfmax_area": 8.491,
+    "olivia_radial_erf": 8.394,
+    "olivia_feret_mean": 8.65,
+    "olivia_outer_circle": 9.254,
+    "olivia_outer_ellipse": 9.256,
+    "olivia_hough": 8.633,
+    "olivia_ransac_ellipse": 9.547,
+    "olivia_AUTO": 9.255,
+    "adam": 9.442,
+    "adam_kind": "diameter",
+    "yichen": NaN
+   },
+   "verdict": {
+    "ours_submitted": "RIGHT",
+    "ours_replay": "?",
+    "olivia_otsu_area": "?",
+    "olivia_halfmax_area": "WRONG",
+    "olivia_radial_erf": "WRONG",
+    "olivia_feret_mean": "WRONG",
+    "olivia_outer_circle": "?",
+    "olivia_outer_ellipse": "?",
+    "olivia_hough": "WRONG",
+    "olivia_ransac_ellipse": "?",
+    "olivia_AUTO": "?",
+    "adam": "?",
+    "yichen": "no value"
+   },
+   "olivia_AUTO_raw": null,
+   "errors": {}
+  },
+  {
+   "run": "2026-12-17_0103_try-hunt-particle-size_bak_mengkun",
+   "sample": "25df8649",
+   "phase": "verify",
+   "mag": 1056,
+   "correct": true,
+   "truth_um": [
+    [
+     6.853,
+     7.424
+    ]
+   ],
+   "values_um": {
+    "ours_submitted": 7.127,
+    "ours_replay": 7.124,
+    "olivia_otsu_area": 6.679,
+    "olivia_halfmax_area": 6.478,
+    "olivia_radial_erf": 6.597,
+    "olivia_feret_mean": 6.609,
+    "olivia_outer_circle": 6.761,
+    "olivia_outer_ellipse": 6.764,
+    "olivia_hough": 6.943,
+    "olivia_ransac_ellipse": 6.975,
+    "olivia_AUTO": 12.227,
+    "adam": 32.432,
+    "adam_kind": "diameter",
+    "yichen": NaN
+   },
+   "verdict": {
+    "ours_submitted": "RIGHT",
+    "ours_replay": "?",
+    "olivia_otsu_area": "?",
+    "olivia_halfmax_area": "WRONG",
+    "olivia_radial_erf": "?",
+    "olivia_feret_mean": "?",
+    "olivia_outer_circle": "?",
+    "olivia_outer_ellipse": "?",
+    "olivia_hough": "?",
+    "olivia_ransac_ellipse": "?",
+    "olivia_AUTO": "WRONG",
+    "adam": "WRONG",
+    "yichen": "no value"
+   },
+   "olivia_AUTO_raw": null,
+   "errors": {}
+  },
+  {
+   "run": "2026-12-17_0157_try-hunt-particle-size_bak_mengkun",
+   "sample": "bbb71a02",
+   "phase": "measure",
+   "mag": 723,
+   "correct": true,
+   "truth_um": [
+    [
+     9.878,
+     10.429
+    ]
+   ],
+   "values_um": {
+    "ours_submitted": 10.273,
+    "ours_replay": 10.265,
+    "olivia_otsu_area": 9.541,
+    "olivia_halfmax_area": 9.226,
+    "olivia_radial_erf": 9.373,
+    "olivia_feret_mean": 9.453,
+    "olivia_outer_circle": 9.608,
+    "olivia_outer_ellipse": 9.61,
+    "olivia_hough": 10.739,
+    "olivia_ransac_ellipse": 10.034,
+    "olivia_AUTO": 9.606,
+    "adam": 11.672,
+    "adam_kind": "diameter",
+    "yichen": NaN
+   },
+   "verdict": {
+    "ours_submitted": "RIGHT",
+    "ours_replay": "RIGHT",
+    "olivia_otsu_area": "?",
+    "olivia_halfmax_area": "WRONG",
+    "olivia_radial_erf": "WRONG",
+    "olivia_feret_mean": "WRONG",
+    "olivia_outer_circle": "?",
+    "olivia_outer_ellipse": "?",
+    "olivia_hough": "?",
+    "olivia_ransac_ellipse": "RIGHT",
+    "olivia_AUTO": "?",
+    "adam": "WRONG",
+    "yichen": "no value"
+   },
+   "olivia_AUTO_raw": null,
+   "errors": {}
+  }
+ ],
+ "patch-unetched": [
+  {
+   "run": "2026-12-16_2302_try-hunt-patch-unetched_candB",
+   "sample": "3470365a",
+   "phase": "measure",
+   "mag": 800,
+   "correct": true,
+   "truth_um": [
+    [
+     47.262,
+     50.185
+    ]
+   ],
+   "values_um": {
+    "ours_submitted": 48.68,
+    "olivia_square_side": 48.659,
+    "olivia_AUTO": 48.652,
+    "adam": 48.68,
+    "adam_kind": "square_side",
+    "yichen": NaN
+   },
+   "verdict": {
+    "ours_submitted": "RIGHT",
+    "olivia_square_side": "?",
+    "olivia_AUTO": "?",
+    "adam": "?",
+    "yichen": "no value"
+   },
+   "olivia_AUTO_raw": {
+    "cls": "square",
+    "method": "rect_erf_sides",
+    "centre_px": "(519.5, 382.0)",
+    "size": 4.865226425885338e-05,
+    "dims": "{'side_a': np.float64(4.8621010210772367",
+    "geometry": "{'cls': 'square', 'circularity': 0.80435"
+   },
+   "errors": {}
+  },
+  {
+   "run": "2026-12-17_0046_try-hunt-patch-unetched_candB",
+   "sample": "81e310a5",
+   "phase": "measure",
+   "mag": 800,
+   "correct": true,
+   "truth_um": [
+    [
+     45.303,
+     48.105
+    ]
+   ],
+   "values_um": {
+    "ours_submitted": 46.662,
+    "olivia_square_side": 46.627,
+    "olivia_AUTO": 46.62,
+    "adam": 46.742,
+    "adam_kind": "square_side",
+    "yichen": 15.567
+   },
+   "verdict": {
+    "ours_submitted": "RIGHT",
+    "olivia_square_side": "?",
+    "olivia_AUTO": "?",
+    "adam": "?",
+    "yichen": "WRONG"
+   },
+   "olivia_AUTO_raw": {
+    "cls": "square",
+    "method": "rect_erf_sides",
+    "centre_px": "(506.0, 384.5)",
+    "size": 4.661990278590033e-05,
+    "dims": "{'side_a': np.float64(4.6589658978108366",
+    "geometry": "{'cls': 'square', 'circularity': 0.80373"
+   },
+   "errors": {}
+  },
+  {
+   "run": "2026-12-17_0203_try-hunt-patch-unetched_candB",
+   "sample": "1f9eefe6",
+   "phase": "measure",
+   "mag": 800,
+   "correct": true,
+   "truth_um": [
+    [
+     48.362,
+     51.353
+    ]
+   ],
+   "values_um": {
+    "ours_submitted": 49.812,
+    "olivia_square_side": 49.718,
+    "olivia_AUTO": 49.72,
+    "adam": 138.194,
+    "adam_kind": "square_side",
+    "yichen": 12.346
+   },
+   "verdict": {
+    "ours_submitted": "RIGHT",
+    "olivia_square_side": "?",
+    "olivia_AUTO": "?",
+    "adam": "WRONG",
+    "yichen": "WRONG"
+   },
+   "olivia_AUTO_raw": {
+    "cls": "square",
+    "method": "rect_erf_sides",
+    "centre_px": "(517.0, 388.5)",
+    "size": 4.9720453621286575e-05,
+    "dims": "{'side_a': np.float64(4.967872008808914e",
+    "geometry": "{'cls': 'square', 'circularity': 0.80413"
+   },
+   "errors": {}
+  }
+ ]
+}

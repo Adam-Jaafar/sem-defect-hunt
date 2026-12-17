@@ -1,0 +1,1619 @@
+[
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2304_try-hunt-particle-find_candA/frames/001_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.46
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2304_try-hunt-particle-find_candA/frames/002_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -281.8135040998459,
+     -524.8567199707031
+    ],
+    "score": 1.0,
+    "found": false,
+    "kind": "refine",
+    "reason": "Weak or undersampled cap requires a closer view"
+   }
+  ],
+  "error": null,
+  "sec": 0.44
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2304_try-hunt-particle-find_candA/frames/003_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -281.15900317827857,
+     -524.8455166816711
+    ],
+    "score": 1.0,
+    "found": false,
+    "kind": "refine",
+    "reason": "Weak or undersampled cap requires a closer view"
+   }
+  ],
+  "error": null,
+  "sec": 0.46
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2304_try-hunt-particle-find_candA/frames/004_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.46
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2304_try-hunt-particle-find_candA/frames/005_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.42
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2304_try-hunt-particle-find_candA/frames/006_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.43
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2304_try-hunt-particle-find_candA/frames/007_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.44
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2304_try-hunt-particle-find_candA/frames/008_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.44
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2304_try-hunt-particle-find_candA/frames/009_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.44
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2304_try-hunt-particle-find_candA/frames/010_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -281.67182294785977,
+     -525.1310662984848
+    ],
+    "score": 0.7150764137024936,
+    "found": true,
+    "kind": "accepted",
+    "reason": "closed particle rim, projected area-equivalent diameter"
+   }
+  ],
+  "error": null,
+  "sec": 0.44
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2304_try-hunt-particle-find_candA/frames/011_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -281.6317323572342,
+     -525.163734178118
+    ],
+    "score": 0.713084628653439,
+    "found": true,
+    "kind": "accepted",
+    "reason": "closed particle rim, projected area-equivalent diameter"
+   }
+  ],
+  "error": null,
+  "sec": 0.44
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2304_try-hunt-particle-find_candA/frames/012_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -281.63102822584545,
+     -525.1941087684226
+    ],
+    "score": 0.710182214416968,
+    "found": true,
+    "kind": "accepted",
+    "reason": "closed particle rim, projected area-equivalent diameter"
+   }
+  ],
+  "error": null,
+  "sec": 0.58
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2304_try-hunt-particle-find_candA/frames/013_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -281.55714600395527,
+     -525.167683884013
+    ],
+    "score": 0.6852633300359778,
+    "found": true,
+    "kind": "accepted",
+    "reason": "closed particle rim, projected area-equivalent diameter"
+   }
+  ],
+  "error": null,
+  "sec": 0.48
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2314_try-hunt-pad-crack_candA/frames/006_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.55
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2314_try-hunt-pad-crack_candA/frames/007_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.43
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2314_try-hunt-pad-crack_candA/frames/008_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     518.924,
+     150.007
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "accepted",
+    "reason": "finite pad slot between two raised lips"
+   }
+  ],
+  "error": null,
+  "sec": 0.44
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2314_try-hunt-pad-crack_candA/frames/009_zoom.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.05
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2314_try-hunt-pad-crack_candA/frames/021_verify.png",
+  "dets": [
+   {
+    "xy": [
+     518.7813333333334,
+     149.53844444444445
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "accepted",
+    "reason": "finite pad slot between two raised lips"
+   }
+  ],
+  "error": null,
+  "sec": 0.05
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2320_try-hunt-patch-etched_candA/frames/005_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.07
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2320_try-hunt-patch-etched_candA/frames/006_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -13.992334777473763,
+     45.836115242168525
+    ],
+    "score": 0.9292117617058558,
+    "found": true,
+    "kind": "accepted",
+    "reason": "Row median corrected. dark missing-pillar patch with 55.063 \u00d7 54.591 \u00b5m opposed spans, minimum step 16.5, periodic peak "
+   }
+  ],
+  "error": null,
+  "sec": 0.04
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2320_try-hunt-patch-etched_candA/frames/007_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -13.728782314767441,
+     46.46776875180006
+    ],
+    "score": 0.8791222979892606,
+    "found": true,
+    "kind": "accepted",
+    "reason": "Row median corrected. dark missing-pillar patch with 54.973 \u00d7 54.410 \u00b5m opposed spans, minimum step 12.0, periodic peak "
+   }
+  ],
+  "error": null,
+  "sec": 0.05
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2320_try-hunt-patch-etched_candA/frames/008_verify.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.08
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2349_try-hunt-pad-crack_candB/frames/006_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.12
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2349_try-hunt-pad-crack_candB/frames/007_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.05
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2349_try-hunt-pad-crack_candB/frames/008_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     518.924,
+     150.007
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "accepted",
+    "reason": "finite pad slot between two raised lips"
+   }
+  ],
+  "error": null,
+  "sec": 0.05
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2349_try-hunt-pad-crack_candB/frames/009_zoom.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.05
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2349_try-hunt-pad-crack_candB/frames/021_verify.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2352_try-hunt-patch-etched_candB/frames/005_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.06
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2352_try-hunt-patch-etched_candB/frames/006_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -49.37008501192253,
+     58.71500012470713
+    ],
+    "score": 0.9212834498121534,
+    "found": true,
+    "kind": "accepted",
+    "reason": "Row median corrected. dark missing-pillar patch with 46.390 \u00d7 46.914 \u00b5m opposed spans, minimum step 15.8, periodic peak "
+   }
+  ],
+  "error": null,
+  "sec": 0.04
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2352_try-hunt-patch-etched_candB/frames/007_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -49.22850074447526,
+     59.039529543461896
+    ],
+    "score": 0.9431274433807365,
+    "found": true,
+    "kind": "accepted",
+    "reason": "Row median corrected. dark missing-pillar patch with 46.985 \u00d7 46.800 \u00b5m opposed spans, minimum step 13.0, periodic peak "
+   }
+  ],
+  "error": null,
+  "sec": 0.05
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2352_try-hunt-patch-etched_candB/frames/008_verify.png",
+  "dets": [
+   {
+    "xy": [
+     -52.38058596131537,
+     53.29783771032757
+    ],
+    "score": 0.9340393729446869,
+    "found": true,
+    "kind": "accepted",
+    "reason": "dark missing-pillar patch with 47.244 \u00d7 46.868 \u00b5m opposed spans, minimum step 37.0, periodic peak inside/outside 0.0079/"
+   }
+  ],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0006_try-hunt-pad-crack_candB/frames/006_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.14
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0006_try-hunt-pad-crack_candB/frames/007_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0006_try-hunt-pad-crack_candB/frames/008_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.05
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0006_try-hunt-pad-crack_candB/frames/009_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     518.5796742040997,
+     49.96055053060022
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "accepted",
+    "reason": "finite pad slot between two raised lips"
+   }
+  ],
+  "error": null,
+  "sec": 0.05
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0006_try-hunt-pad-crack_candB/frames/010_zoom.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0006_try-hunt-pad-crack_candB/frames/027_verify.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0053_try-hunt-pad-crack_candB/frames/034_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.09
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0053_try-hunt-pad-crack_candB/frames/035_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0053_try-hunt-pad-crack_candB/frames/036_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0053_try-hunt-pad-crack_candB/frames/037_survey.png",
+  "dets": [
+   {
+    "xy": [
+     519.86591796875,
+     -39.74013671875
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "accepted",
+    "reason": "finite pad slot between two raised lips"
+   }
+  ],
+  "error": null,
+  "sec": 0.05
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0053_try-hunt-pad-crack_candB/frames/038_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     519.802,
+     -39.62987632650056
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "accepted",
+    "reason": "finite pad slot between two raised lips"
+   }
+  ],
+  "error": null,
+  "sec": 0.05
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0053_try-hunt-pad-crack_candB/frames/039_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     519.805,
+     -39.64333333333334
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "accepted",
+    "reason": "finite pad slot between two raised lips"
+   }
+  ],
+  "error": null,
+  "sec": 0.05
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0053_try-hunt-pad-crack_candB/frames/045_verify.png",
+  "dets": [
+   {
+    "xy": [
+     519.7551111111111,
+     -39.681111111111115
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "accepted",
+    "reason": "finite pad slot between two raised lips"
+   }
+  ],
+  "error": null,
+  "sec": 0.05
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0055_try-hunt-particle-find_bak_mengkun/frames/001_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.01
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0055_try-hunt-particle-find_bak_mengkun/frames/002_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0055_try-hunt-particle-find_bak_mengkun/frames/003_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0055_try-hunt-particle-find_bak_mengkun/frames/004_survey.png",
+  "dets": [
+   {
+    "xy": [
+     489.4007352987925,
+     -363.57003291447955
+    ],
+    "score": 0.7582908872968536,
+    "found": true,
+    "kind": "accepted",
+    "reason": "closed particle rim, projected area-equivalent diameter"
+   }
+  ],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0055_try-hunt-particle-find_bak_mengkun/frames/005_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0055_try-hunt-particle-find_bak_mengkun/frames/006_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0055_try-hunt-particle-find_bak_mengkun/frames/007_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0055_try-hunt-particle-find_bak_mengkun/frames/008_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0055_try-hunt-particle-find_bak_mengkun/frames/009_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0055_try-hunt-particle-find_bak_mengkun/frames/010_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     489.7645346714258,
+     -363.5333483452797
+    ],
+    "score": 0.7534935209885275,
+    "found": true,
+    "kind": "accepted",
+    "reason": "closed particle rim, projected area-equivalent diameter"
+   }
+  ],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0055_try-hunt-particle-find_bak_mengkun/frames/011_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     489.76243333221674,
+     -363.5323791267971
+    ],
+    "score": 0.7410480870051922,
+    "found": true,
+    "kind": "accepted",
+    "reason": "closed particle rim, projected area-equivalent diameter"
+   }
+  ],
+  "error": null,
+  "sec": 0.01
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0055_try-hunt-particle-find_bak_mengkun/frames/012_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     489.792540902117,
+     -363.450336697433
+    ],
+    "score": 0.7246788661138703,
+    "found": true,
+    "kind": "accepted",
+    "reason": "closed particle rim, projected area-equivalent diameter"
+   }
+  ],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0055_try-hunt-particle-find_bak_mengkun/frames/013_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     489.89510674083726,
+     -363.38932626558136
+    ],
+    "score": 0.7075017378499336,
+    "found": true,
+    "kind": "accepted",
+    "reason": "closed particle rim, projected area-equivalent diameter"
+   }
+  ],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-crack_candA/frames/035_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-crack_candA/frames/036_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-crack_candA/frames/037_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-crack_candA/frames/038_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -473.557928856383,
+     -15.540068151595746
+    ],
+    "score": 0.9254081010818481,
+    "found": true,
+    "kind": "accepted",
+    "reason": "full M4 interruption across a textured wire"
+   }
+  ],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-crack_candA/frames/040_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -473.61038796542556,
+     -15.526806017287234
+    ],
+    "score": 0.9376135230064392,
+    "found": true,
+    "kind": "accepted",
+    "reason": "full M4 interruption across a textured wire"
+   }
+  ],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-crack_candA/frames/046_verify.png",
+  "dets": [
+   {
+    "xy": [
+     -473.65016389627664,
+     -15.4874180518617
+    ],
+    "score": 0.9417702913284302,
+    "found": true,
+    "kind": "accepted",
+    "reason": "full M4 interruption across a textured wire"
+   }
+  ],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-short_candB/frames/035_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-short_candB/frames/036_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-short_candB/frames/037_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-short_candB/frames/038_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-short_candB/frames/039_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-short_candB/frames/040_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-short_candB/frames/041_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-short_candB/frames/042_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-short_candB/frames/043_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-short_candB/frames/044_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -411.5181599069149,
+     240.33725897606382
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "accepted",
+    "reason": "particle outline intersects two adjacent M3 traces in projection"
+   }
+  ],
+  "error": null,
+  "sec": 0.04
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-short_candB/frames/046_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -411.5050300864362,
+     240.29719398271277
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "accepted",
+    "reason": "particle outline intersects two adjacent M3 traces in projection"
+   }
+  ],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-short_candB/frames/052_verify.png",
+  "dets": [
+   {
+    "xy": [
+     -411.5177458444149,
+     240.28480601728722
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "accepted",
+    "reason": "particle outline intersects two adjacent M3 traces in projection"
+   }
+  ],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0126_try-hunt-track-short_candA/frames/035_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0126_try-hunt-track-short_candA/frames/036_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0126_try-hunt-track-short_candA/frames/037_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0126_try-hunt-track-short_candA/frames/038_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0126_try-hunt-track-short_candA/frames/039_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0126_try-hunt-track-short_candA/frames/040_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0126_try-hunt-track-short_candA/frames/041_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0126_try-hunt-track-short_candA/frames/042_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0126_try-hunt-track-short_candA/frames/043_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0126_try-hunt-track-short_candA/frames/044_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -433.4465591755319,
+     230.91675531914893
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "accepted",
+    "reason": "particle outline intersects two adjacent M3 traces in projection"
+   }
+  ],
+  "error": null,
+  "sec": 0.04
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0126_try-hunt-track-short_candA/frames/046_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -433.51203008643614,
+     230.96938796542554
+    ],
+    "score": 0.9962025316455696,
+    "found": true,
+    "kind": "accepted",
+    "reason": "particle outline intersects two adjacent M3 traces in projection"
+   }
+  ],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0126_try-hunt-track-short_candA/frames/052_verify.png",
+  "dets": [
+   {
+    "xy": [
+     -433.48593982712765,
+     230.95638796542553
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "accepted",
+    "reason": "particle outline intersects two adjacent M3 traces in projection"
+   }
+  ],
+  "error": null,
+  "sec": 0.05
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0130_try-hunt-track-short_candB/frames/035_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0130_try-hunt-track-short_candB/frames/036_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0130_try-hunt-track-short_candB/frames/037_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0130_try-hunt-track-short_candB/frames/038_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0130_try-hunt-track-short_candB/frames/039_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0130_try-hunt-track-short_candB/frames/040_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0130_try-hunt-track-short_candB/frames/041_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0130_try-hunt-track-short_candB/frames/042_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0130_try-hunt-track-short_candB/frames/043_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -397.69086602393617,
+     201.3149850398936
+    ],
+    "score": 0.8373241310119629,
+    "found": true,
+    "kind": "accepted",
+    "reason": "particle outline intersects two adjacent M3 traces in projection"
+   }
+  ],
+  "error": null,
+  "sec": 0.05
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0130_try-hunt-track-short_candB/frames/044_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -416.98046875,
+     227.8557513297872
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "accepted",
+    "reason": "particle outline intersects two adjacent M3 traces in projection"
+   }
+  ],
+  "error": null,
+  "sec": 0.04
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0130_try-hunt-track-short_candB/frames/046_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -416.9939097406915,
+     227.85616389627657
+    ],
+    "score": 0.9962962962962962,
+    "found": true,
+    "kind": "accepted",
+    "reason": "particle outline intersects two adjacent M3 traces in projection"
+   }
+  ],
+  "error": null,
+  "sec": 0.04
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0130_try-hunt-track-short_candB/frames/052_verify.png",
+  "dets": [
+   {
+    "xy": [
+     -417.0329699135638,
+     227.88180601728723
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "accepted",
+    "reason": "particle outline intersects two adjacent M3 traces in projection"
+   }
+  ],
+  "error": null,
+  "sec": 0.04
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-pad-crack_candB/frames/034_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.08
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-pad-crack_candB/frames/035_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-pad-crack_candB/frames/036_survey.png",
+  "dets": [
+   {
+    "xy": [
+     520.9201171875,
+     49.59384765625
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "accepted",
+    "reason": "finite pad slot between two raised lips"
+   }
+  ],
+  "error": null,
+  "sec": 0.04
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-pad-crack_candB/frames/037_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     520.9913257959004,
+     49.63622473469989
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "accepted",
+    "reason": "finite pad slot between two raised lips"
+   }
+  ],
+  "error": null,
+  "sec": 0.04
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-pad-crack_candB/frames/038_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     520.9955555555555,
+     49.65277777777778
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "accepted",
+    "reason": "finite pad slot between two raised lips"
+   }
+  ],
+  "error": null,
+  "sec": 0.05
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-pad-crack_candB/frames/044_verify.png",
+  "dets": [
+   {
+    "xy": [
+     521.0557777777778,
+     49.73533333333334
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "accepted",
+    "reason": "finite pad slot between two raised lips"
+   }
+  ],
+  "error": null,
+  "sec": 0.05
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-particle-find_bak_mengkun/frames/001_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-particle-find_bak_mengkun/frames/002_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -353.7823983033498,
+     -463.2455692688624
+    ],
+    "score": 1.0,
+    "found": false,
+    "kind": "refine",
+    "reason": "Weak or undersampled cap requires a closer view"
+   }
+  ],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-particle-find_bak_mengkun/frames/003_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -353.0750854810079,
+     -463.25937151908875
+    ],
+    "score": 1.0,
+    "found": false,
+    "kind": "refine",
+    "reason": "Weak or undersampled cap requires a closer view"
+   }
+  ],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-particle-find_bak_mengkun/frames/004_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-particle-find_bak_mengkun/frames/005_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-particle-find_bak_mengkun/frames/006_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-particle-find_bak_mengkun/frames/007_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-particle-find_bak_mengkun/frames/008_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-particle-find_bak_mengkun/frames/009_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-particle-find_bak_mengkun/frames/010_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -353.74683557987214,
+     -463.42677698624135
+    ],
+    "score": 0.6752671588179984,
+    "found": true,
+    "kind": "accepted",
+    "reason": "closed particle rim, projected area-equivalent diameter"
+   }
+  ],
+  "error": null,
+  "sec": 0.01
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-particle-find_bak_mengkun/frames/011_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -353.7954031161198,
+     -463.4209663175846
+    ],
+    "score": 0.6760661834805158,
+    "found": true,
+    "kind": "accepted",
+    "reason": "closed particle rim, projected area-equivalent diameter"
+   }
+  ],
+  "error": null,
+  "sec": 0.01
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-particle-find_bak_mengkun/frames/012_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -353.74299453770556,
+     -463.39126445096986
+    ],
+    "score": 0.6631144099868889,
+    "found": true,
+    "kind": "accepted",
+    "reason": "closed particle rim, projected area-equivalent diameter"
+   }
+  ],
+  "error": null,
+  "sec": 0.01
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-particle-find_bak_mengkun/frames/013_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -353.7263013173359,
+     -463.3919443986266
+    ],
+    "score": 0.64374450283418,
+    "found": true,
+    "kind": "accepted",
+    "reason": "closed particle rim, projected area-equivalent diameter"
+   }
+  ],
+  "error": null,
+  "sec": 0.01
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0158_try-hunt-track-short_candA/frames/035_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0158_try-hunt-track-short_candA/frames/036_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0158_try-hunt-track-short_candA/frames/037_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0158_try-hunt-track-short_candA/frames/038_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0158_try-hunt-track-short_candA/frames/039_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0158_try-hunt-track-short_candA/frames/040_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0158_try-hunt-track-short_candA/frames/041_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0158_try-hunt-track-short_candA/frames/042_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0158_try-hunt-track-short_candA/frames/043_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0158_try-hunt-track-short_candA/frames/044_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -411.5181599069149,
+     240.33725897606382
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "accepted",
+    "reason": "particle outline intersects two adjacent M3 traces in projection"
+   }
+  ],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0158_try-hunt-track-short_candA/frames/046_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -411.5050300864362,
+     240.29719398271277
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "accepted",
+    "reason": "particle outline intersects two adjacent M3 traces in projection"
+   }
+  ],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0158_try-hunt-track-short_candA/frames/052_verify.png",
+  "dets": [
+   {
+    "xy": [
+     -411.5177458444149,
+     240.28480601728722
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "accepted",
+    "reason": "particle outline intersects two adjacent M3 traces in projection"
+   }
+  ],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0201_try-hunt-patch-etched_candA/frames/005_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.08
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0201_try-hunt-patch-etched_candA/frames/006_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -45.60193929453063,
+     -71.07638657544702
+    ],
+    "score": 0.9439412157052991,
+    "found": true,
+    "kind": "accepted",
+    "reason": "Row median corrected. dark missing-pillar patch with 50.898 \u00d7 51.086 \u00b5m opposed spans, minimum step 18.0, periodic peak "
+   }
+  ],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0201_try-hunt-patch-etched_candA/frames/007_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -45.903324701676766,
+     -70.98099590094553
+    ],
+    "score": 0.8937186245937601,
+    "found": true,
+    "kind": "accepted",
+    "reason": "Row median corrected. dark missing-pillar patch with 50.814 \u00d7 50.539 \u00b5m opposed spans, minimum step 11.0, periodic peak "
+   }
+  ],
+  "error": null,
+  "sec": 0.04
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0201_try-hunt-patch-etched_candA/frames/008_verify.png",
+  "dets": [
+   {
+    "xy": [
+     -46.22383647622996,
+     -70.71932475419509
+    ],
+    "score": 0.9345731633323027,
+    "found": true,
+    "kind": "accepted",
+    "reason": "Row median corrected. dark missing-pillar patch with 50.840 \u00d7 50.495 \u00b5m opposed spans, minimum step 12.0, periodic peak "
+   }
+  ],
+  "error": null,
+  "sec": 0.04
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_bak_mengkun/frames/035_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_bak_mengkun/frames/036_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_bak_mengkun/frames/037_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_bak_mengkun/frames/038_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -473.557928856383,
+     -15.540068151595746
+    ],
+    "score": 0.9254081010818481,
+    "found": true,
+    "kind": "accepted",
+    "reason": "full M4 interruption across a textured wire"
+   }
+  ],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_bak_mengkun/frames/040_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -473.6122728200988,
+     -15.54
+    ],
+    "score": 0.9539027273654938,
+    "found": true,
+    "kind": "accepted",
+    "reason": "full M4 interruption across a textured wire"
+   }
+  ],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_bak_mengkun/frames/046_verify.png",
+  "dets": [
+   {
+    "xy": [
+     -473.65927282009875,
+     -15.502727179901216
+    ],
+    "score": 0.9657044470310211,
+    "found": true,
+    "kind": "accepted",
+    "reason": "full M4 interruption across a textured wire"
+   }
+  ],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_bak_mengkun/frames/047_stig_probe.png",
+  "dets": [
+   {
+    "xy": [
+     -473.65927282009875,
+     -15.493302906534955
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "accepted",
+    "reason": "full M4 interruption across a textured wire"
+   }
+  ],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_bak_mengkun/frames/048_stig_probe.png",
+  "dets": [
+   {
+    "xy": [
+     -473.73466700702886,
+     -15.823152474354105
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "accepted",
+    "reason": "Finite discontinuity with two transverse ends and unaffected neighboring conductors"
+   }
+  ],
+  "error": null,
+  "sec": 0.05
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_candA/frames/035_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_candA/frames/036_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_candA/frames/037_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_candA/frames/038_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_candA/frames/039_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_candA/frames/040_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_candA/frames/041_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_candA/frames/042_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -466.6178939494681,
+     135.24504654255318
+    ],
+    "score": 0.8661077380180359,
+    "found": true,
+    "kind": "accepted",
+    "reason": "full M4 interruption across a textured wire"
+   }
+  ],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_candA/frames/044_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -466.5991514532675,
+     135.15657572663375
+    ],
+    "score": 0.9154280185699463,
+    "found": true,
+    "kind": "accepted",
+    "reason": "full M4 interruption across a textured wire"
+   }
+  ],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_candA/frames/050_verify.png",
+  "dets": [
+   {
+    "xy": [
+     -466.6083941869301,
+     135.10927282009877
+    ],
+    "score": 0.9249002397060394,
+    "found": true,
+    "kind": "accepted",
+    "reason": "full M4 interruption across a textured wire"
+   }
+  ],
+  "error": null,
+  "sec": 0.02
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_candA/frames/051_stig_probe.png",
+  "dets": [
+   {
+    "xy": [
+     -466.59896991356385,
+     135.11869709346504
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "accepted",
+    "reason": "full M4 interruption across a textured wire"
+   }
+  ],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_candA/frames/052_stig_probe.png",
+  "dets": [
+   {
+    "xy": [
+     -466.316241712576,
+     135.03387863316868
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "accepted",
+    "reason": "Finite discontinuity with two transverse ends and unaffected neighboring conductors"
+   }
+  ],
+  "error": null,
+  "sec": 0.06
+ }
+]

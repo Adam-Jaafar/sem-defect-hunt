@@ -1,0 +1,1207 @@
+{
+ "set": "engine",
+ "tables": {
+  "hunt-track-short": {
+   "ours": {
+    "n_target": 20,
+    "found": 20,
+    "median_err_um": 0.469,
+    "median_err_over_tol": 0.782,
+    "max_err_um": 0.929,
+    "within_tol": 18,
+    "n_survey_with": 10,
+    "survey_found_at_target": 10,
+    "survey_top_is_target": 8,
+    "n_survey_without": 90,
+    "false_hits": 0,
+    "false_hits_confident": null,
+    "runs_with_survey": 10,
+    "run_top1_correct": 8,
+    "exceptions": 0
+   },
+   "adam": {
+    "n_target": 20,
+    "found": 20,
+    "median_err_um": 0.425,
+    "median_err_over_tol": 0.708,
+    "max_err_um": 0.478,
+    "within_tol": 20,
+    "n_survey_with": 10,
+    "survey_found_at_target": 10,
+    "survey_top_is_target": 10,
+    "n_survey_without": 90,
+    "false_hits": 90,
+    "false_hits_confident": 0,
+    "runs_with_survey": 10,
+    "run_top1_correct": 10,
+    "exceptions": 0
+   },
+   "yichen": {
+    "n_target": 20,
+    "found": 20,
+    "median_err_um": 0.42,
+    "median_err_over_tol": 0.701,
+    "max_err_um": 0.458,
+    "within_tol": 20,
+    "n_survey_with": 10,
+    "survey_found_at_target": 10,
+    "survey_top_is_target": 10,
+    "n_survey_without": 90,
+    "false_hits": 1,
+    "false_hits_confident": null,
+    "runs_with_survey": 10,
+    "run_top1_correct": 10,
+    "exceptions": 0
+   },
+   "olivia": {
+    "n_target": 20,
+    "found": 20,
+    "median_err_um": 0.441,
+    "median_err_over_tol": 0.734,
+    "max_err_um": 8.764,
+    "within_tol": 16,
+    "n_survey_with": 0,
+    "survey_found_at_target": 0,
+    "survey_top_is_target": 0,
+    "n_survey_without": 0,
+    "false_hits": null,
+    "false_hits_confident": null,
+    "runs_with_survey": 0,
+    "run_top1_correct": 0,
+    "exceptions": 0
+   }
+  },
+  "hunt-track-crack": {
+   "ours": {
+    "n_target": 20,
+    "found": 20,
+    "median_err_um": 0.397,
+    "median_err_over_tol": 0.662,
+    "max_err_um": 0.455,
+    "within_tol": 20,
+    "n_survey_with": 10,
+    "survey_found_at_target": 10,
+    "survey_top_is_target": 10,
+    "n_survey_without": 49,
+    "false_hits": 1,
+    "false_hits_confident": null,
+    "runs_with_survey": 10,
+    "run_top1_correct": 10,
+    "exceptions": 0
+   },
+   "adam": {
+    "n_target": 20,
+    "found": 0,
+    "median_err_um": null,
+    "median_err_over_tol": null,
+    "max_err_um": null,
+    "within_tol": 0,
+    "n_survey_with": 10,
+    "survey_found_at_target": 0,
+    "survey_top_is_target": 0,
+    "n_survey_without": 49,
+    "false_hits": 49,
+    "false_hits_confident": 0,
+    "runs_with_survey": 10,
+    "run_top1_correct": 0,
+    "exceptions": 0
+   },
+   "yichen": {
+    "n_target": 20,
+    "found": 20,
+    "median_err_um": 0.382,
+    "median_err_over_tol": 0.637,
+    "max_err_um": 0.402,
+    "within_tol": 20,
+    "n_survey_with": 10,
+    "survey_found_at_target": 9,
+    "survey_top_is_target": 9,
+    "n_survey_without": 49,
+    "false_hits": 1,
+    "false_hits_confident": null,
+    "runs_with_survey": 10,
+    "run_top1_correct": 9,
+    "exceptions": 0
+   },
+   "olivia": {
+    "n_target": 20,
+    "found": 20,
+    "median_err_um": 0.435,
+    "median_err_over_tol": 0.725,
+    "max_err_um": 1.366,
+    "within_tol": 14,
+    "n_survey_with": 0,
+    "survey_found_at_target": 0,
+    "survey_top_is_target": 0,
+    "n_survey_without": 0,
+    "false_hits": null,
+    "false_hits_confident": null,
+    "runs_with_survey": 0,
+    "run_top1_correct": 0,
+    "exceptions": 0
+   }
+  },
+  "hunt-pad-crack": {
+   "ours": {
+    "n_target": 30,
+    "found": 20,
+    "median_err_um": 0.195,
+    "median_err_over_tol": 0.13,
+    "max_err_um": 0.342,
+    "within_tol": 20,
+    "n_survey_with": 10,
+    "survey_found_at_target": 10,
+    "survey_top_is_target": 10,
+    "n_survey_without": 22,
+    "false_hits": 0,
+    "false_hits_confident": null,
+    "runs_with_survey": 10,
+    "run_top1_correct": 10,
+    "exceptions": 0
+   },
+   "adam": {
+    "n_target": 30,
+    "found": 30,
+    "median_err_um": 10.303,
+    "median_err_over_tol": 6.869,
+    "max_err_um": 32.185,
+    "within_tol": 10,
+    "n_survey_with": 10,
+    "survey_found_at_target": 10,
+    "survey_top_is_target": 10,
+    "n_survey_without": 22,
+    "false_hits": 22,
+    "false_hits_confident": 0,
+    "runs_with_survey": 10,
+    "run_top1_correct": 10,
+    "exceptions": 0
+   },
+   "yichen": {
+    "n_target": 30,
+    "found": 26,
+    "median_err_um": 0.222,
+    "median_err_over_tol": 0.148,
+    "max_err_um": 0.695,
+    "within_tol": 26,
+    "n_survey_with": 10,
+    "survey_found_at_target": 7,
+    "survey_top_is_target": 7,
+    "n_survey_without": 22,
+    "false_hits": 0,
+    "false_hits_confident": null,
+    "runs_with_survey": 10,
+    "run_top1_correct": 7,
+    "exceptions": 0
+   },
+   "olivia": {
+    "n_target": 30,
+    "found": 30,
+    "median_err_um": 0.307,
+    "median_err_over_tol": 0.205,
+    "max_err_um": 4.588,
+    "within_tol": 28,
+    "n_survey_with": 0,
+    "survey_found_at_target": 0,
+    "survey_top_is_target": 0,
+    "n_survey_without": 0,
+    "false_hits": null,
+    "false_hits_confident": null,
+    "runs_with_survey": 0,
+    "run_top1_correct": 0,
+    "exceptions": 0
+   }
+  },
+  "hunt-patch-etched": {
+   "ours": {
+    "n_target": 30,
+    "found": 0,
+    "median_err_um": null,
+    "median_err_over_tol": null,
+    "max_err_um": null,
+    "within_tol": 0,
+    "n_survey_with": 10,
+    "survey_found_at_target": 10,
+    "survey_top_is_target": 10,
+    "n_survey_without": 0,
+    "false_hits": null,
+    "false_hits_confident": null,
+    "runs_with_survey": 10,
+    "run_top1_correct": 10,
+    "exceptions": 0
+   },
+   "adam": {
+    "n_target": 30,
+    "found": 30,
+    "median_err_um": 1.233,
+    "median_err_over_tol": 0.411,
+    "max_err_um": 1.973,
+    "within_tol": 30,
+    "n_survey_with": 10,
+    "survey_found_at_target": 0,
+    "survey_top_is_target": 0,
+    "n_survey_without": 0,
+    "false_hits": null,
+    "false_hits_confident": null,
+    "runs_with_survey": 10,
+    "run_top1_correct": 0,
+    "exceptions": 0
+   },
+   "yichen": {
+    "n_target": 30,
+    "found": 23,
+    "median_err_um": 1.235,
+    "median_err_over_tol": 0.412,
+    "max_err_um": 1.549,
+    "within_tol": 23,
+    "n_survey_with": 10,
+    "survey_found_at_target": 0,
+    "survey_top_is_target": 0,
+    "n_survey_without": 0,
+    "false_hits": null,
+    "false_hits_confident": null,
+    "runs_with_survey": 10,
+    "run_top1_correct": 0,
+    "exceptions": 0
+   },
+   "olivia": {
+    "n_target": 30,
+    "found": 30,
+    "median_err_um": 1.387,
+    "median_err_over_tol": 0.462,
+    "max_err_um": 4.028,
+    "within_tol": 28,
+    "n_survey_with": 0,
+    "survey_found_at_target": 0,
+    "survey_top_is_target": 0,
+    "n_survey_without": 0,
+    "false_hits": null,
+    "false_hits_confident": null,
+    "runs_with_survey": 0,
+    "run_top1_correct": 0,
+    "exceptions": 0
+   }
+  },
+  "hunt-particle-find": {
+   "ours": {
+    "n_target": 41,
+    "found": 41,
+    "median_err_um": 0.251,
+    "median_err_over_tol": 0.126,
+    "max_err_um": 3.508,
+    "within_tol": 34,
+    "n_survey_with": 23,
+    "survey_found_at_target": 23,
+    "survey_top_is_target": 20,
+    "n_survey_without": 67,
+    "false_hits": 25,
+    "false_hits_confident": null,
+    "runs_with_survey": 10,
+    "run_top1_correct": 5,
+    "exceptions": 0
+   },
+   "adam": {
+    "n_target": 41,
+    "found": 41,
+    "median_err_um": 0.259,
+    "median_err_over_tol": 0.13,
+    "max_err_um": 119.216,
+    "within_tol": 32,
+    "n_survey_with": 23,
+    "survey_found_at_target": 1,
+    "survey_top_is_target": 1,
+    "n_survey_without": 67,
+    "false_hits": 67,
+    "false_hits_confident": 58,
+    "runs_with_survey": 10,
+    "run_top1_correct": 0,
+    "exceptions": 0
+   },
+   "yichen": {
+    "n_target": 41,
+    "found": 41,
+    "median_err_um": 0.257,
+    "median_err_over_tol": 0.129,
+    "max_err_um": 3.499,
+    "within_tol": 34,
+    "n_survey_with": 23,
+    "survey_found_at_target": 1,
+    "survey_top_is_target": 1,
+    "n_survey_without": 67,
+    "false_hits": 2,
+    "false_hits_confident": null,
+    "runs_with_survey": 10,
+    "run_top1_correct": 1,
+    "exceptions": 0
+   },
+   "olivia": {
+    "n_target": 41,
+    "found": 41,
+    "median_err_um": 7.185,
+    "median_err_over_tol": 3.592,
+    "max_err_um": 67.125,
+    "within_tol": 13,
+    "n_survey_with": 0,
+    "survey_found_at_target": 0,
+    "survey_top_is_target": 0,
+    "n_survey_without": 0,
+    "false_hits": null,
+    "false_hits_confident": null,
+    "runs_with_survey": 0,
+    "run_top1_correct": 0,
+    "exceptions": 0
+   }
+  }
+ },
+ "runs": [
+  {
+   "run": "hunt-pad-crack_soimems_71001_guard",
+   "task": "hunt-pad-crack",
+   "sample": "71001",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    520.0,
+    154.2
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.018
+  },
+  {
+   "run": "hunt-pad-crack_soimems_71002_guard",
+   "task": "hunt-pad-crack",
+   "sample": "71002",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    520.0,
+    -139.63
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.047
+  },
+  {
+   "run": "hunt-pad-crack_soimems_71003_guard",
+   "task": "hunt-pad-crack",
+   "sample": "71003",
+   "correct": true,
+   "reason": "{'inView': True, 'big': False, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    520.0,
+    250.62
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.314
+  },
+  {
+   "run": "hunt-pad-crack_soimems_71004_guard",
+   "task": "hunt-pad-crack",
+   "sample": "71004",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    522.4,
+    50.0
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.282
+  },
+  {
+   "run": "hunt-pad-crack_soimems_71005_guard",
+   "task": "hunt-pad-crack",
+   "sample": "71005",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    520.0,
+    47.64
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.017
+  },
+  {
+   "run": "hunt-pad-crack_soimems_71006_guard",
+   "task": "hunt-pad-crack",
+   "sample": "71006",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    520.0,
+    172.61
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.028
+  },
+  {
+   "run": "hunt-pad-crack_soimems_71007_guard",
+   "task": "hunt-pad-crack",
+   "sample": "71007",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    520.0,
+    58.3
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.139
+  },
+  {
+   "run": "hunt-pad-crack_soimems_71008_guard",
+   "task": "hunt-pad-crack",
+   "sample": "71008",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    520.0,
+    -158.73
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.048
+  },
+  {
+   "run": "hunt-pad-crack_soimems_71009_guard",
+   "task": "hunt-pad-crack",
+   "sample": "71009",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    525.29,
+    -150.0
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.036
+  },
+  {
+   "run": "hunt-pad-crack_soimems_71010_guard",
+   "task": "hunt-pad-crack",
+   "sample": "71010",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    520.0,
+    41.27
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.087
+  },
+  {
+   "run": "hunt-particle-find_asic_71001_guard",
+   "task": "hunt-particle-find",
+   "sample": "71001",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    360.87,
+    -359.64
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.456
+  },
+  {
+   "run": "hunt-particle-find_asic_71004_guard",
+   "task": "hunt-particle-find",
+   "sample": "71004",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    366.53,
+    -317.48
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.48
+  },
+  {
+   "run": "hunt-particle-find_asic_71007_guard",
+   "task": "hunt-particle-find",
+   "sample": "71007",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    511.47,
+    -370.44
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.473
+  },
+  {
+   "run": "hunt-particle-find_asic_71010_guard",
+   "task": "hunt-particle-find",
+   "sample": "71010",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    400.79,
+    -381.58
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.461
+  },
+  {
+   "run": "hunt-particle-find_metalens_71003_guard",
+   "task": "hunt-particle-find",
+   "sample": "71003",
+   "correct": false,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    39.2,
+    -293.36
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 2.4
+  },
+  {
+   "run": "hunt-particle-find_metalens_71006_guard",
+   "task": "hunt-particle-find",
+   "sample": "71006",
+   "correct": false,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    73.04,
+    -366.38
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 2.976
+  },
+  {
+   "run": "hunt-particle-find_metalens_71009_guard",
+   "task": "hunt-particle-find",
+   "sample": "71009",
+   "correct": false,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    78.86,
+    -344.96
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 2.568
+  },
+  {
+   "run": "hunt-particle-find_soimems_71002_guard",
+   "task": "hunt-particle-find",
+   "sample": "71002",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    -314.25,
+    -479.4
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.075
+  },
+  {
+   "run": "hunt-particle-find_soimems_71005_guard",
+   "task": "hunt-particle-find",
+   "sample": "71005",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    -440.18,
+    -467.61
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.036
+  },
+  {
+   "run": "hunt-particle-find_soimems_71008_guard",
+   "task": "hunt-particle-find",
+   "sample": "71008",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    -452.49,
+    -457.61
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.115
+  },
+  {
+   "run": "hunt-patch-etched_metalens_71001_guard",
+   "task": "hunt-patch-etched",
+   "sample": "71001",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    41.39,
+    -5.28
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.89
+  },
+  {
+   "run": "hunt-patch-etched_metalens_71002_guard",
+   "task": "hunt-patch-etched",
+   "sample": "71002",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    -26.93,
+    13.5
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 1.589
+  },
+  {
+   "run": "hunt-patch-etched_metalens_71003_guard",
+   "task": "hunt-patch-etched",
+   "sample": "71003",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    5.57,
+    34.85
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 1.315
+  },
+  {
+   "run": "hunt-patch-etched_metalens_71004_guard",
+   "task": "hunt-patch-etched",
+   "sample": "71004",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    47.26,
+    14.01
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 1.132
+  },
+  {
+   "run": "hunt-patch-etched_metalens_71005_guard",
+   "task": "hunt-patch-etched",
+   "sample": "71005",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    84.55,
+    -12.29
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 1.185
+  },
+  {
+   "run": "hunt-patch-etched_metalens_71006_guard",
+   "task": "hunt-patch-etched",
+   "sample": "71006",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    85.08,
+    20.63
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 1.167
+  },
+  {
+   "run": "hunt-patch-etched_metalens_71007_guard",
+   "task": "hunt-patch-etched",
+   "sample": "71007",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    31.26,
+    0.56
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.486
+  },
+  {
+   "run": "hunt-patch-etched_metalens_71008_guard",
+   "task": "hunt-patch-etched",
+   "sample": "71008",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    66.25,
+    -30.84
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 1.297
+  },
+  {
+   "run": "hunt-patch-etched_metalens_71009_guard",
+   "task": "hunt-patch-etched",
+   "sample": "71009",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    52.46,
+    -74.97
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.651
+  },
+  {
+   "run": "hunt-patch-etched_metalens_71010_guard",
+   "task": "hunt-patch-etched",
+   "sample": "71010",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    50.24,
+    50.94
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.76
+  },
+  {
+   "run": "hunt-track-crack_asic_71001_guard",
+   "task": "hunt-track-crack",
+   "sample": "71001",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    -466.47,
+    -9.13
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.019
+  },
+  {
+   "run": "hunt-track-crack_asic_71002_guard",
+   "task": "hunt-track-crack",
+   "sample": "71002",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    -472.04,
+    139.35
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.004
+  },
+  {
+   "run": "hunt-track-crack_asic_71003_guard",
+   "task": "hunt-track-crack",
+   "sample": "71003",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    -459.5,
+    134.0
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.028
+  },
+  {
+   "run": "hunt-track-crack_asic_71004_guard",
+   "task": "hunt-track-crack",
+   "sample": "71004",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    -466.5,
+    -3.47
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.048
+  },
+  {
+   "run": "hunt-track-crack_asic_71005_guard",
+   "task": "hunt-track-crack",
+   "sample": "71005",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    -475.87,
+    100.93
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.059
+  },
+  {
+   "run": "hunt-track-crack_asic_71006_guard",
+   "task": "hunt-track-crack",
+   "sample": "71006",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    -469.76,
+    22.25
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.088
+  },
+  {
+   "run": "hunt-track-crack_asic_71007_guard",
+   "task": "hunt-track-crack",
+   "sample": "71007",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    -465.14,
+    141.47
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.088
+  },
+  {
+   "run": "hunt-track-crack_asic_71008_guard",
+   "task": "hunt-track-crack",
+   "sample": "71008",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    -463.0,
+    -49.52
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.043
+  },
+  {
+   "run": "hunt-track-crack_asic_71009_guard",
+   "task": "hunt-track-crack",
+   "sample": "71009",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    -461.0,
+    125.26
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.046
+  },
+  {
+   "run": "hunt-track-crack_asic_71010_guard",
+   "task": "hunt-track-crack",
+   "sample": "71010",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    -473.38,
+    30.79
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.015
+  },
+  {
+   "run": "hunt-track-short_asic_71001_guard",
+   "task": "hunt-track-short",
+   "sample": "71001",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    -423.93,
+    236.04
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.08
+  },
+  {
+   "run": "hunt-track-short_asic_71002_guard",
+   "task": "hunt-track-short",
+   "sample": "71002",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    -423.86,
+    245.4
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.009
+  },
+  {
+   "run": "hunt-track-short_asic_71003_guard",
+   "task": "hunt-track-short",
+   "sample": "71003",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    -414.34,
+    245.36
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.044
+  },
+  {
+   "run": "hunt-track-short_asic_71004_guard",
+   "task": "hunt-track-short",
+   "sample": "71004",
+   "correct": false,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    -415.5,
+    237.48
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.737
+  },
+  {
+   "run": "hunt-track-short_asic_71005_guard",
+   "task": "hunt-track-short",
+   "sample": "71005",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    -412.4,
+    243.19
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.064
+  },
+  {
+   "run": "hunt-track-short_asic_71006_guard",
+   "task": "hunt-track-short",
+   "sample": "71006",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    -404.82,
+    235.8
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.253
+  },
+  {
+   "run": "hunt-track-short_asic_71007_guard",
+   "task": "hunt-track-short",
+   "sample": "71007",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    -426.09,
+    245.73
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.022
+  },
+  {
+   "run": "hunt-track-short_asic_71008_guard",
+   "task": "hunt-track-short",
+   "sample": "71008",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    -419.38,
+    231.84
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.24
+  },
+  {
+   "run": "hunt-track-short_asic_71009_guard",
+   "task": "hunt-track-short",
+   "sample": "71009",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    -412.5,
+    243.95
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.05
+  },
+  {
+   "run": "hunt-track-short_asic_71010_guard",
+   "task": "hunt-track-short",
+   "sample": "71010",
+   "correct": true,
+   "reason": "{'inView': True, 'big': True, 'sharp': True}",
+   "answer": null,
+   "n": null,
+   "policy": "engine",
+   "ref_um": [
+    -428.32,
+    237.38
+   ],
+   "ref_n_correct": null,
+   "ref_spread_um": 0.0,
+   "err_um": 0.052
+  }
+ ]
+}

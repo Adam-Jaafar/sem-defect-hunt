@@ -92,3 +92,9 @@ a file on the team server, not in git; without the file the cone policy falls ba
   outer-circle fit read 5-16 % small (ENGINE, 16 particles per specimen), and the live practice answers with the current
   measurement were right 4 of 5.
 - Nothing was rejected; nothing else arrived.
+- Methods of the other branches that are not merged were tested offline on the same frames:
+  [EVAL_TEAM_METHODS.md](EVAL_TEAM_METHODS.md) (measurement, localisation, Jie's agent, and a review of what is worth
+  borrowing), with the scripts and raw results in [eval_team/](eval_team/).
+- After the deadline, Jie pushed `jie-hackathon3-practice-agent` 088844a (11:38, a new folder of its own). Its carbon
+  coat and gap-particle solver are under test with our pipeline (EVAL_TEAM_METHODS.md, section 6); nothing of it is
+  merged yet.

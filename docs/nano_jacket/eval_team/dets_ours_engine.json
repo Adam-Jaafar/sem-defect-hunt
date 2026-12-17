@@ -1,0 +1,7824 @@
+[
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71001_guard/006.png",
+  "dets": [
+   {
+    "xy": [
+     527.4418444337704,
+     255.20392630408293
+    ],
+    "score": 5.07,
+    "found": false,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     505.01769509567345,
+     272.44867647574677
+    ],
+    "score": 5.04,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.71
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71001_guard/007.png",
+  "dets": [
+   {
+    "xy": [
+     520.1769620317832,
+     154.22842686577144
+    ],
+    "score": 63.02,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     494.2198179378595,
+     140.59252088342566
+    ],
+    "score": 5.25,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.53
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71001_guard/008.png",
+  "dets": [
+   {
+    "xy": [
+     520.2008241936346,
+     154.0433560438709
+    ],
+    "score": 74.52,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 1.27
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71001_guard/009.png",
+  "dets": [
+   {
+    "xy": [
+     520.23794854835,
+     154.13122950982648
+    ],
+    "score": 66.31,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.7
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71001_guard/021.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.55
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71002_guard/006.png",
+  "dets": [
+   {
+    "xy": [
+     503.72733285054784,
+     241.87382884999468
+    ],
+    "score": 6.92,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.94
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71002_guard/007.png",
+  "dets": [
+   {
+    "xy": [
+     503.7259838347321,
+     132.32674614154996
+    ],
+    "score": 5.09,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.83
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71002_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.83
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71002_guard/009.png",
+  "dets": [
+   {
+    "xy": [
+     549.3922614773278,
+     -28.379760079819288
+    ],
+    "score": 5.24,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.9
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71002_guard/010.png",
+  "dets": [
+   {
+    "xy": [
+     520.0358246740221,
+     -140.01262657054383
+    ],
+    "score": 61.9,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     548.5418552228595,
+     -180.73761124709043
+    ],
+    "score": 3.5,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.83
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71002_guard/011.png",
+  "dets": [
+   {
+    "xy": [
+     520.0715859304061,
+     -139.77151597568923
+    ],
+    "score": 72.66,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 1.64
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71002_guard/012.png",
+  "dets": [
+   {
+    "xy": [
+     520.0686294742073,
+     -139.70906034826015
+    ],
+    "score": 61.93,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.5
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71002_guard/024.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.63
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71003_guard/006.png",
+  "dets": [
+   {
+    "xy": [
+     519.8561237911351,
+     250.4257466829264
+    ],
+    "score": 62.45,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.76
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71003_guard/007.png",
+  "dets": [
+   {
+    "xy": [
+     519.9811105281133,
+     250.30567418335013
+    ],
+    "score": 77.97,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 1.35
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71003_guard/008.png",
+  "dets": [
+   {
+    "xy": [
+     519.9181424196611,
+     250.2871608599165
+    ],
+    "score": 72.16,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.46
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71003_guard/020.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.28
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71004_guard/006.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.83
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71004_guard/007.png",
+  "dets": [
+   {
+    "xy": [
+     553.2607321973304,
+     168.65715410601098
+    ],
+    "score": 3.5,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.45
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71004_guard/008.png",
+  "dets": [
+   {
+    "xy": [
+     522.2476566598757,
+     49.90391179959581
+    ],
+    "score": 60.45,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.35
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71004_guard/009.png",
+  "dets": [
+   {
+    "xy": [
+     522.2362290993113,
+     49.89280579181123
+    ],
+    "score": 69.81,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 1.2
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71004_guard/010.png",
+  "dets": [
+   {
+    "xy": [
+     522.1434110085366,
+     49.884824773155835
+    ],
+    "score": 51.36,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.33
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71004_guard/022.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.17
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71005_guard/006.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.35
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71005_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.34
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71005_guard/008.png",
+  "dets": [
+   {
+    "xy": [
+     520.0212182806014,
+     48.00025113696333
+    ],
+    "score": 58.95,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.36
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71005_guard/009.png",
+  "dets": [
+   {
+    "xy": [
+     520.0798026217141,
+     47.804056544634
+    ],
+    "score": 71.56,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.84
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71005_guard/010.png",
+  "dets": [
+   {
+    "xy": [
+     520.0769459155266,
+     47.813519081626254
+    ],
+    "score": 63.74,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.34
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71005_guard/022.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.3
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71006_guard/006.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.66
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71006_guard/007.png",
+  "dets": [
+   {
+    "xy": [
+     520.1771786126993,
+     172.3643181636208
+    ],
+    "score": 63.76,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     511.1039642981533,
+     138.52681467744938
+    ],
+    "score": 5.19,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.63
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71006_guard/008.png",
+  "dets": [
+   {
+    "xy": [
+     520.2174555362641,
+     172.5379363020623
+    ],
+    "score": 76.0,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.78
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71006_guard/009.png",
+  "dets": [
+   {
+    "xy": [
+     520.2424053753872,
+     172.61272137488518
+    ],
+    "score": 69.67,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71006_guard/021.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.22
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71007_guard/006.png",
+  "dets": [
+   {
+    "xy": [
+     531.2922799745608,
+     243.91853450850985
+    ],
+    "score": 5.04,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.28
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71007_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71007_guard/008.png",
+  "dets": [
+   {
+    "xy": [
+     520.1638983404877,
+     57.97917865596583
+    ],
+    "score": 65.89,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.27
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71007_guard/009.png",
+  "dets": [
+   {
+    "xy": [
+     520.1406354228369,
+     58.16768768339137
+    ],
+    "score": 76.05,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.73
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71007_guard/010.png",
+  "dets": [
+   {
+    "xy": [
+     520.1385534353914,
+     58.31477877366979
+    ],
+    "score": 76.83,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71007_guard/022.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.13
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71008_guard/006.png",
+  "dets": [
+   {
+    "xy": [
+     511.17423232398664,
+     240.99601229815366
+    ],
+    "score": 5.72,
+    "found": false,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     550.6154033688588,
+     240.02851914378394
+    ],
+    "score": 5.12,
+    "found": false,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     506.51737104426513,
+     283.2000050016459
+    ],
+    "score": 3.5,
+    "found": false,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     554.7079096105736,
+     268.396005103648
+    ],
+    "score": 3.5,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.49
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71008_guard/007.png",
+  "dets": [
+   {
+    "xy": [
+     504.203150967135,
+     166.34250063424344
+    ],
+    "score": 5.19,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.45
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71008_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.43
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71008_guard/009.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.34
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71008_guard/010.png",
+  "dets": [
+   {
+    "xy": [
+     519.9197704830983,
+     -158.5825449482728
+    ],
+    "score": 63.09,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     531.4024247013214,
+     -130.8330831175712
+    ],
+    "score": 5.13,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.41
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71008_guard/011.png",
+  "dets": [
+   {
+    "xy": [
+     519.9164822262017,
+     -158.60045019516244
+    ],
+    "score": 73.69,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     496.3119387092505,
+     -179.2775886100394
+    ],
+    "score": 5.09,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.75
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71008_guard/012.png",
+  "dets": [
+   {
+    "xy": [
+     519.9105088759022,
+     -158.6112836517609
+    ],
+    "score": 68.08,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71008_guard/024.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.26
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71009_guard/006.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.31
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71009_guard/007.png",
+  "dets": [
+   {
+    "xy": [
+     548.4936887244478,
+     129.7667362334091
+    ],
+    "score": 5.36,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.13
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71009_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.13
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71009_guard/009.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.13
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71009_guard/010.png",
+  "dets": [
+   {
+    "xy": [
+     525.0157410345114,
+     -150.1333490257092
+    ],
+    "score": 63.2,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.19
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71009_guard/011.png",
+  "dets": [
+   {
+    "xy": [
+     525.1476264112586,
+     -150.1315670835839
+    ],
+    "score": 71.05,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.69
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71009_guard/012.png",
+  "dets": [
+   {
+    "xy": [
+     525.2150556444078,
+     -150.13422632010153
+    ],
+    "score": 59.83,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71009_guard/024.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.06
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71010_guard/006.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71010_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.19
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71010_guard/008.png",
+  "dets": [
+   {
+    "xy": [
+     519.7471870413008,
+     41.2295244628737
+    ],
+    "score": 59.56,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.18
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71010_guard/009.png",
+  "dets": [
+   {
+    "xy": [
+     519.8145027001182,
+     41.31089958098963
+    ],
+    "score": 72.49,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.37
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71010_guard/010.png",
+  "dets": [
+   {
+    "xy": [
+     519.7981053857422,
+     41.38957689875326
+    ],
+    "score": 67.17,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     505.82165804108615,
+     32.25376372012398
+    ],
+    "score": 5.45,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.09
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-pad-crack_soimems_71010_guard/022.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.07
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71001_guard/001.png",
+  "dets": [
+   {
+    "xy": [
+     -409.41080729166663,
+     152.65299479166666
+    ],
+    "score": 10.51,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -410.71444072420627,
+     4.317853009259264
+    ],
+    "score": 10.47,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -409.65714452066396,
+     212.91362317920053
+    ],
+    "score": 10.35,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -409.9529185721545,
+     229.335805174458
+    ],
+    "score": 10.35,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -409.2000391683604,
+     158.3231442665989
+    ],
+    "score": 10.35,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -410.17871627390707,
+     -1.2808977971311366
+    ],
+    "score": 10.3,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -409.2329276429063,
+     -126.8353187413912
+    ],
+    "score": 10.26,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -408.7409338412534,
+     108.67254756370522
+    ],
+    "score": 10.26,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.12
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71001_guard/002.png",
+  "dets": [
+   {
+    "xy": [
+     -319.47463262648813,
+     -142.93189639136904
+    ],
+    "score": 6.98,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     31.30006820436506,
+     -493.9625186011904
+    ],
+    "score": 6.05,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -309.1409866898148,
+     -548.3534673996913
+    ],
+    "score": 4.85,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -318.24916294642856,
+     -543.3947172619047
+    ],
+    "score": 3.49,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     89.46539463141022,
+     -515.6598056891025
+    ],
+    "score": 3.36,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -302.6182725694444,
+     -532.4983723958333
+    ],
+    "score": 3.23,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -376.9892999896179,
+     -114.48101597106864
+    ],
+    "score": 16.19,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -391.00164945892226,
+     -113.00625966210242
+    ],
+    "score": 15.69,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71001_guard/003.png",
+  "dets": [
+   {
+    "xy": [
+     359.7849719929245,
+     -359.6338811910377
+    ],
+    "score": 6.79,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     175.26305768474842,
+     -510.83327191430806
+    ],
+    "score": 6.79,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     159.3051525297619,
+     -510.2154947916666
+    ],
+    "score": 5.52,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -331.4181857638889,
+     -539.3196614583333
+    ],
+    "score": 4.57,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -307.8734188988095,
+     -548.0209883432539
+    ],
+    "score": 4.28,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -153.15516493055557,
+     -544.3357204861111
+    ],
+    "score": 3.61,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     210.66266741071428,
+     -523.1966145833333
+    ],
+    "score": 3.49,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -316.8747335594603,
+     -88.0097007525207
+    ],
+    "score": 15.64,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71001_guard/004.png",
+  "dets": [
+   {
+    "xy": [
+     176.20327200940858,
+     -510.5942330309139
+    ],
+    "score": 7.35,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     360.6422932942708,
+     -359.58902994791663
+    ],
+    "score": 5.28,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     411.48328993055554,
+     -540.0283668154761
+    ],
+    "score": 4.28,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     210.96150716145834,
+     -523.1966145833333
+    ],
+    "score": 3.73,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71001_guard/005.png",
+  "dets": [
+   {
+    "xy": [
+     -306.6145833333333,
+     -77.95758928571428
+    ],
+    "score": 3.49,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.13
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71001_guard/006.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71001_guard/007.png",
+  "dets": [
+   {
+    "xy": [
+     -282.658477247807,
+     552.2877261513157
+    ],
+    "score": 7.04,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -307.50046502976187,
+     495.05510602678567
+    ],
+    "score": 4.94,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -188.64640778186276,
+     499.48625153186265
+    ],
+    "score": 3.85,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     29.26343513257575,
+     528.3454663825758
+    ],
+    "score": 3.09,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -449.4277832586746,
+     138.03399859570533
+    ],
+    "score": 15.97,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -419.7255183765723,
+     83.70903351022008
+    ],
+    "score": 11.76,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -459.990234375,
+     126.73502604166663
+    ],
+    "score": 9.65,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -384.4273231907895,
+     101.90422834429819
+    ],
+    "score": 9.09,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71001_guard/008.png",
+  "dets": [
+   {
+    "xy": [
+     -282.73342993951616,
+     552.1620883736558
+    ],
+    "score": 7.35,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -208.11901950096893,
+     549.8568465358526
+    ],
+    "score": 6.12,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -296.93277994791663,
+     519.6826171875
+    ],
+    "score": 3.73,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -188.980712890625,
+     499.73551432291663
+    ],
+    "score": 3.73,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -180.59720552884613,
+     508.4728064903845
+    ],
+    "score": 3.36,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -284.4270833333333,
+     522.2319878472222
+    ],
+    "score": 3.23,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -361.4080551609849,
+     125.88189512310606
+    ],
+    "score": 13.84,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -382.9339589684959,
+     122.12498412093487
+    ],
+    "score": 13.36,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71001_guard/009.png",
+  "dets": [
+   {
+    "xy": [
+     -73.20719401041663,
+     495.96313476562494
+    ],
+    "score": 5.28,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     310.0252278645833,
+     549.913330078125
+    ],
+    "score": 3.73,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71001_guard/012.png",
+  "dets": [
+   {
+    "xy": [
+     360.8408472040732,
+     -359.62969121004113
+    ],
+    "score": 0.995,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.13
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71001_guard/013.png",
+  "dets": [
+   {
+    "xy": [
+     360.8484973761784,
+     -359.55434430515135
+    ],
+    "score": 0.993,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.23
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71001_guard/014.png",
+  "dets": [
+   {
+    "xy": [
+     360.9242324533964,
+     -359.38302695826883
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.16
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71001_guard/015.png",
+  "dets": [
+   {
+    "xy": [
+     360.97986685043713,
+     -359.1981550029678
+    ],
+    "score": 0.999,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71004_guard/001.png",
+  "dets": [
+   {
+    "xy": [
+     -409.6581174616228,
+     220.38094503837718
+    ],
+    "score": 11.5,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -410.08211805555555,
+     -37.603906250000016
+    ],
+    "score": 11.43,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -409.8905245036354,
+     -102.14592509088365
+    ],
+    "score": 11.39,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -409.79063985598435,
+     54.91158504614092
+    ],
+    "score": 11.39,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -409.4952227618243,
+     -79.76606489301801
+    ],
+    "score": 11.35,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -409.752626310941,
+     -93.7994038761338
+    ],
+    "score": 11.31,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -409.78074953939904,
+     77.30794270833333
+    ],
+    "score": 11.31,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -410.0305454480594,
+     105.5048694349315
+    ],
+    "score": 11.27,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.12
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71004_guard/002.png",
+  "dets": [
+   {
+    "xy": [
+     -419.70140861742425,
+     -482.34404592803025
+    ],
+    "score": 12.38,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -19.0731336805556,
+     -535.3509114583333
+    ],
+    "score": 3.61,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -132.568359375,
+     -525.6770833333333
+    ],
+    "score": 3.49,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -188.79231770833334,
+     -516.1686197916666
+    ],
+    "score": 3.09,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -194.80557528409088,
+     -519.4007457386363
+    ],
+    "score": 3.09,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -378.9671751829955,
+     -115.34572658596096
+    ],
+    "score": 19.66,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -353.13579733037346,
+     -113.46971411088339
+    ],
+    "score": 17.85,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -475.6436779429611,
+     -114.86784275552856
+    ],
+    "score": 16.4,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71004_guard/003.png",
+  "dets": [
+   {
+    "xy": [
+     365.7438644255051,
+     -317.7812302714646
+    ],
+    "score": 7.58,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -26.15335766734976,
+     -494.82032317281414
+    ],
+    "score": 7.29,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     301.85396634615387,
+     -479.34319911858967
+    ],
+    "score": 4.76,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -36.38020833333333,
+     -524.4368489583333
+    ],
+    "score": 4.76,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -110.305693655303,
+     -508.5017163825757
+    ],
+    "score": 3.09,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -409.7715724859022,
+     -95.32197192199243
+    ],
+    "score": 10.76,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -409.84223421596687,
+     -101.17925512881675
+    ],
+    "score": 10.68,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -410.1262573552799,
+     -115.48139809955467
+    ],
+    "score": 10.68,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71004_guard/004.png",
+  "dets": [
+   {
+    "xy": [
+     366.2078450520833,
+     -317.90681966145826
+    ],
+    "score": 8.34,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -25.23282744193989,
+     -494.3323621072404
+    ],
+    "score": 7.29,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -36.081757127192986,
+     -525.2201548793859
+    ],
+    "score": 5.75,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -74.90907118055549,
+     -516.9403211805554
+    ],
+    "score": 3.61,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     212.35677083333334,
+     -483.6469184027777
+    ],
+    "score": 3.23,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     149.0359157986111,
+     -553.4445529513889
+    ],
+    "score": 3.23,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71004_guard/005.png",
+  "dets": [
+   {
+    "xy": [
+     -399.7240306712963,
+     183.83029513888889
+    ],
+    "score": 3.96,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -400.1833767361111,
+     -93.89033564814814
+    ],
+    "score": 3.96,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -416.9403211805555,
+     184.07834201388889
+    ],
+    "score": 3.61,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -437.5478980654762,
+     197.96502976190473
+    ],
+    "score": 3.49,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -404.4749813988095,
+     192.2953869047619
+    ],
+    "score": 3.49,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -399.5140438988095,
+     155.79706101190473
+    ],
+    "score": 3.49,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -436.1304873511905,
+     -107.8413318452381
+    ],
+    "score": 3.49,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -438.23843149038464,
+     127.8077423878205
+    ],
+    "score": 3.36,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.13
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71004_guard/006.png",
+  "dets": [
+   {
+    "xy": [
+     366.2917432598039,
+     -315.7733992034313
+    ],
+    "score": 5.44,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71004_guard/007.png",
+  "dets": [
+   {
+    "xy": [
+     18.740234375,
+     490.95052083333326
+    ],
+    "score": 3.96,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -483.3677174937186,
+     128.59849377093798
+    ],
+    "score": 18.61,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -351.6796123798076,
+     119.41128305288453
+    ],
+    "score": 15.04,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -419.3658906670027,
+     84.36368552587362
+    ],
+    "score": 14.69,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -324.4747935079966,
+     83.2975918034511
+    ],
+    "score": 9.28,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -382.73843396347735,
+     98.80678530092587
+    ],
+    "score": 8.4,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -355.49015299479163,
+     99.69791666666657
+    ],
+    "score": 8.34,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -391.83640252976187,
+     98.36533583603892
+    ],
+    "score": 8.19,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71004_guard/008.png",
+  "dets": [
+   {
+    "xy": [
+     303.08801721643516,
+     551.4119466145833
+    ],
+    "score": 7.92,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     189.25257586050722,
+     531.6985110960145
+    ],
+    "score": 4.47,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     26.714254712301575,
+     536.0517423115078
+    ],
+    "score": 4.28,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     116.9318409455128,
+     535.439953926282
+    ],
+    "score": 3.36,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -92.8672466856061,
+     552.323330965909
+    ],
+    "score": 3.09,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     419.496875,
+     501.7281575520833
+    ],
+    "score": 18.66,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     417.80555331829896,
+     541.8406189594072
+    ],
+    "score": 18.38,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -383.27561411691545,
+     109.56610988028598
+    ],
+    "score": 15.27,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71004_guard/009.png",
+  "dets": [
+   {
+    "xy": [
+     304.06521267361114,
+     551.6301359953703
+    ],
+    "score": 7.92,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -88.81906320382882,
+     528.950855152027
+    ],
+    "score": 5.68,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -92.01249379960313,
+     552.5882006448412
+    ],
+    "score": 4.28,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     118.09895833333334,
+     535.6448929398148
+    ],
+    "score": 3.96,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     147.3133680555556,
+     553.4445529513888
+    ],
+    "score": 3.23,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.19
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71004_guard/010.png",
+  "dets": [
+   {
+    "xy": [
+     366.47005428981424,
+     -317.4693978871325
+    ],
+    "score": 0.968,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71004_guard/011.png",
+  "dets": [
+   {
+    "xy": [
+     366.5369946583473,
+     -317.55003887802314
+    ],
+    "score": 0.995,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.18
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71004_guard/012.png",
+  "dets": [
+   {
+    "xy": [
+     366.65303531597766,
+     -317.71338330434577
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.14
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71004_guard/013.png",
+  "dets": [
+   {
+    "xy": [
+     366.7834381101477,
+     -317.8869594840261
+    ],
+    "score": 0.996,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.13
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71007_guard/001.png",
+  "dets": [
+   {
+    "xy": [
+     -357.2701822916667,
+     130.05924479166666
+    ],
+    "score": 3.61,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -409.72317963643786,
+     135.98715079202978
+    ],
+    "score": 19.99,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -408.7050314705483,
+     174.9107521545874
+    ],
+    "score": 16.35,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -409.2836075599747,
+     -142.85245028409088
+    ],
+    "score": 15.16,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -412.273078955314,
+     183.12330163043478
+    ],
+    "score": 10.96,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -407.447998046875,
+     -129.47013346354163
+    ],
+    "score": 8.34,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -410.0654093424479,
+     209.19911702473956
+    ],
+    "score": 7.46,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -410.10416666666663,
+     101.69921875
+    ],
+    "score": 7.46,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.13
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71007_guard/002.png",
+  "dets": [
+   {
+    "xy": [
+     -75.77198517628207,
+     -504.7839042467948
+    ],
+    "score": 3.36,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -322.4620225694444,
+     -536.0812717013889
+    ],
+    "score": 3.23,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -68.001006155303,
+     -507.75005918560606
+    ],
+    "score": 3.09,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -478.6089675996932,
+     -115.30407240541916
+    ],
+    "score": 16.85,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -449.6869539650537,
+     -114.34601814516122
+    ],
+    "score": 16.43,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -354.2227035575259,
+     -105.61814040873702
+    ],
+    "score": 15.86,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -361.71069098907765,
+     -111.08960988066343
+    ],
+    "score": 13.39,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.12
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71007_guard/003.png",
+  "dets": [
+   {
+    "xy": [
+     161.8505859375,
+     -511.28209635416664
+    ],
+    "score": 9.33,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     319.1160629734848,
+     -543.3786103219696
+    ],
+    "score": 5.36,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -178.45594618055557,
+     -538.8603153935185
+    ],
+    "score": 3.96,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     192.41350446428572,
+     -533.4137834821429
+    ],
+    "score": 3.49,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     299.3098958333333,
+     -550.068359375
+    ],
+    "score": 3.23,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -66.85990767045455,
+     -507.82522490530295
+    ],
+    "score": 3.09,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -369.31864583333333,
+     -113.05276041666662
+    ],
+    "score": 14.75,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -387.7481470352564,
+     -109.78061326694137
+    ],
+    "score": 8.9,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71007_guard/004.png",
+  "dets": [
+   {
+    "xy": [
+     510.93171296296293,
+     -370.3262442129629
+    ],
+    "score": 6.86,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     319.81422061011904,
+     -543.9262462797618
+    ],
+    "score": 4.94,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     437.2743626644737,
+     -500.06733141447364
+    ],
+    "score": 4.07,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71007_guard/005.png",
+  "dets": [
+   {
+    "xy": [
+     -464.86413788377195,
+     182.88017406798244
+    ],
+    "score": 4.07,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -478.36407696759255,
+     2.802010995370391
+    ],
+    "score": 3.96,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -375.80020680147055,
+     43.16501991421567
+    ],
+    "score": 3.85,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -465.6746419270833,
+     14.986165364583332
+    ],
+    "score": 3.73,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -456.24197048611114,
+     233.68771701388889
+    ],
+    "score": 3.61,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -449.5368303571429,
+     -93.017578125
+    ],
+    "score": 3.49,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -471.88376402243586,
+     209.09079527243588
+    ],
+    "score": 3.36,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -465.3327824519231,
+     -133.21389222756412
+    ],
+    "score": 3.36,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.14
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71007_guard/006.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71007_guard/007.png",
+  "dets": [
+   {
+    "xy": [
+     -411.7663464245495,
+     551.3197670326576
+    ],
+    "score": 5.68,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -212.86205150462962,
+     552.5028935185185
+    ],
+    "score": 5.6,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -295.59027777777777,
+     523.71337890625
+    ],
+    "score": 4.57,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -370.27641448539885,
+     121.39247796474353
+    ],
+    "score": 10.09,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.14
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71007_guard/008.png",
+  "dets": [
+   {
+    "xy": [
+     -286.7341859879032,
+     517.8889448924731
+    ],
+    "score": 7.35,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -410.84830729166663,
+     505.29589843749994
+    ],
+    "score": 5.9,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -411.08329906798247,
+     551.7220052083333
+    ],
+    "score": 5.75,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -212.17735140931373,
+     552.6461014093137
+    ],
+    "score": 5.44,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     55.64518229166667,
+     511.78645833333326
+    ],
+    "score": 4.17,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     322.76410590277777,
+     503.32530381944434
+    ],
+    "score": 3.61,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -320.5119977678571,
+     540.737072172619
+    ],
+    "score": 3.49,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -370.0032552083333,
+     104.94930221688026
+    ],
+    "score": 13.03,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.14
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71007_guard/009.png",
+  "dets": [
+   {
+    "xy": [
+     64.66865924873738,
+     518.5739228219696
+    ],
+    "score": 5.36,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     88.23490203373018,
+     531.5239025297618
+    ],
+    "score": 4.28,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     55.96564797794122,
+     512.6667815563725
+    ],
+    "score": 3.85,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     322.0879836309524,
+     504.0025111607142
+    ],
+    "score": 3.49,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     192.40027225378788,
+     553.4508167613635
+    ],
+    "score": 3.09,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71007_guard/010.png",
+  "dets": [
+   {
+    "xy": [
+     511.4567077359313,
+     -370.3906036338588
+    ],
+    "score": 0.996,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71007_guard/011.png",
+  "dets": [
+   {
+    "xy": [
+     511.47307713225416,
+     -370.39797102282307
+    ],
+    "score": 0.999,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71007_guard/012.png",
+  "dets": [
+   {
+    "xy": [
+     511.5946088593758,
+     -370.2175487829116
+    ],
+    "score": 0.998,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71007_guard/013.png",
+  "dets": [
+   {
+    "xy": [
+     511.707402819343,
+     -370.02626161239
+    ],
+    "score": 0.997,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71010_guard/001.png",
+  "dets": [
+   {
+    "xy": [
+     -419.19921875,
+     -1.7914496527777934
+    ],
+    "score": 3.23,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71010_guard/002.png",
+  "dets": [
+   {
+    "xy": [
+     -78.27365451388894,
+     -493.63769531249994
+    ],
+    "score": 3.23,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -344.76118607954544,
+     -537.590849905303
+    ],
+    "score": 3.09,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     69.25159801136363,
+     -549.0912050189394
+    ],
+    "score": 3.09,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -475.30235877403845,
+     -115.48281416933753
+    ],
+    "score": 16.48,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -485.6460631127451,
+     -114.51333267682071
+    ],
+    "score": 14.39,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -447.58321930908664,
+     -107.22293947151599
+    ],
+    "score": 12.41,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -453.86780753968253,
+     -113.36805555555549
+    ],
+    "score": 12.09,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71010_guard/003.png",
+  "dets": [
+   {
+    "xy": [
+     399.801953125,
+     -381.7272135416666
+    ],
+    "score": 4.66,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -338.69422743055554,
+     -503.4906684027777
+    ],
+    "score": 3.61,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -351.09657118055554,
+     -538.2172309027777
+    ],
+    "score": 3.61,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -417.36839657738096,
+     -513.8653273809523
+    ],
+    "score": 3.49,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -366.43591439852145,
+     -97.88290700604836
+    ],
+    "score": 10.39,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -386.155144743217,
+     -96.14257812499994
+    ],
+    "score": 8.65,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -353.03727847673156,
+     -90.71990834686142
+    ],
+    "score": 8.19,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -359.6314912683824,
+     -89.89276960784309
+    ],
+    "score": 7.69,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71010_guard/004.png",
+  "dets": [
+   {
+    "xy": [
+     165.8727864583333,
+     -494.20820312499995
+    ],
+    "score": 4.66,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     400.458984375,
+     -381.6376410590277
+    ],
+    "score": 4.57,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     60.855251736111114,
+     -526.1456163194445
+    ],
+    "score": 3.61,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -59.931048768939434,
+     -528.3454663825758
+    ],
+    "score": 3.09,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71010_guard/005.png",
+  "dets": [
+   {
+    "xy": [
+     -480.919189453125,
+     62.6318359375
+    ],
+    "score": 3.73,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -375.654296875,
+     -116.99544270833333
+    ],
+    "score": 3.36,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -474.873046875,
+     -28.97638494318183
+    ],
+    "score": 3.09,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.12
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71010_guard/006.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.13
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71010_guard/007.png",
+  "dets": [
+   {
+    "xy": [
+     -67.84649884259261,
+     492.60416666666663
+    ],
+    "score": 3.96,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -33.091227213541686,
+     490.38208007812494
+    ],
+    "score": 3.73,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -59.39453125,
+     490.12369791666663
+    ],
+    "score": 3.49,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -55.5360243055556,
+     530.0868055555555
+    ],
+    "score": 3.23,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -453.8280635809748,
+     115.31550953223262
+    ],
+    "score": 11.76,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -325.0470321479885,
+     83.24604136733717
+    ],
+    "score": 8.7,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.12
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71010_guard/008.png",
+  "dets": [
+   {
+    "xy": [
+     199.0971991356383,
+     491.24078845301415
+    ],
+    "score": 6.4,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -58.70442708333333,
+     490.12369791666663
+    ],
+    "score": 3.49,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -31.76908052884614,
+     490.8551181891025
+    ],
+    "score": 3.36,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     164.81336805555554,
+     531.1203342013888
+    ],
+    "score": 3.23,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -366.3308729031385,
+     123.92812330898266
+    ],
+    "score": 18.31,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -419.4573154063075,
+     534.3815643703958
+    ],
+    "score": 17.75,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -372.95437700320514,
+     104.68217481303412
+    ],
+    "score": 13.03,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -419.8337572674419,
+     497.699703246124
+    ],
+    "score": 12.24,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71010_guard/009.png",
+  "dets": [
+   {
+    "xy": [
+     199.47900390624997,
+     491.05387369791663
+    ],
+    "score": 5.9,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     444.22892252604163,
+     523.71337890625
+    ],
+    "score": 3.73,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     424.94566306089746,
+     508.40920472756403
+    ],
+    "score": 3.36,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -47.829367897727195,
+     498.65500710227263
+    ],
+    "score": 3.09,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71010_guard/011.png",
+  "dets": [
+   {
+    "xy": [
+     400.725775246542,
+     -381.55820619343405
+    ],
+    "score": 0.987,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.16
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71010_guard/012.png",
+  "dets": [
+   {
+    "xy": [
+     400.7448697480424,
+     -381.6685660073017
+    ],
+    "score": 0.999,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.3
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71010_guard/013.png",
+  "dets": [
+   {
+    "xy": [
+     400.70311849367795,
+     -381.84203362616626
+    ],
+    "score": 0.998,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_asic_71010_guard/014.png",
+  "dets": [
+   {
+    "xy": [
+     400.65521218050594,
+     -382.0273190500133
+    ],
+    "score": 0.996,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.19
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71003_guard/001.png",
+  "dets": [
+   {
+    "xy": [
+     39.0673828125,
+     -292.6539713541667
+    ],
+    "score": 4.17,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     220.34830729166666,
+     210.83984375
+    ],
+    "score": 3.49,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71003_guard/002.png",
+  "dets": [
+   {
+    "xy": [
+     38.39317908653845,
+     -293.4988481570512
+    ],
+    "score": 4.76,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -247.91597894659625,
+     -88.0956114289906
+    ],
+    "score": 7.86,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -256.81326729910717,
+     -84.80329241071422
+    ],
+    "score": 6.98,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.19
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71003_guard/003.png",
+  "dets": [
+   {
+    "xy": [
+     39.20219089673913,
+     -293.57351109601444
+    ],
+    "score": 4.47,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -33.86393229166667,
+     -87.70833333333326
+    ],
+    "score": 14.87,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -270.4240952190171,
+     -87.03904580662385
+    ],
+    "score": 13.03,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -106.84416019388247,
+     -88.07030121026008
+    ],
+    "score": 12.27,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -1.6505835262346125,
+     -89.3442563657407
+    ],
+    "score": 10.84,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -88.39634306363051,
+     -87.68847403908262
+    ],
+    "score": 10.6,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     9.365035076530598,
+     -85.07327540391151
+    ],
+    "score": 9.24,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     56.43813535391566,
+     -86.08123901857425
+    ],
+    "score": 8.5,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71003_guard/004.png",
+  "dets": [
+   {
+    "xy": [
+     40.35962975543481,
+     -293.4297158061594
+    ],
+    "score": 4.47,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71003_guard/005.png",
+  "dets": [
+   {
+    "xy": [
+     39.16965060763886,
+     -292.6953125
+    ],
+    "score": 4.57,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     115.65775695658505,
+     2.9921738417832175
+    ],
+    "score": 11.16,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     119.8447208516082,
+     15.89095623172514
+    ],
+    "score": 7.04,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71003_guard/006.png",
+  "dets": [
+   {
+    "xy": [
+     40.830388144841265,
+     -292.95123387896825
+    ],
+    "score": 4.28,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71003_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.17
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71003_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71003_guard/009.png",
+  "dets": [
+   {
+    "xy": [
+     31.741268906963455,
+     86.57181970605018
+    ],
+    "score": 7.97,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -119.19921875,
+     144.6871054292929
+    ],
+    "score": 7.58,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     115.42266310307022,
+     83.6386947185672
+    ],
+    "score": 7.04,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71003_guard/010.png",
+  "dets": [
+   {
+    "xy": [
+     40.63866227995361,
+     -293.4237019679085
+    ],
+    "score": 0.995,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71003_guard/011.png",
+  "dets": [
+   {
+    "xy": [
+     40.84663105363328,
+     -293.5191979047699
+    ],
+    "score": 0.999,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71003_guard/012.png",
+  "dets": [
+   {
+    "xy": [
+     41.26977186210077,
+     -293.53411471231504
+    ],
+    "score": 0.992,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71003_guard/013.png",
+  "dets": [
+   {
+    "xy": [
+     41.601027087913394,
+     -293.55520192504343
+    ],
+    "score": 0.999,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71006_guard/001.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.14
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71006_guard/002.png",
+  "dets": [
+   {
+    "xy": [
+     72.13645833333328,
+     -366.3731119791666
+    ],
+    "score": 9.33,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     48.18673474049706,
+     -194.47648254751456
+    ],
+    "score": 7.04,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     43.28822848583877,
+     -90.63582941857294
+    ],
+    "score": 16.32,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -217.5611188181464,
+     -88.56208016939252
+    ],
+    "score": 13.65,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -232.2632901123473,
+     -90.19031890815876
+    ],
+    "score": 12.89,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     81.93965455225594,
+     -86.68664753107731
+    ],
+    "score": 12.55,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -181.46902901785717,
+     -86.2443266369047
+    ],
+    "score": 9.56,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -108.42513020833334,
+     -86.22070312499994
+    ],
+    "score": 7.52,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71006_guard/003.png",
+  "dets": [
+   {
+    "xy": [
+     72.7933432429941,
+     -366.1917231286873
+    ],
+    "score": 9.92,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     277.8240478060987,
+     -92.56275823440404
+    ],
+    "score": 12.48,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     63.191453887195124,
+     -86.32153518800811
+    ],
+    "score": 10.35,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -129.52360733695653,
+     -87.74852807971007
+    ],
+    "score": 8.95,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -144.6656945633562,
+     -87.57986408390406
+    ],
+    "score": 7.97,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     28.63169642857143,
+     -86.84672619047615
+    ],
+    "score": 7.81,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -158.36326024865588,
+     -87.31424311155911
+    ],
+    "score": 7.35,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -204.56976996527774,
+     -87.64008246527771
+    ],
+    "score": 7.23,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.13
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71006_guard/004.png",
+  "dets": [
+   {
+    "xy": [
+     73.36783854166666,
+     -365.64550781249994
+    ],
+    "score": 8.34,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     271.6774872202932,
+     -92.35297309027777
+    ],
+    "score": 13.71,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -26.760416666666686,
+     -86.33094618055549
+    ],
+    "score": 10.22,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -46.15400752314815,
+     -89.22482638888886
+    ],
+    "score": 8.85,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -120.84811272749045,
+     -135.46893708093864
+    ],
+    "score": 8.7,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71006_guard/005.png",
+  "dets": [
+   {
+    "xy": [
+     117.31948852539062,
+     66.73365275065103
+    ],
+    "score": 10.56,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -87.64431423611109,
+     317.01768663194446
+    ],
+    "score": 3.23,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.12
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71006_guard/006.png",
+  "dets": [
+   {
+    "xy": [
+     -120.76347832207205,
+     166.2919657939189
+    ],
+    "score": 8.03,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71006_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71006_guard/008.png",
+  "dets": [
+   {
+    "xy": [
+     141.3483144068761,
+     91.67863800660291
+    ],
+    "score": 12.62,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     93.54218301005744,
+     89.88723509339076
+    ],
+    "score": 11.23,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -93.82055038060894,
+     87.5086388221153
+    ],
+    "score": 9.51,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -77.72135416666666,
+     83.26776413690476
+    ],
+    "score": 3.49,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71006_guard/009.png",
+  "dets": [
+   {
+    "xy": [
+     -22.692851244918643,
+     87.83401613313009
+    ],
+    "score": 8.45,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     83.30111799568965,
+     85.56494701867814
+    ],
+    "score": 7.11,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71006_guard/011.png",
+  "dets": [
+   {
+    "xy": [
+     72.95674934895835,
+     -364.90045768229163
+    ],
+    "score": 0.992,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71006_guard/012.png",
+  "dets": [
+   {
+    "xy": [
+     72.9384023715683,
+     -364.4960907109076
+    ],
+    "score": 0.997,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71006_guard/013.png",
+  "dets": [
+   {
+    "xy": [
+     72.9171855165434,
+     -363.90213714234983
+    ],
+    "score": 0.999,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71006_guard/014.png",
+  "dets": [
+   {
+    "xy": [
+     72.91204329772106,
+     -363.40931248128885
+    ],
+    "score": 0.988,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71006_guard/015.png",
+  "dets": [
+   {
+    "xy": [
+     72.88918443913835,
+     -362.8801991993325
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.19
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71009_guard/001.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.23
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71009_guard/002.png",
+  "dets": [
+   {
+    "xy": [
+     -54.08009699577295,
+     -183.4982167119565
+    ],
+    "score": 7.75,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     77.97809559811827,
+     -345.002940188172
+    ],
+    "score": 7.35,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     111.62172052924427,
+     -139.01925223214283
+    ],
+    "score": 11.84,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -171.53659065887535,
+     -90.59681465955282
+    ],
+    "score": 10.35,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -83.8866393546748,
+     -87.52143673780483
+    ],
+    "score": 8.45,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     115.70112179487177,
+     -110.32577123397431
+    ],
+    "score": 8.24,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71009_guard/003.png",
+  "dets": [
+   {
+    "xy": [
+     78.97492439516128,
+     -345.30966481854836
+    ],
+    "score": 7.35,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -193.12192031760625,
+     -98.5804898131127
+    ],
+    "score": 18.85,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     112.36022332702018,
+     -87.31478193392252
+    ],
+    "score": 9.28,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -63.61942997685186,
+     -86.32175925925918
+    ],
+    "score": 8.85,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     39.44685750932835,
+     -84.93727650808455
+    ],
+    "score": 7.64,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -160.7503780241935,
+     -86.50075604838702
+    ],
+    "score": 7.35,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -49.46117089229559,
+     -86.8135195558176
+    ],
+    "score": 6.79,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -23.723457532051317,
+     -86.71361678685895
+    ],
+    "score": 6.73,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71009_guard/004.png",
+  "dets": [
+   {
+    "xy": [
+     79.65169270833334,
+     -345.42968749999994
+    ],
+    "score": 7.23,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71009_guard/005.png",
+  "dets": [
+   {
+    "xy": [
+     32.48819189133985,
+     79.33446946486927
+    ],
+    "score": 6.66,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     39.391121031746025,
+     187.01946924603175
+    ],
+    "score": 6.05,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     14.806561710858603,
+     -12.71553424873737
+    ],
+    "score": 5.36,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     111.2152099609375,
+     120.81949869791666
+    ],
+    "score": 5.28,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -44.33454241071428,
+     -52.11937313988094
+    ],
+    "score": 4.94,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -76.89561631944443,
+     33.85380497685186
+    ],
+    "score": 4.85,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -63.51210937500002,
+     -6.068880208333312
+    ],
+    "score": 4.66,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -217.77049231150795,
+     29.70656622023811
+    ],
+    "score": 4.28,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71009_guard/006.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71009_guard/007.png",
+  "dets": [
+   {
+    "xy": [
+     -140.20355224609375,
+     87.59012858072913
+    ],
+    "score": 7.46,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -8.464906754032256,
+     85.95398605510746
+    ],
+    "score": 7.35,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     121.15416445974574,
+     97.97840527895477
+    ],
+    "score": 7.17,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.12
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71009_guard/008.png",
+  "dets": [
+   {
+    "xy": [
+     12.88465711805554,
+     198.3930121527777
+    ],
+    "score": 3.23,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -205.6229848710317,
+     84.44893973214283
+    ],
+    "score": 4.28,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.17
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71009_guard/009.png",
+  "dets": [
+   {
+    "xy": [
+     -100.316650390625,
+     91.10412597656244
+    ],
+    "score": 16.69,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     41.39621590420967,
+     89.86469072164942
+    ],
+    "score": 12.99,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     12.927083333333314,
+     86.23723958333329
+    ],
+    "score": 9.33,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -115.67623414855069,
+     144.54766757246378
+    ],
+    "score": 8.95,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -115.83892561431622,
+     127.71025307158118
+    ],
+    "score": 8.24,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71009_guard/010.png",
+  "dets": [
+   {
+    "xy": [
+     80.01473342964167,
+     -345.75609670135907
+    ],
+    "score": 0.989,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71009_guard/011.png",
+  "dets": [
+   {
+    "xy": [
+     80.21970577634123,
+     -345.8732417871854
+    ],
+    "score": 0.991,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71009_guard/012.png",
+  "dets": [
+   {
+    "xy": [
+     80.65777436807862,
+     -346.12892277902796
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_metalens_71009_guard/013.png",
+  "dets": [
+   {
+    "xy": [
+     81.01594305902847,
+     -346.35346037169944
+    ],
+    "score": 0.972,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71002_guard/001.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71002_guard/002.png",
+  "dets": [
+   {
+    "xy": [
+     -314.5890727796053,
+     -479.17917351973676
+    ],
+    "score": 8.13,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.14
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71002_guard/003.png",
+  "dets": [
+   {
+    "xy": [
+     -313.5909068433544,
+     -479.2651058148734
+    ],
+    "score": 8.29,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71002_guard/004.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.12
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71002_guard/005.png",
+  "dets": [
+   {
+    "xy": [
+     115.36883503401356,
+     81.13832642431974
+    ],
+    "score": 9.24,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71002_guard/006.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.19
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71002_guard/007.png",
+  "dets": [
+   {
+    "xy": [
+     -77.96953573994253,
+     98.42346892959762
+    ],
+    "score": 7.11,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.16
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71002_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71002_guard/009.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.12
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71002_guard/010.png",
+  "dets": [
+   {
+    "xy": [
+     -314.33089650034736,
+     -479.40337923593455
+    ],
+    "score": 0.99,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.15
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71002_guard/011.png",
+  "dets": [
+   {
+    "xy": [
+     -314.2829452799427,
+     -479.4008365000057
+    ],
+    "score": 1.0,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71002_guard/012.png",
+  "dets": [
+   {
+    "xy": [
+     -314.2486156345199,
+     -479.3883947867828
+    ],
+    "score": 0.998,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71002_guard/013.png",
+  "dets": [
+   {
+    "xy": [
+     -314.1851667341971,
+     -479.36693895954136
+    ],
+    "score": 0.99,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71005_guard/001.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71005_guard/002.png",
+  "dets": [
+   {
+    "xy": [
+     -439.8588937952899,
+     -467.6976241696859
+    ],
+    "score": 7.75,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     121.79818123009557,
+     -99.99757414410823
+    ],
+    "score": 11.69,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -93.96780635533707,
+     -90.15972466058048
+    ],
+    "score": 8.8,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71005_guard/003.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71005_guard/004.png",
+  "dets": [
+   {
+    "xy": [
+     519.521484375,
+     -82.91341145833331
+    ],
+    "score": 8.29,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71005_guard/005.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.17
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71005_guard/006.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.17
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71005_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.16
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71005_guard/008.png",
+  "dets": [
+   {
+    "xy": [
+     -407.48589409722223,
+     449.7816297743055
+    ],
+    "score": 17.7,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.16
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71005_guard/009.png",
+  "dets": [
+   {
+    "xy": [
+     519.1080729166666,
+     82.91341145833331
+    ],
+    "score": 8.24,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     514.560546875,
+     82.91341145833331
+    ],
+    "score": 4.47,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     540.60546875,
+     82.91341145833331
+    ],
+    "score": 3.49,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.15
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71005_guard/010.png",
+  "dets": [
+   {
+    "xy": [
+     -440.1804688510934,
+     -467.60992188173947
+    ],
+    "score": 0.992,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71005_guard/011.png",
+  "dets": [
+   {
+    "xy": [
+     -440.2072701557392,
+     -467.61591141088627
+    ],
+    "score": 0.991,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71005_guard/012.png",
+  "dets": [
+   {
+    "xy": [
+     -440.20024402011575,
+     -467.6030081822182
+    ],
+    "score": 0.999,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71005_guard/013.png",
+  "dets": [
+   {
+    "xy": [
+     -440.2454608499935,
+     -467.5875661831103
+    ],
+    "score": 0.992,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71008_guard/001.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71008_guard/002.png",
+  "dets": [
+   {
+    "xy": [
+     -452.2212190448113,
+     -457.46419270833326
+    ],
+    "score": 9.61,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71008_guard/003.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71008_guard/004.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71008_guard/005.png",
+  "dets": [
+   {
+    "xy": [
+     -509.11708657864745,
+     303.57343710423
+    ],
+    "score": 16.92,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     118.34734059343435,
+     -12.364760890151501
+    ],
+    "score": 7.58,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     120.22898910984844,
+     25.097833806818198
+    ],
+    "score": 6.92,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     120.95824397467317,
+     63.34922640931373
+    ],
+    "score": 6.66,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71008_guard/006.png",
+  "dets": [
+   {
+    "xy": [
+     -109.09827247660422,
+     -7.364029773841331
+    ],
+    "score": 12.76,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -117.5385659427966,
+     69.51618776483052
+    ],
+    "score": 10.13,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -119.18861845619654,
+     96.70648036858974
+    ],
+    "score": 8.24,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -114.65169270833331,
+     2.0965866815476124
+    ],
+    "score": 6.98,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.12
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71008_guard/007.png",
+  "dets": [
+   {
+    "xy": [
+     -121.00081432542873,
+     85.0349699390407
+    ],
+    "score": 16.45,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71008_guard/008.png",
+  "dets": [
+   {
+    "xy": [
+     -125.0457495558786,
+     84.93239765019376
+    ],
+    "score": 14.99,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.13
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71008_guard/009.png",
+  "dets": [
+   {
+    "xy": [
+     -108.52434430803567,
+     84.42679268973205
+    ],
+    "score": 9.87,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71008_guard/010.png",
+  "dets": [
+   {
+    "xy": [
+     -452.5793116791496,
+     -457.60055474772855
+    ],
+    "score": 0.998,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.17
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71008_guard/011.png",
+  "dets": [
+   {
+    "xy": [
+     -452.5162222850323,
+     -457.59743950492924
+    ],
+    "score": 0.99,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.18
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71008_guard/012.png",
+  "dets": [
+   {
+    "xy": [
+     -452.5301672756018,
+     -457.6143092652971
+    ],
+    "score": 0.999,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.15
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-particle-find_soimems_71008_guard/013.png",
+  "dets": [
+   {
+    "xy": [
+     -452.55538939549064,
+     -457.655919595621
+    ],
+    "score": 0.975,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.17
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71001_guard/005.png",
+  "dets": [
+   {
+    "xy": [
+     41.44080004712469,
+     -6.02252006316117
+    ],
+    "score": 15.88,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.69
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71001_guard/006.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.08
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71001_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.04
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71001_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.04
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71002_guard/005.png",
+  "dets": [
+   {
+    "xy": [
+     -27.905560528790502,
+     12.196499294704848
+    ],
+    "score": 16.71,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     23.401990823216327,
+     18.99881510073019
+    ],
+    "score": 7.02,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.8
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71002_guard/006.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.09
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71002_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71002_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71003_guard/005.png",
+  "dets": [
+   {
+    "xy": [
+     6.85372115233142,
+     34.74245292152383
+    ],
+    "score": 20.5,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.78
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71003_guard/006.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.08
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71003_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71003_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71004_guard/005.png",
+  "dets": [
+   {
+    "xy": [
+     45.76875099395673,
+     13.173498131361336
+    ],
+    "score": 19.78,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     58.393528222391595,
+     -42.491471618817734
+    ],
+    "score": 5.56,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.72
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71004_guard/006.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.08
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71004_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71004_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71005_guard/005.png",
+  "dets": [
+   {
+    "xy": [
+     83.55824826914582,
+     -11.572704252617974
+    ],
+    "score": 21.57,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.71
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71005_guard/006.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.08
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71005_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71005_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71006_guard/005.png",
+  "dets": [
+   {
+    "xy": [
+     85.45559353298611,
+     21.7958535953444
+    ],
+    "score": 19.3,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.74
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71006_guard/006.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.08
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71006_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71006_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71007_guard/005.png",
+  "dets": [
+   {
+    "xy": [
+     31.632369523195855,
+     -0.10601659820662189
+    ],
+    "score": 17.66,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.69
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71007_guard/006.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.08
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71007_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71007_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71008_guard/005.png",
+  "dets": [
+   {
+    "xy": [
+     65.0679772737961,
+     -29.322973002100582
+    ],
+    "score": 14.88,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.73
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71008_guard/006.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.08
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71008_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71008_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71009_guard/005.png",
+  "dets": [
+   {
+    "xy": [
+     52.06443857658285,
+     -76.18549595554002
+    ],
+    "score": 18.15,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.71
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71009_guard/006.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.08
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71009_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71009_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71010_guard/005.png",
+  "dets": [
+   {
+    "xy": [
+     50.258966893325606,
+     51.46053964120369
+    ],
+    "score": 15.89,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.67
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71010_guard/006.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.08
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71010_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-patch-etched_metalens_71010_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71001_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.22
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71001_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71001_guard/009.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.22
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71001_guard/010.png",
+  "dets": [
+   {
+    "xy": [
+     -466.8289976728722,
+     -8.943076795212766
+    ],
+    "score": 17.9,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71001_guard/012.png",
+  "dets": [
+   {
+    "xy": [
+     -466.7441792125759,
+     -8.914803975113982
+    ],
+    "score": 21.34,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71001_guard/024.png",
+  "dets": [
+   {
+    "xy": [
+     -466.7913005794073,
+     -8.867682608282674
+    ],
+    "score": 20.22,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71002_guard/007.png",
+  "dets": [
+   {
+    "xy": [
+     -448.6213015292552,
+     -124.42662067819151
+    ],
+    "score": 5.16,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71002_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71002_guard/009.png",
+  "dets": [
+   {
+    "xy": [
+     -472.10659075797867,
+     -69.6562583111702
+    ],
+    "score": 5.8,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71002_guard/010.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.22
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71002_guard/011.png",
+  "dets": [
+   {
+    "xy": [
+     -463.5041140292552,
+     11.185413896276598
+    ],
+    "score": 8.89,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.22
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71002_guard/012.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71002_guard/013.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71002_guard/014.png",
+  "dets": [
+   {
+    "xy": [
+     -472.10659075797867,
+     139.75738863031916
+    ],
+    "score": 26.27,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71002_guard/016.png",
+  "dets": [
+   {
+    "xy": [
+     -472.0406208444148,
+     139.7479643569529
+    ],
+    "score": 25.29,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -466.8761190397036,
+     145.76065076462766
+    ],
+    "score": 5.13,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71002_guard/028.png",
+  "dets": [
+   {
+    "xy": [
+     -471.99349947758344,
+     139.73854008358663
+    ],
+    "score": 21.09,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -475.4993291698328,
+     133.23579146086627
+    ],
+    "score": 5.01,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71003_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.22
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71003_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71003_guard/009.png",
+  "dets": [
+   {
+    "xy": [
+     -454.0044464760637,
+     -30.549293550531914
+    ],
+    "score": 5.65,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.22
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71003_guard/010.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71003_guard/011.png",
+  "dets": [
+   {
+    "xy": [
+     -466.3012383643616,
+     11.818725066489364
+    ],
+    "score": 5.24,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71003_guard/012.png",
+  "dets": [
+   {
+    "xy": [
+     -479.2313414228722,
+     86.83418384308511
+    ],
+    "score": 5.69,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.22
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71003_guard/013.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71003_guard/014.png",
+  "dets": [
+   {
+    "xy": [
+     -459.22926363031905,
+     134.37424368351063
+    ],
+    "score": 22.8,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71003_guard/016.png",
+  "dets": [
+   {
+    "xy": [
+     -459.27638499715044,
+     134.3082737699468
+    ],
+    "score": 25.06,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71003_guard/028.png",
+  "dets": [
+   {
+    "xy": [
+     -459.3612034574468,
+     134.3365465900456
+    ],
+    "score": 24.87,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71004_guard/007.png",
+  "dets": [
+   {
+    "xy": [
+     -474.5870595079786,
+     -111.602069481383
+    ],
+    "score": 5.56,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.23
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71004_guard/008.png",
+  "dets": [
+   {
+    "xy": [
+     -471.10384807180844,
+     -109.94515458776594
+    ],
+    "score": 6.03,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.22
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71004_guard/009.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71004_guard/010.png",
+  "dets": [
+   {
+    "xy": [
+     -466.24846243351055,
+     -3.507155917553192
+    ],
+    "score": 37.6,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.22
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71004_guard/012.png",
+  "dets": [
+   {
+    "xy": [
+     -466.1636439732142,
+     -3.460034550721885
+    ],
+    "score": 28.5,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71004_guard/024.png",
+  "dets": [
+   {
+    "xy": [
+     -466.09767405965033,
+     -3.450610277355624
+    ],
+    "score": 25.14,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71005_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71005_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.22
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71005_guard/009.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.22
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71005_guard/010.png",
+  "dets": [
+   {
+    "xy": [
+     -447.5130069813829,
+     10.214586103723402
+    ],
+    "score": 5.89,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71005_guard/011.png",
+  "dets": [
+   {
+    "xy": [
+     -455.5349484707446,
+     11.238189827127663
+    ],
+    "score": 5.17,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71005_guard/012.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71005_guard/013.png",
+  "dets": [
+   {
+    "xy": [
+     -476.2231133643616,
+     100.62956283244681
+    ],
+    "score": 25.19,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -474.05930019946805,
+     131.66181017287235
+    ],
+    "score": 5.83,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71005_guard/015.png",
+  "dets": [
+   {
+    "xy": [
+     -476.1194463573327,
+     100.67668419927811
+    ],
+    "score": 26.85,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71005_guard/027.png",
+  "dets": [
+   {
+    "xy": [
+     -476.07232499050144,
+     100.64841137917932
+    ],
+    "score": 23.1,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71006_guard/007.png",
+  "dets": [
+   {
+    "xy": [
+     -459.44036735372333,
+     -112.07705285904257
+    ],
+    "score": 5.36,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71006_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71006_guard/009.png",
+  "dets": [
+   {
+    "xy": [
+     -478.65080618351055,
+     -36.46019780585106
+    ],
+    "score": 5.11,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71006_guard/010.png",
+  "dets": [
+   {
+    "xy": [
+     -468.20117187499994,
+     10.161810172872338
+    ],
+    "score": 6.15,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71006_guard/011.png",
+  "dets": [
+   {
+    "xy": [
+     -470.1538813164893,
+     22.32113530585106
+    ],
+    "score": 13.71,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71006_guard/013.png",
+  "dets": [
+   {
+    "xy": [
+     -470.12560849639056,
+     22.44365085961246
+    ],
+    "score": 21.28,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -464.9611066916793,
+     15.488537115311548
+    ],
+    "score": 6.36,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71006_guard/025.png",
+  "dets": [
+   {
+    "xy": [
+     -470.1350327697568,
+     22.37768094604863
+    ],
+    "score": 15.69,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71007_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71007_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.22
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71007_guard/009.png",
+  "dets": [
+   {
+    "xy": [
+     -465.4568234707446,
+     -68.70629155585105
+    ],
+    "score": 5.04,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.22
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71007_guard/010.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71007_guard/011.png",
+  "dets": [
+   {
+    "xy": [
+     -452.10451296542544,
+     11.396517619680852
+    ],
+    "score": 5.02,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.22
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71007_guard/012.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71007_guard/013.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71007_guard/014.png",
+  "dets": [
+   {
+    "xy": [
+     -465.35127160904244,
+     141.81564993351063
+    ],
+    "score": 26.74,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71007_guard/016.png",
+  "dets": [
+   {
+    "xy": [
+     -465.2853016954786,
+     141.84392275360943
+    ],
+    "score": 21.36,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71007_guard/028.png",
+  "dets": [
+   {
+    "xy": [
+     -465.3889687025076,
+     141.85334702697568
+    ],
+    "score": 19.41,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71008_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71008_guard/008.png",
+  "dets": [
+   {
+    "xy": [
+     -463.18745844414883,
+     -109.62849900265957
+    ],
+    "score": 5.16,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71008_guard/009.png",
+  "dets": [
+   {
+    "xy": [
+     -462.97635472074455,
+     -49.81250831117021
+    ],
+    "score": 27.64,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71008_guard/011.png",
+  "dets": [
+   {
+    "xy": [
+     -462.96693044737833,
+     -49.80308403780395
+    ],
+    "score": 22.62,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71008_guard/023.png",
+  "dets": [
+   {
+    "xy": [
+     -463.0140518142097,
+     -49.887902498100296
+    ],
+    "score": 21.42,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71009_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71009_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71009_guard/009.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.22
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71009_guard/010.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71009_guard/011.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71009_guard/012.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71009_guard/013.png",
+  "dets": [
+   {
+    "xy": [
+     -460.6542137632978,
+     125.38147440159574
+    ],
+    "score": 29.5,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71009_guard/015.png",
+  "dets": [
+   {
+    "xy": [
+     -460.6070923964665,
+     125.42859576842704
+    ],
+    "score": 21.65,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71009_guard/027.png",
+  "dets": [
+   {
+    "xy": [
+     -460.6165166698327,
+     125.4380200417933
+    ],
+    "score": 19.62,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71010_guard/007.png",
+  "dets": [
+   {
+    "xy": [
+     -465.826254986702,
+     -111.81317320478725
+    ],
+    "score": 6.92,
+    "found": false,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -473.26766123670205,
+     -120.83785738031916
+    ],
+    "score": 5.43,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71010_guard/008.png",
+  "dets": [
+   {
+    "xy": [
+     -477.7008394281914,
+     -70.8909657579787
+    ],
+    "score": 5.95,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.22
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71010_guard/009.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71010_guard/010.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71010_guard/011.png",
+  "dets": [
+   {
+    "xy": [
+     -473.1621093749999,
+     30.501404587765958
+    ],
+    "score": 32.51,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -481.9756898271276,
+     11.185413896276597
+    ],
+    "score": 5.64,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.22
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71010_guard/013.png",
+  "dets": [
+   {
+    "xy": [
+     -473.13383655490105,
+     30.548525954597263
+    ],
+    "score": 27.03,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -471.66364990976433,
+     35.69417921257599
+    ],
+    "score": 5.21,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-crack_asic_71010_guard/025.png",
+  "dets": [
+   {
+    "xy": [
+     -473.1055637348024,
+     30.46370749430091
+    ],
+    "score": 22.75,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71001_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71001_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.38
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71001_guard/009.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.34
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71001_guard/010.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.39
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71001_guard/011.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71001_guard/012.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.33
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71001_guard/013.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.34
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71001_guard/014.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.33
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71001_guard/015.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71001_guard/016.png",
+  "dets": [
+   {
+    "xy": [
+     -423.6038480718085,
+     235.95685671542552
+    ],
+    "score": 124.18,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -423.4982962101064,
+     235.95685671542552
+    ],
+    "score": 25.31,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71001_guard/018.png",
+  "dets": [
+   {
+    "xy": [
+     -423.5378781582446,
+     235.9172747672872
+    ],
+    "score": 189.78,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -423.53787815824467,
+     236.52419797207446
+    ],
+    "score": 69.98,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -423.5114901928191,
+     235.9700506981383
+    ],
+    "score": 39.59,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.41
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71001_guard/030.png",
+  "dets": [
+   {
+    "xy": [
+     -423.52468417553195,
+     235.98324468085102
+    ],
+    "score": 172.65,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -423.5246841755319,
+     235.40270944148935
+    ],
+    "score": 79.57,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -423.5246841755319,
+     236.51100398936168
+    ],
+    "score": 67.89,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -423.4982962101064,
+     235.95685671542552
+    ],
+    "score": 36.74,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -410.8848487367021,
+     234.4791306515957
+    ],
+    "score": 6.11,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.39
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71002_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.34
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71002_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.34
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71002_guard/009.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.34
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71002_guard/010.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.35
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71002_guard/011.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.33
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71002_guard/012.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.37
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71002_guard/013.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.38
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71002_guard/014.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.33
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71002_guard/015.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.4
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71002_guard/016.png",
+  "dets": [
+   {
+    "xy": [
+     -423.65662400265956,
+     244.98154089095743
+    ],
+    "score": 107.74,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -423.6038480718085,
+     245.0343168218085
+    ],
+    "score": 27.47,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71002_guard/018.png",
+  "dets": [
+   {
+    "xy": [
+     -423.5906540890957,
+     245.04751080452127
+    ],
+    "score": 165.16,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -423.6434300199468,
+     245.04751080452127
+    ],
+    "score": 45.45,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.39
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71002_guard/030.png",
+  "dets": [
+   {
+    "xy": [
+     -423.5246841755319,
+     245.06070478723402
+    ],
+    "score": 162.78,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -423.6038480718085,
+     245.00792885638296
+    ],
+    "score": 37.83,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.41
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71003_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.34
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71003_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.33
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71003_guard/009.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.33
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71003_guard/010.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.33
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71003_guard/011.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.33
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71003_guard/012.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.35
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71003_guard/013.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.31
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71003_guard/014.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71003_guard/015.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.34
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71003_guard/016.png",
+  "dets": [
+   {
+    "xy": [
+     -414.2625083111702,
+     244.87598902925527
+    ],
+    "score": 110.46,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -414.36806017287233,
+     244.92876496010638
+    ],
+    "score": 28.54,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -413.41809341755317,
+     218.54079953457446
+    ],
+    "score": 5.55,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71003_guard/018.png",
+  "dets": [
+   {
+    "xy": [
+     -414.3020902593085,
+     244.91557097739357
+    ],
+    "score": 162.32,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -414.32847822473406,
+     245.62804604388293
+    ],
+    "score": 55.94,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -414.32847822473406,
+     244.9419589428191
+    ],
+    "score": 50.92,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -427.1794173869681,
+     241.27403174867015
+    ],
+    "score": 5.47,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.45
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71003_guard/030.png",
+  "dets": [
+   {
+    "xy": [
+     -414.18334441489367,
+     244.82321309840424
+    ],
+    "score": 161.18,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -414.3680601728724,
+     245.58846409574463
+    ],
+    "score": 56.42,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -414.34167220744683,
+     244.9023769946808
+    ],
+    "score": 39.88,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.41
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71004_guard/007.png",
+  "dets": [
+   {
+    "xy": [
+     -418.6956865026596,
+     -114.08253823138298
+    ],
+    "score": 5.45,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.4
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71004_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.31
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71004_guard/009.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.33
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71004_guard/010.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.31
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71004_guard/011.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.37
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71004_guard/012.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.31
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71004_guard/013.png",
+  "dets": [
+   {
+    "xy": [
+     -432.83963597074467,
+     111.81806017287234
+    ],
+    "score": 5.36,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71004_guard/014.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71004_guard/015.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71004_guard/016.png",
+  "dets": [
+   {
+    "xy": [
+     -415.9513380984043,
+     237.22347905585104
+    ],
+    "score": 113.25,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -415.6346825132979,
+     237.80401429521277
+    ],
+    "score": 100.48,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -415.5291306515957,
+     236.5901678856383
+    ],
+    "score": 98.49,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -416.1624418218085,
+     236.5901678856383
+    ],
+    "score": 92.42,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -415.8457862367021,
+     237.22347905585104
+    ],
+    "score": 26.95,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.31
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71004_guard/018.png",
+  "dets": [
+   {
+    "xy": [
+     -415.48954870345744,
+     236.55058593749996
+    ],
+    "score": 157.32,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -415.96453208111706,
+     237.21028507313827
+    ],
+    "score": 156.77,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -416.0964719082447,
+     237.81720827792552
+    ],
+    "score": 154.69,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -416.1228598736702,
+     236.57697390292552
+    ],
+    "score": 152.0,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -415.80620428856383,
+     237.23667303856382
+    ],
+    "score": 39.78,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.43
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71004_guard/030.png",
+  "dets": [
+   {
+    "xy": [
+     -415.8721742021276,
+     237.17070312499993
+    ],
+    "score": 173.16,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -415.5555186170213,
+     237.83040226063827
+    ],
+    "score": 158.89,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -416.10966589095744,
+     236.53739195478718
+    ],
+    "score": 137.32,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -415.58190658244683,
+     236.59016788563827
+    ],
+    "score": 130.28,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -415.8457862367021,
+     237.1970910904255
+    ],
+    "score": 33.07,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.4
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71005_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71005_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71005_guard/009.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71005_guard/010.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.33
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71005_guard/011.png",
+  "dets": [
+   {
+    "xy": [
+     -417.27073636968083,
+     26.912641289893617
+    ],
+    "score": 5.52,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.31
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71005_guard/012.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.38
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71005_guard/013.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71005_guard/014.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71005_guard/015.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.34
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71005_guard/016.png",
+  "dets": [
+   {
+    "xy": [
+     -412.0459192154255,
+     243.55659075797868
+    ],
+    "score": 121.7,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -412.30979886968083,
+     243.5565907579787
+    ],
+    "score": 24.21,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.34
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71005_guard/018.png",
+  "dets": [
+   {
+    "xy": [
+     -412.21744099069144,
+     243.6225606715425
+    ],
+    "score": 169.2,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -412.3493808178191,
+     243.56978474069146
+    ],
+    "score": 40.81,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.4
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71005_guard/030.png",
+  "dets": [
+   {
+    "xy": [
+     -412.2834109042553,
+     243.66214261968082
+    ],
+    "score": 142.48,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -412.33618683510633,
+     243.60936668882974
+    ],
+    "score": 30.41,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.44
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71006_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.33
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71006_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.39
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71006_guard/009.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.31
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71006_guard/010.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71006_guard/011.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.35
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71006_guard/012.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71006_guard/013.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71006_guard/014.png",
+  "dets": [
+   {
+    "xy": [
+     -434.89789727393617,
+     141.76287400265954
+    ],
+    "score": 5.06,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.31
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71006_guard/015.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.33
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71006_guard/016.png",
+  "dets": [
+   {
+    "xy": [
+     -404.60451296542556,
+     235.90408078457446
+    ],
+    "score": 107.68,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -404.3934092420213,
+     235.8513048537234
+    ],
+    "score": 21.63,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.33
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71006_guard/018.png",
+  "dets": [
+   {
+    "xy": [
+     -404.64409491356383,
+     235.86449883643616
+    ],
+    "score": 117.42,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -404.40660322473406,
+     235.83811087101063
+    ],
+    "score": 20.02,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.4
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71006_guard/030.png",
+  "dets": [
+   {
+    "xy": [
+     -404.5517370345745,
+     235.85130485372338
+    ],
+    "score": 137.8,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -403.89203789893617,
+     235.85130485372338
+    ],
+    "score": 124.09,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -404.3934092420213,
+     235.85130485372338
+    ],
+    "score": 16.99,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.39
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71007_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.31
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71007_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71007_guard/009.png",
+  "dets": [
+   {
+    "xy": [
+     -440.7560255984042,
+     -61.739868683510636
+    ],
+    "score": 4.0,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.38
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71007_guard/010.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71007_guard/011.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.4
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71007_guard/012.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71007_guard/013.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.31
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71007_guard/014.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.35
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71007_guard/015.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.35
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71007_guard/016.png",
+  "dets": [
+   {
+    "xy": [
+     -425.39822972074467,
+     245.50930019946807
+    ],
+    "score": 92.95,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -425.662109375,
+     245.50930019946807
+    ],
+    "score": 27.8,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71007_guard/018.png",
+  "dets": [
+   {
+    "xy": [
+     -425.6753033577127,
+     245.57527011303193
+    ],
+    "score": 179.69,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -425.7016913231383,
+     245.54888214760638
+    ],
+    "score": 49.08,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -412.29660488696805,
+     248.97931765292552
+    ],
+    "score": 5.26,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.41
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71007_guard/030.png",
+  "dets": [
+   {
+    "xy": [
+     -425.42461768617017,
+     245.58846409574468
+    ],
+    "score": 165.01,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -425.66210937499994,
+     245.53568816489363
+    ],
+    "score": 43.06,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -412.6528424202127,
+     248.88695977393618
+    ],
+    "score": 5.62,
+    "found": false,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -413.18060172872333,
+     248.83418384308513
+    ],
+    "score": 5.13,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.39
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71008_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.31
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71008_guard/008.png",
+  "dets": [
+   {
+    "xy": [
+     -437.0617104388298,
+     -83.87384474734041
+    ],
+    "score": 4.0,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.33
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71008_guard/009.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.33
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71008_guard/010.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71008_guard/011.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.41
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71008_guard/012.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.4
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71008_guard/013.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.5
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71008_guard/014.png",
+  "dets": [
+   {
+    "xy": [
+     -416.53187333776594,
+     147.93765791223402
+    ],
+    "score": 5.13,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.46
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71008_guard/015.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.45
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71008_guard/016.png",
+  "dets": [
+   {
+    "xy": [
+     -419.75120511968083,
+     232.10421376329785
+    ],
+    "score": 103.8,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -419.6456532579787,
+     232.15698969414893
+    ],
+    "score": 18.99,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.44
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71008_guard/018.png",
+  "dets": [
+   {
+    "xy": [
+     -419.89633892952133,
+     232.14379571143616
+    ],
+    "score": 197.52,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -419.632459275266,
+     232.17018367686168
+    ],
+    "score": 28.04,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.47
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71008_guard/030.png",
+  "dets": [
+   {
+    "xy": [
+     -419.72481715425533,
+     232.1569896941489
+    ],
+    "score": 195.34,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -419.6456532579787,
+     232.18337765957446
+    ],
+    "score": 24.83,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.53
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71009_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.3
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71009_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.44
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71009_guard/009.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.37
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71009_guard/010.png",
+  "dets": [
+   {
+    "xy": [
+     -440.54492187499994,
+     0.23993517287233987
+    ],
+    "score": 4.0,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.31
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71009_guard/011.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.31
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71009_guard/012.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71009_guard/013.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.31
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71009_guard/014.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.31
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71009_guard/015.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.36
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71009_guard/016.png",
+  "dets": [
+   {
+    "xy": [
+     -412.57367852393617,
+     243.50381482712766
+    ],
+    "score": 97.63,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -412.6792303856383,
+     243.5565907579787
+    ],
+    "score": 28.57,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.36
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71009_guard/018.png",
+  "dets": [
+   {
+    "xy": [
+     -412.7188123337766,
+     243.62256067154254
+    ],
+    "score": 181.08,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -412.69242436835106,
+     243.59617270611702
+    ],
+    "score": 48.5,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.39
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71009_guard/030.png",
+  "dets": [
+   {
+    "xy": [
+     -412.73200631648933,
+     243.53020279255318
+    ],
+    "score": 174.6,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -412.70561835106383,
+     243.5565907579787
+    ],
+    "score": 40.01,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.39
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71010_guard/007.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.3
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71010_guard/008.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.31
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71010_guard/009.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.34
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71010_guard/010.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.37
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71010_guard/011.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.35
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71010_guard/012.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.37
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71010_guard/013.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.34
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71010_guard/014.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.31
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71010_guard/015.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.34
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71010_guard/016.png",
+  "dets": [
+   {
+    "xy": [
+     -428.986993018617,
+     237.38180684840424
+    ],
+    "score": 118.08,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -428.3536818484043,
+     237.4345827792553
+    ],
+    "score": 110.66,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -428.7231133643617,
+     237.4345827792553
+    ],
+    "score": 19.71,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.34
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71010_guard/018.png",
+  "dets": [
+   {
+    "xy": [
+     -428.7890832779255,
+     237.4741647273936
+    ],
+    "score": 159.86,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -428.73630734707444,
+     237.44777676196807
+    ],
+    "score": 27.37,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.39
+ },
+ {
+  "file": "~/nano_jacket/gpu_test/eval_team/engine/frames/hunt-track-short_asic_71010_guard/030.png",
+  "dets": [
+   {
+    "xy": [
+     -428.6967253989361,
+     237.4081948138298
+    ],
+    "score": 175.17,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -428.7495013297872,
+     237.43458277925532
+    ],
+    "score": 23.82,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.43
+ }
+]

@@ -1,0 +1,2443 @@
+[
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2304_try-hunt-particle-find_candA/frames/001_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.24
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2304_try-hunt-particle-find_candA/frames/002_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -281.8098958333333,
+     -524.8502604166666
+    ],
+    "score": 8.13,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -543.0859375,
+     -82.91341145833337
+    ],
+    "score": 4.17,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -523.6555989583333,
+     -82.91341145833337
+    ],
+    "score": 3.09,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.18
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2304_try-hunt-particle-find_candA/frames/003_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -281.11979166666663,
+     -524.8502604166666
+    ],
+    "score": 6.73,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.23
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2304_try-hunt-particle-find_candA/frames/004_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -103.16590459463822,
+     -117.63997395833337
+    ],
+    "score": 14.99,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.24
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2304_try-hunt-particle-find_candA/frames/005_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -499.57018017445796,
+     310.2300082571138
+    ],
+    "score": 10.35,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2304_try-hunt-particle-find_candA/frames/006_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2304_try-hunt-particle-find_candA/frames/007_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.22
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2304_try-hunt-particle-find_candA/frames/008_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.23
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2304_try-hunt-particle-find_candA/frames/009_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.16
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2304_try-hunt-particle-find_candA/frames/010_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -281.69510962051476,
+     -525.1207922615209
+    ],
+    "score": 0.998,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.19
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2304_try-hunt-particle-find_candA/frames/011_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -281.60928336803875,
+     -525.1584856104039
+    ],
+    "score": 0.999,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.19
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2304_try-hunt-particle-find_candA/frames/012_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -281.59470918784706,
+     -525.1804806938097
+    ],
+    "score": 0.982,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.16
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2304_try-hunt-particle-find_candA/frames/013_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -281.5936252395563,
+     -525.1692338600923
+    ],
+    "score": 0.96,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.23
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2314_try-hunt-pad-crack_candA/frames/006_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.6
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2314_try-hunt-pad-crack_candA/frames/007_survey.png",
+  "dets": [
+   {
+    "xy": [
+     518.9242025138104,
+     150.00657350762714
+    ],
+    "score": 58.66,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.5
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2314_try-hunt-pad-crack_candA/frames/008_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     518.8592292687906,
+     149.96605978203547
+    ],
+    "score": 68.15,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.65
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2314_try-hunt-pad-crack_candA/frames/009_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     518.8372124760195,
+     149.95465458609797
+    ],
+    "score": 59.17,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.39
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2314_try-hunt-pad-crack_candA/frames/021_verify.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.43
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2320_try-hunt-patch-etched_candA/frames/005_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -15.850602292410535,
+     44.03216869766428
+    ],
+    "score": 12.39,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.46
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2320_try-hunt-patch-etched_candA/frames/006_zoom.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.13
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2320_try-hunt-patch-etched_candA/frames/007_zoom.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.04
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2320_try-hunt-patch-etched_candA/frames/008_verify.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.08
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2349_try-hunt-pad-crack_candB/frames/006_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.48
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2349_try-hunt-pad-crack_candB/frames/007_survey.png",
+  "dets": [
+   {
+    "xy": [
+     518.9242025138104,
+     150.00657350762714
+    ],
+    "score": 58.66,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.45
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2349_try-hunt-pad-crack_candB/frames/008_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     518.8592292687906,
+     149.96605978203547
+    ],
+    "score": 68.15,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.49
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2349_try-hunt-pad-crack_candB/frames/009_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     518.8372124760195,
+     149.95465458609797
+    ],
+    "score": 59.17,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.44
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2349_try-hunt-pad-crack_candB/frames/021_verify.png",
+  "dets": [
+   {
+    "xy": [
+     518.2012663510061,
+     149.92299592507814
+    ],
+    "score": 3.5,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.44
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2352_try-hunt-patch-etched_candB/frames/005_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -51.66390467171718,
+     57.418258101851855
+    ],
+    "score": 15.74,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.51
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2352_try-hunt-patch-etched_candB/frames/006_zoom.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.08
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2352_try-hunt-patch-etched_candB/frames/007_zoom.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.07
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-16_2352_try-hunt-patch-etched_candB/frames/008_verify.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.06
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0006_try-hunt-pad-crack_candB/frames/006_survey.png",
+  "dets": [
+   {
+    "xy": [
+     513.8147571542655,
+     265.95686458062346
+    ],
+    "score": 5.08,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.41
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0006_try-hunt-pad-crack_candB/frames/007_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.38
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0006_try-hunt-pad-crack_candB/frames/008_survey.png",
+  "dets": [
+   {
+    "xy": [
+     518.47695716876,
+     50.02878162725186
+    ],
+    "score": 40.95,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.42
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0006_try-hunt-pad-crack_candB/frames/009_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     518.6602046526542,
+     49.98412734002803
+    ],
+    "score": 63.86,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.48
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0006_try-hunt-pad-crack_candB/frames/010_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     518.6068647057864,
+     50.04694853608028
+    ],
+    "score": 62.58,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0006_try-hunt-pad-crack_candB/frames/027_verify.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.06
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0053_try-hunt-pad-crack_candB/frames/034_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.14
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0053_try-hunt-pad-crack_candB/frames/035_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.12
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0053_try-hunt-pad-crack_candB/frames/036_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.12
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0053_try-hunt-pad-crack_candB/frames/037_survey.png",
+  "dets": [
+   {
+    "xy": [
+     519.8023009095193,
+     -39.80096174682377
+    ],
+    "score": 62.23,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.12
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0053_try-hunt-pad-crack_candB/frames/038_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     519.8049448710426,
+     -39.52972831706202
+    ],
+    "score": 72.76,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.43
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0053_try-hunt-pad-crack_candB/frames/039_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     519.7963343992781,
+     -39.6326186499361
+    ],
+    "score": 68.17,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.09
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0053_try-hunt-pad-crack_candB/frames/045_verify.png",
+  "dets": [
+   {
+    "xy": [
+     519.7551759144379,
+     -39.66646120084679
+    ],
+    "score": 58.84,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.09
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0055_try-hunt-particle-find_bak_mengkun/frames/001_survey.png",
+  "dets": [
+   {
+    "xy": [
+     83.23009032082184,
+     -297.8874415317952
+    ],
+    "score": 17.78,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -283.494590223281,
+     -315.3587881866591
+    ],
+    "score": 13.93,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -404.63577149980256,
+     0.1077612806082251
+    ],
+    "score": 13.55,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     162.51183859349086,
+     -307.7694049284826
+    ],
+    "score": 13.23,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     408.8900975738396,
+     -0.08372890295357518
+    ],
+    "score": 11.73,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     78.16232638888891,
+     315.57074652777777
+    ],
+    "score": 5.11,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -123.12771267361107,
+     314.26161024305554
+    ],
+    "score": 3.23,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0055_try-hunt-particle-find_bak_mengkun/frames/002_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0055_try-hunt-particle-find_bak_mengkun/frames/003_survey.png",
+  "dets": [
+   {
+    "xy": [
+     115.86795691287877,
+     -506.66015625
+    ],
+    "score": 4.38,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0055_try-hunt-particle-find_bak_mengkun/frames/004_survey.png",
+  "dets": [
+   {
+    "xy": [
+     489.2916780884503,
+     -363.56176900584796
+    ],
+    "score": 9.96,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0055_try-hunt-particle-find_bak_mengkun/frames/005_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -283.96398711622805,
+     -312.1384501580237
+    ],
+    "score": 16.77,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     77.806396484375,
+     307.5264485677083
+    ],
+    "score": 12.38,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0055_try-hunt-particle-find_bak_mengkun/frames/006_survey.png",
+  "dets": [
+   {
+    "xy": [
+     493.498320997807,
+     -0.9356154057017692
+    ],
+    "score": 4.07,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -116.23017282196963,
+     212.38074100378788
+    ],
+    "score": 3.09,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     82.28249289772725,
+     294.76236979166663
+    ],
+    "score": 3.09,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -119.15998992548657,
+     219.93187823144768
+    ],
+    "score": 10.92,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     84.79964967757937,
+     -312.8441995287698
+    ],
+    "score": 8.55,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     77.25825794956137,
+     315.9986636513158
+    ],
+    "score": 4.07,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -122.14173560049011,
+     248.5089231004902
+    ],
+    "score": 3.85,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -122.01793323863632,
+     205.16483191287878
+    ],
+    "score": 3.09,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0055_try-hunt-particle-find_bak_mengkun/frames/007_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -153.29799107142856,
+     551.8401227678571
+    ],
+    "score": 3.49,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     44.83512906364467,
+     128.7611964858059
+    ],
+    "score": 17.8,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     8.16057581018515,
+     135.6353153935185
+    ],
+    "score": 13.99,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -80.10001446759262,
+     136.30412326388893
+    ],
+    "score": 13.99,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -52.56918913398695,
+     134.69522314133985
+    ],
+    "score": 13.33,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0055_try-hunt-particle-find_bak_mengkun/frames/008_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -79.87990415812845,
+     135.12524547472674
+    ],
+    "score": 14.57,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -52.60971309459947,
+     132.18921841469955
+    ],
+    "score": 14.24,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     9.298131396198835,
+     132.8165261787281
+    ],
+    "score": 14.09,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     35.97075296551034,
+     133.86390114134764
+    ],
+    "score": 13.49,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0055_try-hunt-particle-find_bak_mengkun/frames/009_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -116.17813501602558,
+     325.99934895833337
+    ],
+    "score": 3.36,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -119.3370225694444,
+     312.88947515029025
+    ],
+    "score": 13.23,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     36.778110683900536,
+     134.03357807046245
+    ],
+    "score": 12.89,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     9.54235904431215,
+     133.34085992614644
+    ],
+    "score": 12.83,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -76.14011863425924,
+     128.06712962962962
+    ],
+    "score": 12.52,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -50.90736189138573,
+     133.6654743094569
+    ],
+    "score": 12.45,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -119.44037543402771,
+     464.8849283854167
+    ],
+    "score": 10.22,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     -31.613231169871767,
+     95.08678886217956
+    ],
+    "score": 7.52,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0055_try-hunt-particle-find_bak_mengkun/frames/010_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     489.7784405627914,
+     -363.5435388355228
+    ],
+    "score": 0.994,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0055_try-hunt-particle-find_bak_mengkun/frames/011_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     489.78616682109146,
+     -363.52488567489627
+    ],
+    "score": 0.998,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0055_try-hunt-particle-find_bak_mengkun/frames/012_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     489.8064371106913,
+     -363.4494670983584
+    ],
+    "score": 0.995,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0055_try-hunt-particle-find_bak_mengkun/frames/013_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     489.82051312089527,
+     -363.3644148236644
+    ],
+    "score": 0.965,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-crack_candA/frames/035_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -477.331407912234,
+     -111.39096575797875
+    ],
+    "score": 5.11,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.24
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-crack_candA/frames/036_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.23
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-crack_candA/frames/037_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -447.30190325797867,
+     -69.28682679521276
+    ],
+    "score": 6.0,
+    "found": false,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -456.6960189494681,
+     -31.393708444148935
+    ],
+    "score": 5.21,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.23
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-crack_candA/frames/038_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -473.58431682180844,
+     -15.540068151595746
+    ],
+    "score": 32.53,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-crack_candA/frames/040_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -473.5708060172872,
+     -15.526806017287232
+    ],
+    "score": 43.41,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.23
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-crack_candA/frames/046_verify.png",
+  "dets": [
+   {
+    "xy": [
+     -473.63696991356386,
+     -15.487418051861702
+    ],
+    "score": 46.01,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.23
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-short_candB/frames/035_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.31
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-short_candB/frames/036_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -440.8615774601064,
+     -103.61204288563829
+    ],
+    "score": 4.0,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-short_candB/frames/037_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.33
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-short_candB/frames/038_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-short_candB/frames/039_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.33
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-short_candB/frames/040_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.33
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-short_candB/frames/041_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.33
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-short_candB/frames/042_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.33
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-short_candB/frames/043_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.31
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-short_candB/frames/044_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -411.57093583776594,
+     240.28448304521274
+    ],
+    "score": 107.03,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -411.25428025265956,
+     239.4928440824468
+    ],
+    "score": 104.56,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -411.8348154920213,
+     241.02334607712766
+    ],
+    "score": 85.03,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -411.5181599069149,
+     240.23170711436168
+    ],
+    "score": 27.68,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -401.54350897606383,
+     226.24608543882977
+    ],
+    "score": 5.05,
+    "found": false,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -440.7560255984043,
+     230.1515043218085
+    ],
+    "score": 4.0,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.3
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-short_candB/frames/046_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -411.3994782247341,
+     240.29719398271274
+    ],
+    "score": 207.48,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -411.1619865359043,
+     241.0624449800532
+    ],
+    "score": 178.63,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -411.2675383976064,
+     239.47916705452127
+    ],
+    "score": 164.87,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -411.47864212101064,
+     240.34996991356383
+    ],
+    "score": 45.35,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.41
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0121_try-hunt-track-short_candB/frames/052_verify.png",
+  "dets": [
+   {
+    "xy": [
+     -411.5441338098404,
+     240.2584180518617
+    ],
+    "score": 211.91,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -411.7816254986702,
+     241.02366904920214
+    ],
+    "score": 168.32,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -411.22747822473406,
+     239.46677908909575
+    ],
+    "score": 163.53,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -411.5177458444149,
+     240.28480601728722
+    ],
+    "score": 43.7,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -399.06262616356383,
+     244.11106100398936
+    ],
+    "score": 5.25,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.41
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0126_try-hunt-track-short_candA/frames/035_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0126_try-hunt-track-short_candA/frames/036_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.35
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0126_try-hunt-track-short_candA/frames/037_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.31
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0126_try-hunt-track-short_candA/frames/038_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0126_try-hunt-track-short_candA/frames/039_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.31
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0126_try-hunt-track-short_candA/frames/040_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.39
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0126_try-hunt-track-short_candA/frames/041_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.38
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0126_try-hunt-track-short_candA/frames/042_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.38
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0126_try-hunt-track-short_candA/frames/043_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.3
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0126_try-hunt-track-short_candA/frames/044_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -433.57849900265956,
+     230.94314328457443
+    ],
+    "score": 109.42,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -433.47294714095744,
+     230.94314328457446
+    ],
+    "score": 28.63,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.33
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0126_try-hunt-track-short_candA/frames/046_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -433.3537022938829,
+     230.92980601728723
+    ],
+    "score": 172.03,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -433.90784956781914,
+     230.9561939827128
+    ],
+    "score": 168.3,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -433.51203008643614,
+     230.0590031582447
+    ],
+    "score": 63.93,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -433.51203008643614,
+     231.82699684175532
+    ],
+    "score": 55.27,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -433.51203008643614,
+     230.9561939827128
+    ],
+    "score": 28.46,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.47
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0126_try-hunt-track-short_candA/frames/052_verify.png",
+  "dets": [
+   {
+    "xy": [
+     -433.9213412566489,
+     230.96958194813828
+    ],
+    "score": 162.86,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -433.2616421210106,
+     230.91680601728723
+    ],
+    "score": 161.36,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -433.52552177526593,
+     230.07239112367023
+    ],
+    "score": 62.31,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -433.4727458444149,
+     231.8139968417553
+    ],
+    "score": 57.52,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -433.52552177526593,
+     230.94319398271278
+    ],
+    "score": 27.99,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.41
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0130_try-hunt-track-short_candB/frames/035_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.34
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0130_try-hunt-track-short_candB/frames/036_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.3
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0130_try-hunt-track-short_candB/frames/037_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.33
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0130_try-hunt-track-short_candB/frames/038_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0130_try-hunt-track-short_candB/frames/039_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0130_try-hunt-track-short_candB/frames/040_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0130_try-hunt-track-short_candB/frames/041_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0130_try-hunt-track-short_candB/frames/042_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.33
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0130_try-hunt-track-short_candB/frames/043_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.31
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0130_try-hunt-track-short_candB/frames/044_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -416.7957529920212,
+     227.77658743351063
+    ],
+    "score": 93.84,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -417.0596326462766,
+     228.72655418882977
+    ],
+    "score": 63.2,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -417.00685671542556,
+     226.98494847074465
+    ],
+    "score": 48.42,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -416.95408078457444,
+     227.88213929521277
+    ],
+    "score": 27.88,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.3
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0130_try-hunt-track-short_candB/frames/046_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -416.96752177526594,
+     227.89574584441485
+    ],
+    "score": 201.06,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -417.0994616023936,
+     228.71377277260638
+    ],
+    "score": 95.77,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -416.96752177526594,
+     226.9985550199468
+    ],
+    "score": 74.45,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -416.9939097406915,
+     227.86935787898935
+    ],
+    "score": 48.38,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -404.9346095412234,
+     219.5571487699468
+    ],
+    "score": 5.08,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.43
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0130_try-hunt-track-short_candB/frames/052_verify.png",
+  "dets": [
+   {
+    "xy": [
+     -416.92741805186165,
+     227.88180601728723
+    ],
+    "score": 201.06,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -416.98019398271276,
+     228.7526088763298
+    ],
+    "score": 87.42,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -417.0593578789894,
+     227.0110031582447
+    ],
+    "score": 84.25,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -417.0329699135638,
+     227.8554180518617
+    ],
+    "score": 43.53,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -429.4353136635638,
+     219.4904330119681
+    ],
+    "score": 5.33,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.43
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-pad-crack_candB/frames/034_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.18
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-pad-crack_candB/frames/035_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.16
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-pad-crack_candB/frames/036_survey.png",
+  "dets": [
+   {
+    "xy": [
+     521.0939761618724,
+     49.60150981233764
+    ],
+    "score": 66.09,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.17
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-pad-crack_candB/frames/037_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     520.9204881096931,
+     49.61505940385277
+    ],
+    "score": 75.13,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.51
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-pad-crack_candB/frames/038_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     521.0174966023138,
+     49.62286363817681
+    ],
+    "score": 71.93,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.09
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-pad-crack_candB/frames/044_verify.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.07
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-particle-find_bak_mengkun/frames/001_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-particle-find_bak_mengkun/frames/002_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -353.86508118872547,
+     -463.251953125
+    ],
+    "score": 3.85,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -185.8092703227124,
+     -83.54568780637254
+    ],
+    "score": 6.66,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-particle-find_bak_mengkun/frames/003_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -353.1715029761904,
+     -463.13383556547615
+    ],
+    "score": 3.49,
+    "found": true,
+    "kind": "particle"
+   },
+   {
+    "xy": [
+     -187.68880208333331,
+     -82.91341145833337
+    ],
+    "score": 3.96,
+    "found": false,
+    "kind": "particle-cut"
+   },
+   {
+    "xy": [
+     201.33138020833331,
+     -82.91341145833337
+    ],
+    "score": 3.85,
+    "found": false,
+    "kind": "particle-cut"
+   }
+  ],
+  "error": null,
+  "sec": 0.09
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-particle-find_bak_mengkun/frames/004_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-particle-find_bak_mengkun/frames/005_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-particle-find_bak_mengkun/frames/006_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-particle-find_bak_mengkun/frames/007_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-particle-find_bak_mengkun/frames/008_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-particle-find_bak_mengkun/frames/009_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.11
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-particle-find_bak_mengkun/frames/010_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -353.7515428050803,
+     -463.41569015144904
+    ],
+    "score": 0.993,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-particle-find_bak_mengkun/frames/011_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -353.77829222885305,
+     -463.4054918090142
+    ],
+    "score": 0.999,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-particle-find_bak_mengkun/frames/012_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -353.7508384748128,
+     -463.4127781888171
+    ],
+    "score": 0.996,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.1
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0154_try-hunt-particle-find_bak_mengkun/frames/013_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -353.73255995330095,
+     -463.4056558379636
+    ],
+    "score": 0.98,
+    "found": true,
+    "kind": "particle"
+   }
+  ],
+  "error": null,
+  "sec": 0.09
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0158_try-hunt-track-short_candA/frames/035_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.33
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0158_try-hunt-track-short_candA/frames/036_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -440.8615774601064,
+     -103.61204288563829
+    ],
+    "score": 4.0,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.33
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0158_try-hunt-track-short_candA/frames/037_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.3
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0158_try-hunt-track-short_candA/frames/038_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.33
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0158_try-hunt-track-short_candA/frames/039_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.32
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0158_try-hunt-track-short_candA/frames/040_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.35
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0158_try-hunt-track-short_candA/frames/041_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.34
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0158_try-hunt-track-short_candA/frames/042_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.35
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0158_try-hunt-track-short_candA/frames/043_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.35
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0158_try-hunt-track-short_candA/frames/044_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -411.57093583776594,
+     240.28448304521274
+    ],
+    "score": 107.03,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -411.25428025265956,
+     239.4928440824468
+    ],
+    "score": 104.56,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -411.8348154920213,
+     241.02334607712766
+    ],
+    "score": 85.03,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -411.5181599069149,
+     240.23170711436168
+    ],
+    "score": 27.68,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -401.54350897606383,
+     226.24608543882977
+    ],
+    "score": 5.05,
+    "found": false,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -440.7560255984043,
+     230.1515043218085
+    ],
+    "score": 4.0,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.33
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0158_try-hunt-track-short_candA/frames/046_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -411.3994782247341,
+     240.29719398271274
+    ],
+    "score": 207.48,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -411.1619865359043,
+     241.0624449800532
+    ],
+    "score": 178.63,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -411.2675383976064,
+     239.47916705452127
+    ],
+    "score": 164.87,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -411.47864212101064,
+     240.34996991356383
+    ],
+    "score": 45.35,
+    "found": true,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.4
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0158_try-hunt-track-short_candA/frames/052_verify.png",
+  "dets": [
+   {
+    "xy": [
+     -411.5441338098404,
+     240.2584180518617
+    ],
+    "score": 211.91,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -411.7816254986702,
+     241.02366904920214
+    ],
+    "score": 168.32,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -411.22747822473406,
+     239.46677908909575
+    ],
+    "score": 163.53,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -411.5177458444149,
+     240.28480601728722
+    ],
+    "score": 43.7,
+    "found": true,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -399.06262616356383,
+     244.11106100398936
+    ],
+    "score": 5.25,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.39
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0201_try-hunt-patch-etched_candA/frames/005_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -43.998721746888734,
+     -71.48483349347242
+    ],
+    "score": 15.82,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.54
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0201_try-hunt-patch-etched_candA/frames/006_zoom.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.08
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0201_try-hunt-patch-etched_candA/frames/007_zoom.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0201_try-hunt-patch-etched_candA/frames/008_verify.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.03
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_bak_mengkun/frames/035_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -477.331407912234,
+     -111.39096575797875
+    ],
+    "score": 5.11,
+    "found": false,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.22
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_bak_mengkun/frames/036_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.22
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_bak_mengkun/frames/037_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -447.30190325797867,
+     -69.28682679521276
+    ],
+    "score": 6.0,
+    "found": false,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -456.6960189494681,
+     -31.393708444148935
+    ],
+    "score": 5.21,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_bak_mengkun/frames/038_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -473.58431682180844,
+     -15.540068151595746
+    ],
+    "score": 32.53,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.23
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_bak_mengkun/frames/040_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -473.63112136683134,
+     -15.530575726633733
+    ],
+    "score": 37.39,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -473.63112136683134,
+     -12.17553440824468
+    ],
+    "score": 5.32,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_bak_mengkun/frames/046_verify.png",
+  "dets": [
+   {
+    "xy": [
+     -473.7158184602963,
+     -15.502727179901216
+    ],
+    "score": 36.59,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_bak_mengkun/frames/047_stig_probe.png",
+  "dets": [
+   {
+    "xy": [
+     -473.65927282009875,
+     -15.502727179901216
+    ],
+    "score": 27.5,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -473.6215757266337,
+     -12.204231501709728
+    ],
+    "score": 5.01,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_bak_mengkun/frames/048_stig_probe.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.06
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_candA/frames/035_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.22
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_candA/frames/036_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_candA/frames/037_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.22
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_candA/frames/038_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_candA/frames/039_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.22
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_candA/frames/040_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.22
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_candA/frames/041_survey.png",
+  "dets": [],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_candA/frames/042_survey.png",
+  "dets": [
+   {
+    "xy": [
+     -466.61789394946805,
+     135.1658826462766
+    ],
+    "score": 25.96,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.22
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_candA/frames/044_zoom.png",
+  "dets": [
+   {
+    "xy": [
+     -466.5331815397036,
+     135.08118153970364
+    ],
+    "score": 31.28,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.21
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_candA/frames/050_verify.png",
+  "dets": [
+   {
+    "xy": [
+     -466.5801213668313,
+     135.03387863316868
+    ],
+    "score": 28.62,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.2
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_candA/frames/051_stig_probe.png",
+  "dets": [
+   {
+    "xy": [
+     -466.61781846029635,
+     135.05272717990118
+    ],
+    "score": 19.41,
+    "found": true,
+    "kind": "top"
+   },
+   {
+    "xy": [
+     -459.8134930898556,
+     129.64319426766716
+    ],
+    "score": 5.37,
+    "found": false,
+    "kind": "other"
+   },
+   {
+    "xy": [
+     -470.1801937927432,
+     141.7439612699468
+    ],
+    "score": 5.07,
+    "found": false,
+    "kind": "other"
+   }
+  ],
+  "error": null,
+  "sec": 0.19
+ },
+ {
+  "file": "~/nano_jacket/results/practice/2026-12-17_0213_try-hunt-track-crack_candA/frames/052_stig_probe.png",
+  "dets": [
+   {
+    "xy": [
+     -466.2785446191109,
+     135.03387863316868
+    ],
+    "score": 8.7,
+    "found": true,
+    "kind": "top"
+   }
+  ],
+  "error": null,
+  "sec": 0.2
+ }
+]
