@@ -52,10 +52,19 @@ class RetryingSession:
         }
     )
 
-    def __init__(self, inner: Any, max_attempts: int = 8, base_delay_s: float = 2.0) -> None:
+    def __init__(
+        self,
+        inner: Any,
+        max_attempts: int = 8,
+        base_delay_s: float = 2.0,
+        settle_frames: float = 2.0,
+        settle_margin_s: float = 0.35,
+    ) -> None:
         self._inner = inner
         self._max_attempts = max_attempts
         self._base_delay_s = base_delay_s
+        self._settle_frames = float(settle_frames)
+        self._settle_margin_s = float(settle_margin_s)
         self._dirty = True
         self._frame_time: float | None = None
         self.last_controls: dict[str, Any] = {}
@@ -110,8 +119,8 @@ class RetryingSession:
         return self._call(lambda: self._inner.wait(seconds))
 
     def acquire(self, *args: Any, **kwargs: Any) -> Any:
-        # On live semtwin sessions, flush >= 2 full frame times after stage/mag/scan changes
-        # because the continuous raster scan buffer can lag one frame immediately after `set()`.
+        # On live semtwin sessions, flush >= settle_frames full frame times after stage/mag/scan
+        # changes because the continuous raster scan buffer can lag one frame after `set()`.
         if (
             self._dirty
             and hasattr(self._inner, "wait")
@@ -124,8 +133,12 @@ class RetryingSession:
                 ft = float(ro0.get("frameTime", 0.35))
             clock = getattr(self._inner, "clock", None)
             if isinstance(clock, dict) and clock.get("mode") == "simulated":
-                dt = min(60.0, 2.0 * ft + 0.35)
-                ro = self._call(lambda: self._inner.wait(dt))["readouts"]
+                dt = min(60.0, self._settle_frames * ft + self._settle_margin_s)
+                wait_resp = self._call(lambda: self._inner.wait(dt))
+                ro = wait_resp.get("readouts") if isinstance(wait_resp, dict) else None
+                ctl = wait_resp.get("controls") if isinstance(wait_resp, dict) else None
+                if isinstance(ctl, dict):
+                    self.last_controls.update(ctl)
                 if isinstance(ro, dict):
                     self.last_readouts = dict(ro)
                     if "frameTime" in ro:
@@ -180,6 +193,8 @@ class SessionCapabilities:
 
 def read_controls_and_readouts(session: Any, cached_ro: dict[str, Any] | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
     """Return `(controls, readouts)` uniformly across `semtwin.Session` and offline mocks."""
+    if cached_ro is not None and isinstance(getattr(session, "last_controls", None), dict) and session.last_controls:
+        return dict(session.last_controls), dict(cached_ro)
     if hasattr(session, "state"):
         st = session.state()
         return dict(st.get("controls", {})), dict(st.get("readouts", {}))

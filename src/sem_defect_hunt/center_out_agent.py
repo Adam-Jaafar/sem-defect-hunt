@@ -61,6 +61,12 @@ class CenterOutConfig:
     high_mag_focus: bool = True
     use_overview_roi: bool = True
     pre_align: bool = True
+    early_stop: bool = True
+    early_stop_snr: float = 6.2
+    early_stop_min_score: float = 15.0
+    early_stop_min_tiles: int = 2
+    settle_frames: float = 1.50
+    settle_margin_s: float = 0.25
 
 
 @dataclass(frozen=True)
@@ -87,11 +93,11 @@ def choose_search_profile(brief: str, cfg: CenterOutConfig) -> tuple[float, str,
     if any(k in text for k in ("unetched", "flat film", "pillars are missing")):
         return 250.0, "1024x768", 900.0
     if any(k in text for k in ("large loose particle",)):
-        return cfg.coarse_mag, cfg.coarse_res, min(cfg.verify_mag, 2400.0)
+        return max(cfg.coarse_mag, 450.0), cfg.coarse_res, min(cfg.verify_mag, 2400.0)
     if any(k in text for k in ("resist", "grating", "0.5 um")):
-        return max(cfg.coarse_mag, 650.0), "1024x768", cfg.verify_mag
+        return max(cfg.coarse_mag, 480.0), "1024x768", cfg.verify_mag
     if any(k in text for k in ("crack", "m3", "m4", "wire")):
-        return max(cfg.coarse_mag, 750.0), "512x384", max(cfg.verify_mag, 6000.0)
+        return max(cfg.coarse_mag, 500.0), "512x384", max(cfg.verify_mag, 6000.0)
     return cfg.coarse_mag, cfg.coarse_res, cfg.verify_mag
 
 
@@ -120,6 +126,7 @@ class CenterOutAgent(DefectHuntAgent):
         caps: SessionCapabilities,
         prefer_detector: str,
         keep_tilt: bool = False,
+        require_acquire: bool = False,
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         """Flatten stage/scan rotation, zero beam shift, anchor focus=wd, & clear charging."""
         controls, ro = read_controls_and_readouts(session)
@@ -138,13 +145,20 @@ class CenterOutAgent(DefectHuntAgent):
         if not keep_tilt:
             reset_vals["tilt"] = 0.0
         safe_set(session, caps, **reset_vals)
-        _, ro = session.acquire()
-        ro, _ = ensure_uncharged(session, caps, ro, preferred_detector=prefer_detector)
-        controls, ro = read_controls_and_readouts(session, cached_ro=ro)
+        if require_acquire or bool(ro.get("charging", False)) or caps.allowed_controls is None:
+            _, ro = session.acquire()
+            ro, _ = ensure_uncharged(session, caps, ro, preferred_detector=prefer_detector)
+            controls, ro = read_controls_and_readouts(session, cached_ro=ro)
+        else:
+            last_ctl = getattr(session, "last_controls", None)
+            if isinstance(last_ctl, dict) and last_ctl:
+                controls = dict(last_ctl)
         return controls, ro
 
     def _run_align_task(self, session: FullSession, caps: SessionCapabilities) -> CenterOutResult:
-        controls, ro = self._prepare_session_geometry(session, caps, prefer_detector="etd")
+        controls, ro = self._prepare_session_geometry(
+            session, caps, prefer_detector="etd", require_acquire=True
+        )
         alignment = self.calibrator.align_column(session, init_readouts=ro, caps=caps)
         resp = session.submit()
         sx = float(ro.get("stage", {}).get("x", controls.get("stageX", 0.0)))
@@ -285,7 +299,11 @@ class CenterOutAgent(DefectHuntAgent):
             and hasattr(session, "readouts")
             and hasattr(session, "wait")
         ):
-            session = RetryingSession(session)
+            session = RetryingSession(
+                session,
+                settle_frames=self.config.settle_frames,
+                settle_margin_s=self.config.settle_margin_s,
+            )
         meta = challenge_meta or {}
         brief = str(meta.get("brief", ""))
         specimen = str(meta.get("specimen", ""))
@@ -314,7 +332,11 @@ class CenterOutAgent(DefectHuntAgent):
             and hasattr(session, "readouts")
             and hasattr(session, "wait")
         ):
-            session = RetryingSession(session)
+            session = RetryingSession(
+                session,
+                settle_frames=self.config.settle_frames,
+                settle_margin_s=self.config.settle_margin_s,
+            )
         caps = SessionCapabilities.from_session(session)
         plan = self.vlm.parse_brief(brief=brief, answer_hint="locate")
         return self.run_locate_or_measure(
@@ -337,9 +359,17 @@ class CenterOutAgent(DefectHuntAgent):
     ) -> CenterOutResult:
         """Execute Pre-Reset -> ROI Discovery/Spiral -> Top-K + Gemini Verify -> High-Mag Align -> Submit."""
         caps = caps or SessionCapabilities.from_session(session)
-        controls, ro = self._prepare_session_geometry(session, caps, prefer_detector=plan_det)
+        controls, ro = self._prepare_session_geometry(
+            session,
+            caps,
+            prefer_detector=plan_det,
+            require_acquire=bool(self.config.pre_align and caps.allowed_controls is None),
+        )
         coarse_mag, coarse_res, verify_mag = choose_search_profile(brief, self.config)
-        rotation = image_rotation(session, ro)
+        if caps.can_set("srot") and caps.can_set("rot") and caps.allowed_controls is not None:
+            rotation = 0.0
+        else:
+            rotation = image_rotation(session, {**ro, "srot": controls.get("srot", ro.get("srot", 0.0))})
 
         wd_init = extract_focus_wd(controls, ro)
         if self.config.pre_align and caps.allowed_controls is None:
@@ -386,6 +416,7 @@ class CenterOutAgent(DefectHuntAgent):
 
         waypoints: list[Waypoint] | None = None
         tiles_scanned = 0
+        from_loose_screen = False
         text_low = brief.lower()
         is_loose_particle = (
             "loose particle" in text_low
@@ -397,13 +428,25 @@ class CenterOutAgent(DefectHuntAgent):
             )
             tiles_scanned += 2
             if waypoints:
+                from_loose_screen = True
                 coarse_mag = max(coarse_mag, 650.0)
                 coarse_res = "512x384"
-        elif self.config.use_overview_roi and any(
-            k in text_low for k in ("stepped window", "metalens", "contact pad", "pad", "fingers", "m3", "m4", "taper")
-        ):
-            safe_set(session, caps, stageX=0.0, stageY=0.0, mag=120.0, res="512x384", dwell=1e-6)
-            ov_frame, _ = session.acquire()
+        elif self.config.use_overview_roi:
+            det_ov = compatible_detector(plan_det, low_vac=bool(ro.get("lowVac", False)))
+            safe_set(
+                session,
+                caps,
+                stageX=0.0,
+                stageY=0.0,
+                mag=120.0,
+                res="512x384",
+                dwell=0.8e-6,
+                detector=det_ov,
+            )
+            ov_frame, ov_ro = session.acquire()
+            ro, mitigated = ensure_uncharged(session, caps, ov_ro, preferred_detector=plan_det)
+            if mitigated:
+                ov_frame, ro = session.acquire()
             tiles_scanned += 1
             waypoints = discover_roi_waypoints(
                 ov_frame, mag_120x=120.0, brief=brief, coarse_mag=coarse_mag, srot_rad=rotation
@@ -425,10 +468,14 @@ class CenterOutAgent(DefectHuntAgent):
         ranked: list[tuple[float, float, float, AnomalyCandidate]] = []
         fallback_ranked: list[tuple[float, float, float, AnomalyCandidate]] = []
         prefer_large_blob = "large" in text_low and "particle" in text_low
-        for wp in waypoints[: self.config.max_search_tiles]:
+        require_pad_crack = "crack" in text_low and "pad" in text_low
+        tile_cap = min(self.config.max_search_tiles, 4) if from_loose_screen else self.config.max_search_tiles
+        stage2_tiles = 0
+        for wp in waypoints[:tile_cap]:
             safe_set(session, caps, stageX=wp.x_m, stageY=wp.y_m)
             frame, ro = session.acquire()
             tiles_scanned += 1
+            stage2_tiles += 1
             cand, _ = self._detect(frame, mag=coarse_mag, srot_rad=rotation, brief=brief)
             px, py = clamp_stage(wp.x_m + cand.delta_stage_x_m, wp.y_m + cand.delta_stage_y_m)
             size_weight = min(3.0, max(cand.approx_span_px, 4.0) / 10.0) if prefer_large_blob else 1.0
@@ -436,6 +483,20 @@ class CenterOutAgent(DefectHuntAgent):
             fallback_ranked.append((rank_val, px, py, cand))
             if cand.score >= self.config.min_coarse_score:
                 ranked.append((rank_val, px, py, cand))
+
+            if self.config.early_stop and len(waypoints) > 1:
+                best_cand_now = max(ranked, key=lambda item: item[0])[3] if ranked else cand
+                min_tiles = 1 if (from_loose_screen and not prefer_large_blob) else min(self.config.early_stop_min_tiles, tile_cap)
+                pad_ok = (not require_pad_crack) or best_cand_now.method == "pad_interior_crack" or stage2_tiles >= min(3, tile_cap)
+                confident = (
+                    stage2_tiles >= min_tiles
+                    and pad_ok
+                    and best_cand_now.snr >= self.config.early_stop_snr
+                    and best_cand_now.score >= self.config.early_stop_min_score
+                    and best_cand_now.approx_span_px >= 5.0
+                )
+                if confident:
+                    break
 
         if not ranked:
             ranked = fallback_ranked
@@ -479,21 +540,24 @@ class CenterOutAgent(DefectHuntAgent):
         stage4_res = "1024x768" if verify_mag <= 3000.0 else self.config.verify_res
         stage4_mid_dwell = max(self.config.coarse_dwell_s, 1.5e-6) if verify_mag <= 3000.0 else self.config.coarse_dwell_s
         for cand_idx, (cand_x, cand_y, _) in enumerate(top_candidates):
-            safe_set(
-                session,
-                caps,
-                stageX=cand_x,
-                stageY=cand_y,
-                mag=eff_mid_mag,
-                res=stage4_res,
-                dwell=stage4_mid_dwell,
-                focus=base_focus,
-                stigX=base_sx,
-                stigY=base_sy,
-            )
-            mid_frame, mid_ro = session.acquire()
-            mid_cand, _ = self._detect(mid_frame, mag=eff_mid_mag, srot_rad=rotation, brief=brief)
-            cur_x, cur_y = clamp_stage(cand_x + mid_cand.delta_stage_x_m, cand_y + mid_cand.delta_stage_y_m)
+            if verify_mag / max(coarse_mag, 1.0) > 4.0:
+                safe_set(
+                    session,
+                    caps,
+                    stageX=cand_x,
+                    stageY=cand_y,
+                    mag=eff_mid_mag,
+                    res=stage4_res,
+                    dwell=stage4_mid_dwell,
+                    focus=base_focus,
+                    stigX=base_sx,
+                    stigY=base_sy,
+                )
+                mid_frame, _ = session.acquire()
+                mid_cand, _ = self._detect(mid_frame, mag=eff_mid_mag, srot_rad=rotation, brief=brief)
+                cur_x, cur_y = clamp_stage(cand_x + mid_cand.delta_stage_x_m, cand_y + mid_cand.delta_stage_y_m)
+            else:
+                cur_x, cur_y = cand_x, cand_y
 
             safe_set(
                 session,
@@ -512,6 +576,12 @@ class CenterOutAgent(DefectHuntAgent):
             pre_hi, _ = self._detect(hi_frame, mag=verify_mag, srot_rad=rotation, brief=brief)
             if pre_hi.snr < 1.6 and cand_idx + 1 < len(top_candidates):
                 continue
+
+            if bool(hi_ro.get("charging", False)):
+                hi_ro, mitigated_hi = ensure_uncharged(session, caps, hi_ro, preferred_detector=plan_det)
+                if mitigated_hi:
+                    hi_frame, hi_ro = session.acquire()
+                    pre_hi, _ = self._detect(hi_frame, mag=verify_mag, srot_rad=rotation, brief=brief)
 
             if self.config.high_mag_focus and (verify_mag >= 8000.0 or caps.allowed_controls is None):
                 alignment = self.calibrator.align_column(session, init_readouts=hi_ro, caps=caps)

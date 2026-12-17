@@ -89,18 +89,24 @@ def build_agent(vlm: GeminiSEMVerifier) -> CenterOutAgent:
     """Construct `CenterOutAgent` wired with standalone Option B components."""
     return CenterOutAgent(
         config=CenterOutConfig(
-            coarse_mag=450.0,
+            coarse_mag=350.0,
             mid_mag=2000.0,
             coarse_res="512x384",
-            coarse_dwell_s=1.0e-6,
+            coarse_dwell_s=0.6e-6,
             verify_mag=4200.0,
             verify_res="512x384",
-            verify_dwell_s=1.5e-6,
+            verify_dwell_s=1.2e-6,
             top_k_candidates=3,
             max_search_tiles=28,
             high_mag_focus=True,
             use_overview_roi=True,
             pre_align=False,
+            early_stop=True,
+            early_stop_snr=6.2,
+            early_stop_min_score=15.0,
+            early_stop_min_tiles=2,
+            settle_frames=1.50,
+            settle_margin_s=0.25,
         ),
         calibrator=CenterROICalibrator(
             focus_span_m=0.12e-3,
@@ -116,7 +122,12 @@ def build_agent(vlm: GeminiSEMVerifier) -> CenterOutAgent:
 
 def _run_sandbox(client: object, agent: CenterOutAgent, specimen: str, seed: int, brief: str) -> None:
     raw_session = call_with_503_retry(lambda: client.session(specimen, seed=seed))  # type: ignore[attr-defined]
-    session = SafeSubmitSession(RetryingSession(raw_session), challenge_id="sandbox", allow_submit=False)
+    retrying = RetryingSession(
+        raw_session,
+        settle_frames=agent.config.settle_frames,
+        settle_margin_s=agent.config.settle_margin_s,
+    )
+    session = SafeSubmitSession(retrying, challenge_id="sandbox", allow_submit=False)
     try:
         res = agent.run_locate_task(session, brief=brief)
         print(
@@ -199,7 +210,11 @@ def _run_practice(
                     raw_session = call_with_503_retry(lambda: client.start(cid))  # type: ignore[attr-defined]
                 else:
                     raise
-            retrying = RetryingSession(raw_session)
+            retrying = RetryingSession(
+                raw_session,
+                settle_frames=agent.config.settle_frames,
+                settle_margin_s=agent.config.settle_margin_s,
+            )
             session = SafeSubmitSession(retrying, challenge_id=cid, allow_submit=allow_submit)
             res = agent.run_task(session, full_meta)
             resp = res.submission_response or {}

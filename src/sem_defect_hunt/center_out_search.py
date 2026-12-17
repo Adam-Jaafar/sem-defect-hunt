@@ -53,6 +53,64 @@ def pixel_to_stage_delta_rotated(
     return (dx_cam * cos_r + dy_cam * sin_r, -dx_cam * sin_r + dy_cam * cos_r)
 
 
+def stage_delta_to_overview_pixel(
+    dx_m: float,
+    dy_m: float,
+    mag_ov: float,
+    srot_rad: float,
+    w: int,
+    h: int,
+) -> tuple[float, float]:
+    """Invert `pixel_to_stage_delta_rotated` back into overview pixel `(col, row)`."""
+    px_ov = pixel_size_m(mag_ov, image_width=DEFAULT_IMAGE_WIDTH)
+    cos_r, sin_r = math.cos(srot_rad), math.sin(srot_rad)
+    dx_cam = dx_m * cos_r - dy_m * sin_r
+    dy_cam = dx_m * sin_r + dy_m * cos_r
+    u_ref = (DEFAULT_IMAGE_WIDTH / 2.0) - dx_cam / px_ov
+    v_ref = (DEFAULT_IMAGE_HEIGHT / 2.0) - dy_cam / px_ov
+    return u_ref * (w / float(DEFAULT_IMAGE_WIDTH)), v_ref * (h / float(DEFAULT_IMAGE_HEIGHT))
+
+
+def _prioritize_and_prune_roi(
+    waypoints: list[Waypoint],
+    frame_ov: np.ndarray,
+    mag_ov: float,
+    coarse_mag: float,
+    srot_rad: float,
+    active_mask: np.ndarray,
+    resid_ov: np.ndarray,
+) -> list[Waypoint]:
+    """Filter out dead background tiles and rank active tiles by overview anomaly + center proximity."""
+    h, w = active_mask.shape
+    fov_ov_w = (0.127 / max(coarse_mag, 1.0)) / pixel_size_m(mag_ov, image_width=w)
+    half_pw = max(6.0, 0.55 * fov_ov_w)
+    half_ph = max(5.0, 0.55 * 0.75 * fov_ov_w)
+    med_res = max(1e-3, float(np.median(resid_ov)))
+
+    scored: list[tuple[float, int, Waypoint]] = []
+    fallback: list[tuple[float, Waypoint]] = []
+    for idx, wp in enumerate(waypoints):
+        cx, cy = stage_delta_to_overview_pixel(wp.x_m, wp.y_m, mag_ov=mag_ov, srot_rad=srot_rad, w=w, h=h)
+        x0, x1 = max(0, int(round(cx - half_pw))), min(w, int(round(cx + half_pw)) + 1)
+        y0, y1 = max(0, int(round(cy - half_ph))), min(h, int(round(cy + half_ph)) + 1)
+        if x1 <= x0 or y1 <= y0:
+            fallback.append((1.0 / (1.0 + wp.ring), wp))
+            continue
+        act_frac = float(np.mean(active_mask[y0:y1, x0:x1]))
+        patch_r = resid_ov[y0:y1, x0:x1]
+        anom_p97 = float(np.percentile(patch_r, 97.0)) if patch_r.size else 0.0
+        prio = (anom_p97 * (0.35 + 0.65 * min(1.0, act_frac * 2.5))) / (1.0 + 0.12 * wp.ring)
+        fallback.append((prio, wp))
+        if act_frac >= 0.08 or anom_p97 >= 2.2 * med_res:
+            scored.append((prio, idx, wp))
+
+    if scored:
+        scored.sort(key=lambda item: (item[0], -item[2].ring, -item[1]), reverse=True)
+        return [item[2] for item in scored]
+    fallback.sort(key=lambda item: item[0], reverse=True)
+    return [item[1] for item in fallback]
+
+
 def discover_roi_waypoints(
     frame_120x: np.ndarray,
     mag_120x: float,
@@ -65,7 +123,7 @@ def discover_roi_waypoints(
     h, w = gray.shape
     text = brief.lower()
 
-    sm = ndimage.gaussian_filter(gray, sigma=2.0)
+    sm = ndimage.gaussian_filter(gray, sigma=1.6)
     local_mean = ndimage.uniform_filter(sm, size=19)
     local_sq = ndimage.uniform_filter(sm * sm, size=19)
     local_std = np.sqrt(np.maximum(0.0, local_sq - local_mean * local_mean))
@@ -76,6 +134,14 @@ def discover_roi_waypoints(
     labels, n_lbl = ndimage.label(mask)
     if n_lbl == 0:
         return None
+
+    bg_ov = ndimage.gaussian_filter(sm, sigma=10.0)
+    mask_dil = ndimage.binary_dilation(mask, iterations=10)
+    resid_ov = np.abs(sm - bg_ov) * mask_dil.astype(np.float64)
+    resid_ov[:14, :] = 0.0
+    resid_ov[h - 14 :, :] = 0.0
+    resid_ov[:, :16] = 0.0
+    resid_ov[:, w - 16 :] = 0.0
 
     comps: list[tuple[int, float, float, float, float, float, float]] = []
     for lbl in range(1, n_lbl + 1):
@@ -186,9 +252,13 @@ def discover_roi_waypoints(
             for iy in range(-(ny // 2), (ny + 1) // 2 + (1 if ny % 2 == 0 else 0)):
                 sx, sy = clamp_stage(bx, center_dy + iy * step_y)
                 comb_wps.append(Waypoint(x_m=sx, y_m=sy, ring=abs(iy)))
-        return sorted(comb_wps, key=lambda wpt: wpt.ring)
+        comb_sorted = sorted(comb_wps, key=lambda wpt: wpt.ring)
+        return _prioritize_and_prune_roi(
+            comb_sorted, gray, mag_ov=mag_120x, coarse_mag=coarse_mag, srot_rad=srot_rad, active_mask=mask_dil, resid_ov=resid_ov
+        )
 
-    if any(k in text for k in ("stepped window", "m3", "m4")):
+    is_stepped = any(k in text for k in ("stepped window", "m3", "m4"))
+    if is_stepped:
         box_w_m = max(210e-6, box_w_m)
         box_h_m = max(360e-6, box_h_m)
 
@@ -199,15 +269,32 @@ def discover_roi_waypoints(
     ny = max(1, min(5, int(math.ceil(box_h_m / step_y))))
 
     grid_wps: list[Waypoint] = []
-    for ix in range(-(nx // 2), (nx + 1) // 2 + (1 if nx % 2 == 0 else 0)):
-        for iy in range(-(ny // 2), (ny + 1) // 2 + (1 if ny % 2 == 0 else 0)):
-            sx, sy = clamp_stage(center_dx + ix * step_x, center_dy + iy * step_y)
-            grid_wps.append(Waypoint(x_m=sx, y_m=sy, ring=max(abs(ix), abs(iy))))
+    # Seed centers of secondary interior active blocks first so split dies aren't missed.
+    if not is_stepped:
+        for area_i, cx_i, cy_i, x0_i, x1_i, y0_i, y1_i in comps[1:5]:
+            if area_i >= 1200 and 0.08 * w <= x0_i and x1_i <= 0.92 * w and 0.08 * h <= y0_i and y1_i <= 0.92 * h:
+                dx_i, dy_i = pixel_to_stage_delta_rotated(
+                    cx_i * (DEFAULT_IMAGE_WIDTH / w), cy_i * (DEFAULT_IMAGE_HEIGHT / h), mag=mag_120x, srot_rad=srot_rad
+                )
+                sx_i, sy_i = clamp_stage(dx_i, dy_i)
+                grid_wps.append(Waypoint(x_m=sx_i, y_m=sy_i, ring=0))
+
+    for ix_i in range(nx):
+        dx_off = (ix_i - 0.5 * (nx - 1)) * step_x
+        for iy_i in range(ny):
+            dy_off = (iy_i - 0.5 * (ny - 1)) * step_y
+            sx, sy = clamp_stage(center_dx + dx_off, center_dy + dy_off)
+            ring = max(abs(ix_i - nx // 2), abs(iy_i - ny // 2))
+            grid_wps.append(Waypoint(x_m=sx, y_m=sy, ring=ring))
     unique: list[Waypoint] = []
     for wp in sorted(grid_wps, key=lambda wpt: wpt.ring):
         if all(math.hypot(wp.x_m - u.x_m, wp.y_m - u.y_m) > 10e-6 for u in unique):
             unique.append(wp)
-    return unique or None
+    if not unique:
+        return None
+    return _prioritize_and_prune_roi(
+        unique, gray, mag_ov=mag_120x, coarse_mag=coarse_mag, srot_rad=srot_rad, active_mask=mask_dil, resid_ov=resid_ov
+    )
 
 
 def discover_loose_particle_waypoints(
@@ -226,7 +313,7 @@ def discover_loose_particle_waypoints(
         caps,
         mag=100.0,
         res="1024x768",
-        dwell=1.5e-6,
+        dwell=0.8e-6,
         focus=safe_wd_guard(wd),
         stigX=0.0,
         stigY=0.0,
@@ -285,7 +372,7 @@ def discover_loose_particle_waypoints(
         c_r, s_r = math.cos(srot_rad), math.sin(srot_rad)
         stage_x_map = (-du_px * c_r - dv_px * s_r) * px_m
         stage_y_map = sy_ov + (du_px * s_r - dv_px * c_r) * px_m
-        resid[(np.abs(stage_x_map) > 565e-6) | (np.abs(stage_y_map) > 565e-6)] = 0.0
+        resid[(np.abs(stage_x_map) > 580e-6) | (np.abs(stage_y_map) > 580e-6)] = 0.0
 
         work = resid.copy()
         for _ in range(6):
@@ -304,8 +391,8 @@ def discover_loose_particle_waypoints(
             x0, x1 = max(0, ax - 10), min(w, ax + 11)
             patch = work[y0:y1, x0:x1]
             blob_px = float(np.sum(patch >= 0.4 * peak))
-            compact_bonus = 1.0 if blob_px >= 6.0 else 0.45
-            candidates.append((peak * compact_bonus, sx, sy))
+            size_score = min(2.8, math.sqrt(max(blob_px, 1.0) / 8.0)) if blob_px >= 6.0 else 0.45
+            candidates.append((peak * size_score, sx, sy))
             work[max(0, ay - 22) : min(h, ay + 23), max(0, ax - 22) : min(w, ax + 23)] = 0.0
 
     candidates.sort(key=lambda item: item[0], reverse=True)
@@ -313,7 +400,7 @@ def discover_loose_particle_waypoints(
     for _, sx, sy in candidates:
         if all(math.hypot(sx - u.x_m, sy - u.y_m) > 45e-6 for u in wps):
             wps.append(Waypoint(x_m=sx, y_m=sy, ring=0))
-        if len(wps) >= 6:
+        if len(wps) >= 4:
             break
     return wps or None
 

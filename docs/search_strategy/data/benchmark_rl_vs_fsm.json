@@ -1,0 +1,2046 @@
+{
+  "fsm_cv": {
+    "n_episodes": 15,
+    "training_episodes_required": 0,
+    "wall_time_s": 184.557,
+    "success_rate": 0.733,
+    "mean_score": 614.15,
+    "mean_sim_time_s": 51.66,
+    "mean_frames": 149.7,
+    "mean_error_um": 108.01,
+    "records": [
+      {
+        "episode": 0,
+        "kind": "periodic_grating",
+        "submitted": true,
+        "correct": true,
+        "score": 800.91,
+        "q": 0.991560404571587,
+        "error_um": 0.07595635885571657,
+        "sim_time_s": 64.0612400000002,
+        "frames": 140,
+        "actions": 260,
+        "touch_alarms": 0,
+        "reason": "ok"
+      },
+      {
+        "episode": 1,
+        "kind": "cpu_grid",
+        "submitted": true,
+        "correct": true,
+        "score": 867.41,
+        "q": 0.9997806440592897,
+        "error_um": 0.0019742034663928093,
+        "sim_time_s": 42.60827199999999,
+        "frames": 145,
+        "actions": 228,
+        "touch_alarms": 0,
+        "reason": "ok"
+      },
+      {
+        "episode": 2,
+        "kind": "isolated_particle",
+        "submitted": true,
+        "correct": true,
+        "score": 918.41,
+        "q": 0.9997908983971542,
+        "error_um": 0.001881914425612545,
+        "sim_time_s": 25.470039999999965,
+        "frames": 96,
+        "actions": 173,
+        "touch_alarms": 0,
+        "reason": "ok"
+      },
+      {
+        "episode": 3,
+        "kind": "periodic_grating",
+        "submitted": true,
+        "correct": true,
+        "score": 745.18,
+        "q": 0.9228263136604634,
+        "error_um": 0.6945631770558292,
+        "sim_time_s": 64.1453920000002,
+        "frames": 141,
+        "actions": 262,
+        "touch_alarms": 0,
+        "reason": "ok"
+      },
+      {
+        "episode": 4,
+        "kind": "cpu_grid",
+        "submitted": true,
+        "correct": false,
+        "score": 0.0,
+        "q": 0.0,
+        "error_um": 653.813954234136,
+        "sim_time_s": 79.9157280000003,
+        "frames": 253,
+        "actions": 390,
+        "touch_alarms": 0,
+        "reason": "off_target(653.81um)"
+      },
+      {
+        "episode": 5,
+        "kind": "isolated_particle",
+        "submitted": true,
+        "correct": true,
+        "score": 918.48,
+        "q": 0.9998653589606303,
+        "error_um": 0.0012117693543269078,
+        "sim_time_s": 25.470039999999965,
+        "frames": 96,
+        "actions": 173,
+        "touch_alarms": 0,
+        "reason": "ok"
+      },
+      {
+        "episode": 6,
+        "kind": "periodic_grating",
+        "submitted": true,
+        "correct": true,
+        "score": 800.57,
+        "q": 0.9911444917940706,
+        "error_um": 0.0796995738533643,
+        "sim_time_s": 64.0612400000002,
+        "frames": 140,
+        "actions": 260,
+        "touch_alarms": 0,
+        "reason": "ok"
+      },
+      {
+        "episode": 7,
+        "kind": "cpu_grid",
+        "submitted": true,
+        "correct": false,
+        "score": 0.0,
+        "q": 0.0,
+        "error_um": 780.0236513421496,
+        "sim_time_s": 80.08403200000029,
+        "frames": 255,
+        "actions": 394,
+        "touch_alarms": 0,
+        "reason": "off_target(780.02um)"
+      },
+      {
+        "episode": 8,
+        "kind": "isolated_particle",
+        "submitted": true,
+        "correct": true,
+        "score": 918.46,
+        "q": 0.9998480236902328,
+        "error_um": 0.001367786787904106,
+        "sim_time_s": 25.470039999999965,
+        "frames": 96,
+        "actions": 173,
+        "touch_alarms": 0,
+        "reason": "ok"
+      },
+      {
+        "episode": 9,
+        "kind": "periodic_grating",
+        "submitted": true,
+        "correct": true,
+        "score": 745.01,
+        "q": 0.9226132739188573,
+        "error_um": 0.6964805347302842,
+        "sim_time_s": 64.1453920000002,
+        "frames": 141,
+        "actions": 262,
+        "touch_alarms": 0,
+        "reason": "ok"
+      },
+      {
+        "episode": 10,
+        "kind": "cpu_grid",
+        "submitted": true,
+        "correct": false,
+        "score": 0.0,
+        "q": 0.0,
+        "error_um": 99.96299083583091,
+        "sim_time_s": 80.58894400000031,
+        "frames": 261,
+        "actions": 406,
+        "touch_alarms": 0,
+        "reason": "off_target(99.96um)"
+      },
+      {
+        "episode": 11,
+        "kind": "isolated_particle",
+        "submitted": true,
+        "correct": true,
+        "score": 918.4,
+        "q": 0.9997789858944669,
+        "error_um": 0.0019891269497974372,
+        "sim_time_s": 25.470039999999965,
+        "frames": 96,
+        "actions": 173,
+        "touch_alarms": 0,
+        "reason": "ok"
+      },
+      {
+        "episode": 12,
+        "kind": "periodic_grating",
+        "submitted": true,
+        "correct": true,
+        "score": 740.83,
+        "q": 0.917179987567536,
+        "error_um": 0.7453801118921756,
+        "sim_time_s": 64.0612400000002,
+        "frames": 140,
+        "actions": 260,
+        "touch_alarms": 0,
+        "reason": "ok"
+      },
+      {
+        "episode": 13,
+        "kind": "cpu_grid",
+        "submitted": true,
+        "correct": true,
+        "score": 838.64,
+        "q": 0.966626082425829,
+        "error_um": 0.30036525816753856,
+        "sim_time_s": 42.60827199999999,
+        "frames": 145,
+        "actions": 228,
+        "touch_alarms": 0,
+        "reason": "ok"
+      },
+      {
+        "episode": 14,
+        "kind": "isolated_particle",
+        "submitted": true,
+        "correct": false,
+        "score": 0.0,
+        "q": 0.0,
+        "error_um": 83.7209518224871,
+        "sim_time_s": 26.733079999999962,
+        "frames": 100,
+        "actions": 199,
+        "touch_alarms": 0,
+        "reason": "off_target(83.72um),unsharp(df=0.320mm,dstig=0.91)"
+      }
+    ]
+  },
+  "rl_sparse": {
+    "mode": "RL (Sparse TwinEnv Default)",
+    "n_train_episodes": 150,
+    "total_frames_consumed": 2852,
+    "wall_time_s": 17.25,
+    "est_server_hours_1_env_10fps": 0.08,
+    "final_50ep_success_rate": 0.0,
+    "final_50ep_mean_score": 0.0,
+    "curve": [
+      {
+        "episode": 1,
+        "success": 0,
+        "score": 0.0,
+        "frames": 19
+      },
+      {
+        "episode": 2,
+        "success": 0,
+        "score": 0.0,
+        "frames": 38
+      },
+      {
+        "episode": 3,
+        "success": 0,
+        "score": 0.0,
+        "frames": 55
+      },
+      {
+        "episode": 4,
+        "success": 0,
+        "score": 0.0,
+        "frames": 73
+      },
+      {
+        "episode": 5,
+        "success": 0,
+        "score": 0.0,
+        "frames": 93
+      },
+      {
+        "episode": 6,
+        "success": 0,
+        "score": 0.0,
+        "frames": 112
+      },
+      {
+        "episode": 7,
+        "success": 0,
+        "score": 0.0,
+        "frames": 128
+      },
+      {
+        "episode": 8,
+        "success": 0,
+        "score": 0.0,
+        "frames": 147
+      },
+      {
+        "episode": 9,
+        "success": 0,
+        "score": 0.0,
+        "frames": 164
+      },
+      {
+        "episode": 10,
+        "success": 0,
+        "score": 0.0,
+        "frames": 179
+      },
+      {
+        "episode": 11,
+        "success": 0,
+        "score": 0.0,
+        "frames": 197
+      },
+      {
+        "episode": 12,
+        "success": 0,
+        "score": 0.0,
+        "frames": 215
+      },
+      {
+        "episode": 13,
+        "success": 0,
+        "score": 0.0,
+        "frames": 235
+      },
+      {
+        "episode": 14,
+        "success": 0,
+        "score": 0.0,
+        "frames": 256
+      },
+      {
+        "episode": 15,
+        "success": 0,
+        "score": 0.0,
+        "frames": 272
+      },
+      {
+        "episode": 16,
+        "success": 0,
+        "score": 0.0,
+        "frames": 291
+      },
+      {
+        "episode": 17,
+        "success": 0,
+        "score": 0.0,
+        "frames": 308
+      },
+      {
+        "episode": 18,
+        "success": 0,
+        "score": 0.0,
+        "frames": 323
+      },
+      {
+        "episode": 19,
+        "success": 0,
+        "score": 0.0,
+        "frames": 342
+      },
+      {
+        "episode": 20,
+        "success": 0,
+        "score": 0.0,
+        "frames": 358
+      },
+      {
+        "episode": 21,
+        "success": 0,
+        "score": 0.0,
+        "frames": 376
+      },
+      {
+        "episode": 22,
+        "success": 0,
+        "score": 0.0,
+        "frames": 392
+      },
+      {
+        "episode": 23,
+        "success": 0,
+        "score": 0.0,
+        "frames": 409
+      },
+      {
+        "episode": 24,
+        "success": 0,
+        "score": 0.0,
+        "frames": 428
+      },
+      {
+        "episode": 25,
+        "success": 0,
+        "score": 0.0,
+        "frames": 443
+      },
+      {
+        "episode": 26,
+        "success": 0,
+        "score": 0.0,
+        "frames": 458
+      },
+      {
+        "episode": 27,
+        "success": 0,
+        "score": 0.0,
+        "frames": 475
+      },
+      {
+        "episode": 28,
+        "success": 0,
+        "score": 0.0,
+        "frames": 493
+      },
+      {
+        "episode": 29,
+        "success": 0,
+        "score": 0.0,
+        "frames": 514
+      },
+      {
+        "episode": 30,
+        "success": 0,
+        "score": 0.0,
+        "frames": 533
+      },
+      {
+        "episode": 31,
+        "success": 0,
+        "score": 0.0,
+        "frames": 547
+      },
+      {
+        "episode": 32,
+        "success": 0,
+        "score": 0.0,
+        "frames": 567
+      },
+      {
+        "episode": 33,
+        "success": 0,
+        "score": 0.0,
+        "frames": 588
+      },
+      {
+        "episode": 34,
+        "success": 0,
+        "score": 0.0,
+        "frames": 606
+      },
+      {
+        "episode": 35,
+        "success": 0,
+        "score": 0.0,
+        "frames": 624
+      },
+      {
+        "episode": 36,
+        "success": 0,
+        "score": 0.0,
+        "frames": 639
+      },
+      {
+        "episode": 37,
+        "success": 0,
+        "score": 0.0,
+        "frames": 658
+      },
+      {
+        "episode": 38,
+        "success": 0,
+        "score": 0.0,
+        "frames": 671
+      },
+      {
+        "episode": 39,
+        "success": 0,
+        "score": 0.0,
+        "frames": 690
+      },
+      {
+        "episode": 40,
+        "success": 0,
+        "score": 0.0,
+        "frames": 709
+      },
+      {
+        "episode": 41,
+        "success": 0,
+        "score": 0.0,
+        "frames": 721
+      },
+      {
+        "episode": 42,
+        "success": 0,
+        "score": 0.0,
+        "frames": 735
+      },
+      {
+        "episode": 43,
+        "success": 0,
+        "score": 0.0,
+        "frames": 752
+      },
+      {
+        "episode": 44,
+        "success": 0,
+        "score": 0.0,
+        "frames": 770
+      },
+      {
+        "episode": 45,
+        "success": 0,
+        "score": 0.0,
+        "frames": 789
+      },
+      {
+        "episode": 46,
+        "success": 0,
+        "score": 0.0,
+        "frames": 804
+      },
+      {
+        "episode": 47,
+        "success": 0,
+        "score": 0.0,
+        "frames": 822
+      },
+      {
+        "episode": 48,
+        "success": 0,
+        "score": 0.0,
+        "frames": 836
+      },
+      {
+        "episode": 49,
+        "success": 0,
+        "score": 0.0,
+        "frames": 854
+      },
+      {
+        "episode": 50,
+        "success": 0,
+        "score": 0.0,
+        "frames": 869
+      },
+      {
+        "episode": 51,
+        "success": 0,
+        "score": 0.0,
+        "frames": 887
+      },
+      {
+        "episode": 52,
+        "success": 0,
+        "score": 0.0,
+        "frames": 909
+      },
+      {
+        "episode": 53,
+        "success": 0,
+        "score": 0.0,
+        "frames": 931
+      },
+      {
+        "episode": 54,
+        "success": 0,
+        "score": 0.0,
+        "frames": 946
+      },
+      {
+        "episode": 55,
+        "success": 0,
+        "score": 0.0,
+        "frames": 960
+      },
+      {
+        "episode": 56,
+        "success": 0,
+        "score": 0.0,
+        "frames": 978
+      },
+      {
+        "episode": 57,
+        "success": 0,
+        "score": 0.0,
+        "frames": 995
+      },
+      {
+        "episode": 58,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1013
+      },
+      {
+        "episode": 59,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1037
+      },
+      {
+        "episode": 60,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1059
+      },
+      {
+        "episode": 61,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1077
+      },
+      {
+        "episode": 62,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1098
+      },
+      {
+        "episode": 63,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1120
+      },
+      {
+        "episode": 64,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1137
+      },
+      {
+        "episode": 65,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1155
+      },
+      {
+        "episode": 66,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1172
+      },
+      {
+        "episode": 67,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1192
+      },
+      {
+        "episode": 68,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1210
+      },
+      {
+        "episode": 69,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1230
+      },
+      {
+        "episode": 70,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1250
+      },
+      {
+        "episode": 71,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1267
+      },
+      {
+        "episode": 72,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1285
+      },
+      {
+        "episode": 73,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1304
+      },
+      {
+        "episode": 74,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1324
+      },
+      {
+        "episode": 75,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1347
+      },
+      {
+        "episode": 76,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1370
+      },
+      {
+        "episode": 77,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1389
+      },
+      {
+        "episode": 78,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1406
+      },
+      {
+        "episode": 79,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1424
+      },
+      {
+        "episode": 80,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1441
+      },
+      {
+        "episode": 81,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1461
+      },
+      {
+        "episode": 82,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1480
+      },
+      {
+        "episode": 83,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1496
+      },
+      {
+        "episode": 84,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1515
+      },
+      {
+        "episode": 85,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1529
+      },
+      {
+        "episode": 86,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1552
+      },
+      {
+        "episode": 87,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1571
+      },
+      {
+        "episode": 88,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1586
+      },
+      {
+        "episode": 89,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1600
+      },
+      {
+        "episode": 90,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1620
+      },
+      {
+        "episode": 91,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1638
+      },
+      {
+        "episode": 92,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1658
+      },
+      {
+        "episode": 93,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1676
+      },
+      {
+        "episode": 94,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1696
+      },
+      {
+        "episode": 95,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1720
+      },
+      {
+        "episode": 96,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1737
+      },
+      {
+        "episode": 97,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1752
+      },
+      {
+        "episode": 98,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1774
+      },
+      {
+        "episode": 99,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1794
+      },
+      {
+        "episode": 100,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1812
+      },
+      {
+        "episode": 101,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1834
+      },
+      {
+        "episode": 102,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1860
+      },
+      {
+        "episode": 103,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1877
+      },
+      {
+        "episode": 104,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1896
+      },
+      {
+        "episode": 105,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1914
+      },
+      {
+        "episode": 106,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1938
+      },
+      {
+        "episode": 107,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1960
+      },
+      {
+        "episode": 108,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1979
+      },
+      {
+        "episode": 109,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2002
+      },
+      {
+        "episode": 110,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2020
+      },
+      {
+        "episode": 111,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2041
+      },
+      {
+        "episode": 112,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2064
+      },
+      {
+        "episode": 113,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2084
+      },
+      {
+        "episode": 114,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2103
+      },
+      {
+        "episode": 115,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2118
+      },
+      {
+        "episode": 116,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2140
+      },
+      {
+        "episode": 117,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2159
+      },
+      {
+        "episode": 118,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2178
+      },
+      {
+        "episode": 119,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2198
+      },
+      {
+        "episode": 120,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2222
+      },
+      {
+        "episode": 121,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2247
+      },
+      {
+        "episode": 122,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2264
+      },
+      {
+        "episode": 123,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2287
+      },
+      {
+        "episode": 124,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2304
+      },
+      {
+        "episode": 125,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2323
+      },
+      {
+        "episode": 126,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2340
+      },
+      {
+        "episode": 127,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2362
+      },
+      {
+        "episode": 128,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2382
+      },
+      {
+        "episode": 129,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2402
+      },
+      {
+        "episode": 130,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2422
+      },
+      {
+        "episode": 131,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2444
+      },
+      {
+        "episode": 132,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2463
+      },
+      {
+        "episode": 133,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2485
+      },
+      {
+        "episode": 134,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2504
+      },
+      {
+        "episode": 135,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2529
+      },
+      {
+        "episode": 136,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2552
+      },
+      {
+        "episode": 137,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2572
+      },
+      {
+        "episode": 138,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2596
+      },
+      {
+        "episode": 139,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2616
+      },
+      {
+        "episode": 140,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2637
+      },
+      {
+        "episode": 141,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2659
+      },
+      {
+        "episode": 142,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2678
+      },
+      {
+        "episode": 143,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2697
+      },
+      {
+        "episode": 144,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2719
+      },
+      {
+        "episode": 145,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2744
+      },
+      {
+        "episode": 146,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2763
+      },
+      {
+        "episode": 147,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2784
+      },
+      {
+        "episode": 148,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2807
+      },
+      {
+        "episode": 149,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2827
+      },
+      {
+        "episode": 150,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2852
+      }
+    ]
+  },
+  "rl_shaped": {
+    "mode": "RL (Shaped Dense Oracle)",
+    "n_train_episodes": 150,
+    "total_frames_consumed": 2721,
+    "wall_time_s": 16.61,
+    "est_server_hours_1_env_10fps": 0.08,
+    "final_50ep_success_rate": 0.0,
+    "final_50ep_mean_score": 0.0,
+    "curve": [
+      {
+        "episode": 1,
+        "success": 0,
+        "score": 0.0,
+        "frames": 19
+      },
+      {
+        "episode": 2,
+        "success": 0,
+        "score": 0.0,
+        "frames": 38
+      },
+      {
+        "episode": 3,
+        "success": 0,
+        "score": 0.0,
+        "frames": 55
+      },
+      {
+        "episode": 4,
+        "success": 0,
+        "score": 0.0,
+        "frames": 73
+      },
+      {
+        "episode": 5,
+        "success": 0,
+        "score": 0.0,
+        "frames": 93
+      },
+      {
+        "episode": 6,
+        "success": 0,
+        "score": 0.0,
+        "frames": 112
+      },
+      {
+        "episode": 7,
+        "success": 0,
+        "score": 0.0,
+        "frames": 128
+      },
+      {
+        "episode": 8,
+        "success": 0,
+        "score": 0.0,
+        "frames": 147
+      },
+      {
+        "episode": 9,
+        "success": 0,
+        "score": 0.0,
+        "frames": 164
+      },
+      {
+        "episode": 10,
+        "success": 0,
+        "score": 0.0,
+        "frames": 180
+      },
+      {
+        "episode": 11,
+        "success": 0,
+        "score": 0.0,
+        "frames": 198
+      },
+      {
+        "episode": 12,
+        "success": 0,
+        "score": 0.0,
+        "frames": 216
+      },
+      {
+        "episode": 13,
+        "success": 0,
+        "score": 0.0,
+        "frames": 236
+      },
+      {
+        "episode": 14,
+        "success": 0,
+        "score": 0.0,
+        "frames": 257
+      },
+      {
+        "episode": 15,
+        "success": 0,
+        "score": 0.0,
+        "frames": 273
+      },
+      {
+        "episode": 16,
+        "success": 0,
+        "score": 0.0,
+        "frames": 292
+      },
+      {
+        "episode": 17,
+        "success": 0,
+        "score": 0.0,
+        "frames": 309
+      },
+      {
+        "episode": 18,
+        "success": 0,
+        "score": 0.0,
+        "frames": 324
+      },
+      {
+        "episode": 19,
+        "success": 0,
+        "score": 0.0,
+        "frames": 343
+      },
+      {
+        "episode": 20,
+        "success": 0,
+        "score": 0.0,
+        "frames": 359
+      },
+      {
+        "episode": 21,
+        "success": 0,
+        "score": 0.0,
+        "frames": 377
+      },
+      {
+        "episode": 22,
+        "success": 0,
+        "score": 0.0,
+        "frames": 393
+      },
+      {
+        "episode": 23,
+        "success": 0,
+        "score": 0.0,
+        "frames": 410
+      },
+      {
+        "episode": 24,
+        "success": 0,
+        "score": 0.0,
+        "frames": 429
+      },
+      {
+        "episode": 25,
+        "success": 0,
+        "score": 0.0,
+        "frames": 444
+      },
+      {
+        "episode": 26,
+        "success": 0,
+        "score": 0.0,
+        "frames": 459
+      },
+      {
+        "episode": 27,
+        "success": 0,
+        "score": 0.0,
+        "frames": 476
+      },
+      {
+        "episode": 28,
+        "success": 0,
+        "score": 0.0,
+        "frames": 494
+      },
+      {
+        "episode": 29,
+        "success": 0,
+        "score": 0.0,
+        "frames": 514
+      },
+      {
+        "episode": 30,
+        "success": 0,
+        "score": 0.0,
+        "frames": 533
+      },
+      {
+        "episode": 31,
+        "success": 0,
+        "score": 0.0,
+        "frames": 546
+      },
+      {
+        "episode": 32,
+        "success": 0,
+        "score": 0.0,
+        "frames": 566
+      },
+      {
+        "episode": 33,
+        "success": 0,
+        "score": 0.0,
+        "frames": 587
+      },
+      {
+        "episode": 34,
+        "success": 0,
+        "score": 0.0,
+        "frames": 605
+      },
+      {
+        "episode": 35,
+        "success": 0,
+        "score": 0.0,
+        "frames": 623
+      },
+      {
+        "episode": 36,
+        "success": 0,
+        "score": 0.0,
+        "frames": 638
+      },
+      {
+        "episode": 37,
+        "success": 0,
+        "score": 0.0,
+        "frames": 657
+      },
+      {
+        "episode": 38,
+        "success": 0,
+        "score": 0.0,
+        "frames": 669
+      },
+      {
+        "episode": 39,
+        "success": 0,
+        "score": 0.0,
+        "frames": 687
+      },
+      {
+        "episode": 40,
+        "success": 0,
+        "score": 0.0,
+        "frames": 706
+      },
+      {
+        "episode": 41,
+        "success": 0,
+        "score": 0.0,
+        "frames": 718
+      },
+      {
+        "episode": 42,
+        "success": 0,
+        "score": 0.0,
+        "frames": 731
+      },
+      {
+        "episode": 43,
+        "success": 0,
+        "score": 0.0,
+        "frames": 747
+      },
+      {
+        "episode": 44,
+        "success": 0,
+        "score": 0.0,
+        "frames": 765
+      },
+      {
+        "episode": 45,
+        "success": 0,
+        "score": 0.0,
+        "frames": 784
+      },
+      {
+        "episode": 46,
+        "success": 0,
+        "score": 0.0,
+        "frames": 798
+      },
+      {
+        "episode": 47,
+        "success": 0,
+        "score": 0.0,
+        "frames": 815
+      },
+      {
+        "episode": 48,
+        "success": 0,
+        "score": 0.0,
+        "frames": 829
+      },
+      {
+        "episode": 49,
+        "success": 0,
+        "score": 0.0,
+        "frames": 847
+      },
+      {
+        "episode": 50,
+        "success": 0,
+        "score": 0.0,
+        "frames": 861
+      },
+      {
+        "episode": 51,
+        "success": 0,
+        "score": 0.0,
+        "frames": 878
+      },
+      {
+        "episode": 52,
+        "success": 0,
+        "score": 0.0,
+        "frames": 899
+      },
+      {
+        "episode": 53,
+        "success": 0,
+        "score": 0.0,
+        "frames": 921
+      },
+      {
+        "episode": 54,
+        "success": 0,
+        "score": 0.0,
+        "frames": 935
+      },
+      {
+        "episode": 55,
+        "success": 0,
+        "score": 0.0,
+        "frames": 948
+      },
+      {
+        "episode": 56,
+        "success": 0,
+        "score": 0.0,
+        "frames": 965
+      },
+      {
+        "episode": 57,
+        "success": 0,
+        "score": 0.0,
+        "frames": 982
+      },
+      {
+        "episode": 58,
+        "success": 0,
+        "score": 0.0,
+        "frames": 998
+      },
+      {
+        "episode": 59,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1020
+      },
+      {
+        "episode": 60,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1040
+      },
+      {
+        "episode": 61,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1058
+      },
+      {
+        "episode": 62,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1079
+      },
+      {
+        "episode": 63,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1099
+      },
+      {
+        "episode": 64,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1113
+      },
+      {
+        "episode": 65,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1130
+      },
+      {
+        "episode": 66,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1145
+      },
+      {
+        "episode": 67,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1165
+      },
+      {
+        "episode": 68,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1181
+      },
+      {
+        "episode": 69,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1200
+      },
+      {
+        "episode": 70,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1218
+      },
+      {
+        "episode": 71,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1233
+      },
+      {
+        "episode": 72,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1251
+      },
+      {
+        "episode": 73,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1269
+      },
+      {
+        "episode": 74,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1288
+      },
+      {
+        "episode": 75,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1309
+      },
+      {
+        "episode": 76,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1330
+      },
+      {
+        "episode": 77,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1349
+      },
+      {
+        "episode": 78,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1366
+      },
+      {
+        "episode": 79,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1383
+      },
+      {
+        "episode": 80,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1396
+      },
+      {
+        "episode": 81,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1414
+      },
+      {
+        "episode": 82,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1433
+      },
+      {
+        "episode": 83,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1448
+      },
+      {
+        "episode": 84,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1466
+      },
+      {
+        "episode": 85,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1480
+      },
+      {
+        "episode": 86,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1502
+      },
+      {
+        "episode": 87,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1520
+      },
+      {
+        "episode": 88,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1533
+      },
+      {
+        "episode": 89,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1545
+      },
+      {
+        "episode": 90,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1565
+      },
+      {
+        "episode": 91,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1582
+      },
+      {
+        "episode": 92,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1602
+      },
+      {
+        "episode": 93,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1619
+      },
+      {
+        "episode": 94,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1638
+      },
+      {
+        "episode": 95,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1662
+      },
+      {
+        "episode": 96,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1678
+      },
+      {
+        "episode": 97,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1692
+      },
+      {
+        "episode": 98,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1713
+      },
+      {
+        "episode": 99,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1732
+      },
+      {
+        "episode": 100,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1748
+      },
+      {
+        "episode": 101,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1769
+      },
+      {
+        "episode": 102,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1795
+      },
+      {
+        "episode": 103,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1812
+      },
+      {
+        "episode": 104,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1830
+      },
+      {
+        "episode": 105,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1845
+      },
+      {
+        "episode": 106,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1866
+      },
+      {
+        "episode": 107,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1886
+      },
+      {
+        "episode": 108,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1905
+      },
+      {
+        "episode": 109,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1923
+      },
+      {
+        "episode": 110,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1941
+      },
+      {
+        "episode": 111,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1957
+      },
+      {
+        "episode": 112,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1976
+      },
+      {
+        "episode": 113,
+        "success": 0,
+        "score": 0.0,
+        "frames": 1995
+      },
+      {
+        "episode": 114,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2013
+      },
+      {
+        "episode": 115,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2027
+      },
+      {
+        "episode": 116,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2049
+      },
+      {
+        "episode": 117,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2066
+      },
+      {
+        "episode": 118,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2085
+      },
+      {
+        "episode": 119,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2104
+      },
+      {
+        "episode": 120,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2128
+      },
+      {
+        "episode": 121,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2153
+      },
+      {
+        "episode": 122,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2169
+      },
+      {
+        "episode": 123,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2190
+      },
+      {
+        "episode": 124,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2205
+      },
+      {
+        "episode": 125,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2221
+      },
+      {
+        "episode": 126,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2238
+      },
+      {
+        "episode": 127,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2258
+      },
+      {
+        "episode": 128,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2276
+      },
+      {
+        "episode": 129,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2296
+      },
+      {
+        "episode": 130,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2315
+      },
+      {
+        "episode": 131,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2337
+      },
+      {
+        "episode": 132,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2356
+      },
+      {
+        "episode": 133,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2376
+      },
+      {
+        "episode": 134,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2395
+      },
+      {
+        "episode": 135,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2418
+      },
+      {
+        "episode": 136,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2440
+      },
+      {
+        "episode": 137,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2460
+      },
+      {
+        "episode": 138,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2483
+      },
+      {
+        "episode": 139,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2501
+      },
+      {
+        "episode": 140,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2519
+      },
+      {
+        "episode": 141,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2538
+      },
+      {
+        "episode": 142,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2557
+      },
+      {
+        "episode": 143,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2574
+      },
+      {
+        "episode": 144,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2594
+      },
+      {
+        "episode": 145,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2618
+      },
+      {
+        "episode": 146,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2637
+      },
+      {
+        "episode": 147,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2657
+      },
+      {
+        "episode": 148,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2679
+      },
+      {
+        "episode": 149,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2699
+      },
+      {
+        "episode": 150,
+        "success": 0,
+        "score": 0.0,
+        "frames": 2721
+      }
+    ]
+  }
+}

@@ -147,6 +147,48 @@ class TestCenterOutAgent(unittest.TestCase):
         self.assertTrue(ok.submit(x=0.0, y=0.0)["correct"])
         self.assertEqual(inner.called, 1)
 
+    def test_early_stop_cuts_stage2_tiles_once_strong_defect_found(self) -> None:
+        class _MultiTileSession(_SyntheticPatchSession):
+            def __init__(self) -> None:
+                super().__init__(target_x_m=0.0, target_y_m=0.0)
+                self.acquires = 0
+
+            def acquire(self):
+                self.acquires += 1
+                h, w = (384, 512)
+                yy, xx = np.mgrid[0:h, 0:w]
+                mag = float(self.controls["mag"])
+                sx = float(self.controls["stageX"])
+                sy = float(self.controls["stageY"])
+                px_m = 0.127 / mag / w
+                img = np.full((h, w), 80.0, dtype=np.float64)
+                if mag <= 150.0:
+                    # Wide structured chip so overview yields multiple candidate ROI tiles
+                    chip = (np.abs(xx - 256) <= 130) & (np.abs(yy - 192) <= 105)
+                    img = np.where(chip, 110.0 + 18.0 * np.sin(xx / 2.0) * np.cos(yy / 2.0), img)
+                tu = (w / 2.0) - (self.target_x_m - sx) / px_m
+                tv = (h / 2.0) - (self.target_y_m - sy) / px_m
+                spot = (xx - tu) ** 2 + (yy - tv) ** 2 <= (4.5e-6 / px_m) ** 2
+                img = np.where(spot, 250.0, img)
+                return np.clip(img, 0, 255).astype(np.uint8), self.readouts()
+
+            def submit(self, **kw) -> dict:
+                err = float(np.hypot(kw["x"], kw["y"]))
+                return {"correct": err <= 2e-6, "reason": "ok", "status": "solved"}
+
+        fast_sess = _MultiTileSession()
+        fast_agent = CenterOutAgent(config=CenterOutConfig(pre_align=False, high_mag_focus=False, early_stop=True, coarse_mag=500.0))
+        fast_res = fast_agent.run_locate_task(fast_sess, brief="Find the defect")
+
+        full_sess = _MultiTileSession()
+        full_agent = CenterOutAgent(config=CenterOutConfig(pre_align=False, high_mag_focus=False, early_stop=False, coarse_mag=500.0))
+        full_res = full_agent.run_locate_task(full_sess, brief="Find the defect")
+
+        self.assertTrue(fast_res.submitted)
+        self.assertLess(fast_res.tiles_scanned, full_res.tiles_scanned)
+        self.assertAlmostEqual(fast_res.stage_x_m, 0.0, delta=2.0e-6)
+        self.assertAlmostEqual(fast_res.stage_y_m, 0.0, delta=2.0e-6)
+
 
 if __name__ == "__main__":
     unittest.main()
