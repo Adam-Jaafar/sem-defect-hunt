@@ -28,6 +28,16 @@ PARAMS = Path(__file__).resolve().parents[1] / "data" / "live_params.json"   # t
 SCORED = re.compile(r"^hunt-[a-z-]+$")
 
 
+def fallback_value(cid: str, params: dict) -> float | None:
+    """Last-resort answer for a measure hunt whose policy failed: the prior of the task (a guess scores no less than
+    no answer). None where there is no meaningful prior."""
+    if cid == "hunt-cone-angle":
+        return float(params.get("prior_angle_rad", 0.122))            # 7 deg, the middle of the 4-10 deg range
+    if cid == "hunt-particle-size":
+        return float(params.get("d_expect_um", 6.0)) * 1e-6           # metres
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     from .practice_run import add_flag_args
 
@@ -91,10 +101,13 @@ def main(argv: list[str] | None = None) -> int:
         except Exception as exc:  # noqa: BLE001  (a policy bug must not leave a locate run without an answer)
             (out / "policy_error.txt").write_text(traceback.format_exc())
             print(f"  policy error {type(exc).__name__}: {exc}", flush=True)
-            if sess.submission is None and task.answer == "locate" and sess.status == "running":
+            if sess.submission is None and sess.status == "running":
                 try:
-                    c = sess.get()
-                    sess.submit(x=float(c["stageX"]), y=float(c["stageY"]))
+                    if task.answer == "locate":
+                        c = sess.get()
+                        sess.submit(x=float(c["stageX"]), y=float(c["stageY"]))
+                    elif fallback_value(cid, params) is not None:
+                        sess.submit(value=fallback_value(cid, params))
                 except RunOver:
                     pass
     except (SandboxBusy, SessionLost, ServerDown, Blocked) as exc:
