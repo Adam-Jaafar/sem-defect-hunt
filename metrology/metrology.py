@@ -335,6 +335,197 @@ def evaluate_extended(n=5, seed0=0):
     return R
 
 
+# ---- particle_size: best method on the real practice frames (outer-edge circle/ellipse fit) ----
+def particle_size(im, p, nang=180, centre=None):
+    """Particle diameter [m] from the OUTER boundary (rim -> background falling edge), robust to the bright
+    SE rim that biases threshold and inward-edge methods. Per ray: strongest falling edge, refined to the
+    50 % point of an erf fit; then least-squares circle and ellipse with 3*MAD outlier rejection.
+    Real practice data (accepted 9.976 um): circle -0.05 %, ellipse -0.08 %, repeatability 0.02 %
+    (Otsu -57 %, radial_erf -8.6 %, Hough sd 1.8 %)."""
+    m = cv2.GaussianBlur(denoise(im), (0, 0), 1.5); H, W = m.shape
+    g = cv2.GaussianBlur(m, (0, 0), 4); t = (np.median(g) + np.percentile(g, 99.7)) / 2; ys, xs = np.nonzero(g > t)
+    cx, cy = centre if centre else (xs.mean(), ys.mean())
+    rmax = min(1.8 * max(xs.max() - xs.min(), ys.max() - ys.min()) / 2 + 20, min(H, W) / 2 - 2)
+    P = []
+    for a in np.linspace(0, 2 * math.pi, nang, endpoint=False):
+        r = np.linspace(3, rmax, int(rmax * 4)); X = (cx + r * np.cos(a)).astype(np.float32); Y = (cy + r * np.sin(a)).astype(np.float32)
+        pr = cv2.remap(m, X.reshape(1, -1), Y.reshape(1, -1), cv2.INTER_LINEAR).ravel()
+        i = int(np.argmin(np.gradient(cv2.GaussianBlur(pr.reshape(1, -1), (0, 0), 2).ravel())))
+        lo, hi = max(0, i - 60), min(len(r), i + 60); e = edge_fit(pr[lo:hi][::-1], r[lo:hi][::-1])
+        rr = e["x0"] if (np.isfinite(e["sigma"]) and abs(e["x0"] - r[i]) < 10) else r[i]
+        P.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
+    P = np.array(P)
+    def circ(Q):
+        A = np.c_[2 * Q, np.ones(len(Q))]; s = np.linalg.lstsq(A, (Q ** 2).sum(1), rcond=None)[0]
+        return s[0], s[1], math.sqrt(s[2] + s[0] ** 2 + s[1] ** 2)
+    x0, y0, R = circ(P)
+    for _ in range(2):
+        res = np.hypot(P[:, 0] - x0, P[:, 1] - y0) - R; P = P[np.abs(res) < 3 * 1.4826 * np.median(np.abs(res)) + 0.5]; x0, y0, R = circ(P)
+    rad = np.hypot(P[:, 0] - x0, P[:, 1] - y0)
+    (ex, ey), (w, h), ang = cv2.fitEllipse(P.astype(np.float32))
+    return dict(diameter=2 * R * p, u=2 * rad.std(ddof=1) / math.sqrt(len(rad)) * p, d_ellipse=math.sqrt(w * h) * p,
+                major=max(w, h) * p, minor=min(w, h) * p, angle=math.radians(ang), n_edge=len(P), centre_px=(float(x0), float(y0)),
+                d_min=2 * rad.min() * p, d_max=2 * rad.max() * p)
+
+
+# ---- per-case method choice (8 sizing/centring methods scored on the real practice frames; all9.py) ----
+# score = error / tolerance on the accepted practice result (< 1 = within tolerance).
+CASE_METHOD = {
+    "try-hunt-particle-find":  dict(method="outer_circle", score=0.35, note="all except hough within tolerance"),
+    "try-hunt-particle-size":  dict(method="outer_circle", score=0.01, note="bright SE rim: otsu 14x, radial_erf 2.1x tolerance"),
+    "try-hunt-pad-crack":      dict(method="otsu_area",    score=0.00, note="dark elongated crack; centroid of the threshold blob. Biased check: reference from a similar dark-blob midpoint. Circle fits fail (11x)"),
+    "try-hunt-patch-unetched": dict(method="square_side",  score=None, note="no circle/area method within tolerance (best halfmax 1.66x); fast-axis erf profiles (square_side) gave the accepted 22.77 um"),
+    "try-hunt-patch-etched":   dict(method="halfmax_area", score=0.04, note="dark square: half-way mask centroid (feret_mean ties); circle fits 2-2.5x"),
+    "try-hunt-gap-particle":   dict(method="outer_circle", score=0.00, note="all methods ~0 on the centred frame (not discriminating); outer_circle chosen for consistency with particle-size"),
+    "try-hunt-track-crack":    dict(method="radial_erf",   score=0.09, note="dark gap in a wire; ransac fails (132x)"),
+    "try-hunt-track-short":    dict(method="halfmax_area", score=0.55, note="reference inferred (case not accepted); bridge where two wires touch"),
+    "try-hunt-cone-angle":     dict(method="sidewall_angle_near_wall", score=None, note="no usable frames; planned: ring_radii top-down or tilted near-wall width with h = 0.6 um"),
+}
+
+# geometry-based selection on the practice frames (auto_eval.py): class, method, score = error / tolerance
+AUTO_RESULTS = {
+    "try-hunt-particle-find":  ("circle", "outer_circle", 0.34),
+    "try-hunt-particle-size":  ("circle", "outer_circle", 0.01),
+    "try-hunt-pad-crack":      ("line", "fitline_box_width", 0.04),
+    "try-hunt-patch-unetched": ("square", "rect_erf_sides", 0.11),
+    "try-hunt-patch-etched":   ("square", "rect_erf_sides", 0.03),
+    "try-hunt-gap-particle":   ("circle", "outer_circle", 0.00),
+    "try-hunt-track-crack":    ("irregular", "halfmax_area_feret", 0.19),
+    "try-hunt-track-short":    ("irregular", "halfmax_area_feret", 0.38),   # reference inferred
+}
+
+def _halfmax_mask(m):
+    g = cv2.GaussianBlur(m, (0, 0), 4); t = (np.median(g) + np.percentile(g, 99.7)) / 2; ys, xs = np.nonzero(g > t)
+    cx, cy = xs.mean(), ys.mean(); pk = np.percentile(m[int(cy) - 5:int(cy) + 6, int(cx) - 5:int(cx) + 6], 50)
+    mask = (m > (np.median(m) + pk) / 2).astype(np.uint8)
+    n, lab, st, cen = cv2.connectedComponentsWithStats(mask); H, W = mask.shape
+    i = min(range(1, n), key=lambda i: math.hypot(cen[i][0] - W / 2, cen[i][1] - H / 2) / math.sqrt(st[i, 4]))
+    return cv2.morphologyEx((lab == i).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+
+def measure_target(case, im, p, polarity="bright", auto=True):
+    """Centre (px) and size (m) of the target. Default: geometry-based automatic selection (auto_measure),
+    which passed all 8 practice cases with images (see AUTO_RESULTS). auto=False uses the per-case table."""
+    if auto:
+        r = auto_measure(im, p, polarity=polarity if polarity in ("bright", "dark") else "auto")
+        r["recorded_case_method"] = CASE_METHOD.get(case, {}).get("method"); return r
+    cfg = CASE_METHOD.get(case, dict(method="outer_circle")); meth = cfg["method"]
+    img = im if polarity == "bright" else 1 - im
+    if meth in ("outer_circle", "outer_ellipse"):
+        r = particle_size(img, p); return dict(method=meth, centre_px=r["centre_px"], size=r["diameter"] if meth == "outer_circle" else r["d_ellipse"], detail=r)
+    if meth == "radial_erf":
+        r = particle_diameter(img, p); return dict(method=meth, centre_px=r["centre"], size=r["diameter"], detail=r)
+    if meth == "square_side":
+        r = square_side(im, p); return dict(method=meth, centre_px=None, size=r["side_x"], detail=r)
+    m = cv2.GaussianBlur(denoise(img), (0, 0), 1.5)
+    if meth == "otsu_area":
+        u8 = cv2.normalize(m, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8); t, _ = cv2.threshold(u8, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+        n, lab, st, cen = cv2.connectedComponentsWithStats((u8 > t).astype(np.uint8)); H, W = u8.shape
+        i = min(range(1, n), key=lambda i: math.hypot(cen[i][0] - W / 2, cen[i][1] - H / 2) / math.sqrt(st[i, 4])); mask = (lab == i).astype(np.uint8)
+    else:
+        mask = _halfmax_mask(m)
+    c = max(cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea); mo = cv2.moments(c)
+    return dict(method=meth, centre_px=(mo["m10"] / mo["m00"], mo["m01"] / mo["m00"]), size=2 * math.sqrt(cv2.contourArea(c) / math.pi) * p, detail=None)
+
+
+# ===================== geometry-based automatic method selection =====================
+def _templates(n=256):
+    T = {}
+    c = np.zeros((n, n), np.uint8); cv2.circle(c, (n // 2, n // 2), n // 3, 255, -1); T["circle"] = c
+    s = np.zeros((n, n), np.uint8); cv2.rectangle(s, (n // 4, n // 4), (3 * n // 4, 3 * n // 4), 255, -1); T["square"] = s
+    l = np.zeros((n, n), np.uint8); cv2.rectangle(l, (n // 8, n // 2 - 6), (7 * n // 8, n // 2 + 6), 255, -1); T["line"] = l
+    e = np.zeros((n, n), np.uint8); cv2.ellipse(e, (n // 2, n // 2), (n // 3, n // 5), 0, 0, 360, 255, -1); T["ellipse"] = e
+    return {k: max(cv2.findContours(v, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea) for k, v in T.items()}
+_TPL = None
+
+def target_mask(im, polarity="auto"):
+    """Binary mask of the target nearest the crop centre (half-way threshold, closed)."""
+    m = cv2.GaussianBlur(denoise(im), (0, 0), 4.0); H, W = m.shape
+    bg = float(np.median(np.r_[m[:6].ravel(), m[-6:].ravel(), m[:, :6].ravel(), m[:, -6:].ravel()]))
+    c = m[H // 2 - 4:H // 2 + 5, W // 2 - 4:W // 2 + 5]
+    if polarity == "auto": polarity = "bright" if c.mean() >= bg else "dark"
+    g = m if polarity == "bright" else 2 * bg - m
+    gc = g[H // 2 - max(3, H // 8):H // 2 + max(3, H // 8), W // 2 - max(3, W // 8):W // 2 + max(3, W // 8)]
+    pk = float(np.percentile(gc, 90)); mask = (g > (bg + pk) / 2).astype(np.uint8)  # level from the target core in the centre (works for thin targets too)
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8)); mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    n, lab, st, cen = cv2.connectedComponentsWithStats(mask)
+    i = min(range(1, n), key=lambda i: math.hypot(cen[i][0] - W / 2, cen[i][1] - H / 2) / math.sqrt(st[i, 4]))
+    # fill the outer contour (a bright rim becomes a solid disc) and smooth the outline
+    cnt = max(cv2.findContours((lab == i).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea)
+    filled = np.zeros_like(mask); cv2.drawContours(filled, [cnt], -1, 1, -1)
+    hull = cv2.convexHull(cnt)
+    hA, hP = cv2.contourArea(hull), cv2.arcLength(hull, True)
+    if cv2.contourArea(cnt) < 0.6 * hA and 4 * math.pi * hA / (hP * hP + 1e-9) > 0.7:   # open rim arc of a round object: use its hull
+        filled = np.zeros_like(mask); cv2.drawContours(filled, [hull], -1, 1, -1)
+    k = max(3, int(0.03 * math.sqrt(cv2.contourArea(cnt))) | 1)
+    filled = cv2.morphologyEx(filled, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+    return filled.astype(np.uint8), polarity
+
+def classify_shape(mask):
+    """Shape descriptors with OpenCV and a class: circle / ellipse / square / rectangle / line / irregular."""
+    global _TPL
+    if _TPL is None: _TPL = _templates()
+    cnt = max(cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea)
+    A = cv2.contourArea(cnt); P = cv2.arcLength(cv2.approxPolyDP(cnt, 1.0, True), True); circ = 4 * math.pi * A / (P * P + 1e-9)
+    (rcx, rcy), (rw, rh), rang = cv2.minAreaRect(cnt); ar = max(rw, rh) / max(min(rw, rh), 1e-9)
+    hull = cv2.convexHull(cnt); solidity = A / (cv2.contourArea(hull) + 1e-9); rect_fill = A / (rw * rh + 1e-9)
+    poly = cv2.approxPolyDP(cnt, 0.04 * P, True).reshape(-1, 2); nc = len(poly)
+    angs = []
+    for k in range(nc):
+        a, b, c = poly[k - 1].astype(float), poly[k].astype(float), poly[(k + 1) % nc].astype(float)
+        v1, v2 = a - b, c - b; angs.append(math.degrees(math.acos(np.clip(v1 @ v2 / (np.linalg.norm(v1) * np.linalg.norm(v2) + 1e-9), -1, 1))))
+    right = nc == 4 and all(abs(x - 90) < 15 for x in angs)
+    match = {k: cv2.matchShapes(cnt, t, cv2.CONTOURS_MATCH_I1, 0) for k, t in _TPL.items()}
+    vx, vy, x0, y0 = cv2.fitLine(cnt.astype(np.float32), cv2.DIST_HUBER, 0, 0.01, 0.01).ravel()
+    if right and ar < 1.25: cls = "square"
+    elif right or (nc == 4 and rect_fill > 0.88): cls = "rectangle" if ar < 3 else "line"
+    elif ar >= 3: cls = "line"
+    elif circ > 0.85 and ar < 1.15: cls = "circle"
+    elif circ > 0.75 and solidity > 0.95: cls = "ellipse"
+    else: cls = "irregular"
+    return dict(cls=cls, circularity=circ, aspect=ar, solidity=solidity, rect_fill=rect_fill, corners=nc, corner_angles=angs,
+                right_angles=right, match=match, line_dir=(float(vx), float(vy)), rect=((rcx, rcy), (rw, rh), rang), area_px=A)
+
+def rect_sides(im, p, rect, polarity="bright", n=40):
+    """Side lengths of a (rotated) rectangle from erf edge pairs on profiles across each side direction."""
+    (cx, cy), (w, h), ang = rect; m = denoise(im); m = m if polarity == "bright" else 1 - m
+    out = []
+    for L, a in ((w, ang), (h, ang + 90)):
+        d = np.array([math.cos(math.radians(a)), math.sin(math.radians(a))]); nrm = np.array([-d[1], d[0]])
+        other = h if L == w else w; widths = []
+        for s in np.linspace(-0.35 * other, 0.35 * other, n):
+            q = np.array([cx, cy]) + s * nrm; r = np.linspace(-0.8 * L, 0.8 * L, int(3.2 * L) + 8)
+            X = (q[0] + r * d[0]).astype(np.float32); Y = (q[1] + r * d[1]).astype(np.float32)
+            pr = cv2.remap(m, X.reshape(1, -1), Y.reshape(1, -1), cv2.INTER_LINEAR).ravel()
+            try: e1, e2 = _edges_1d(pr); widths.append(abs(e2 - e1) * (r[1] - r[0]))
+            except Exception: pass
+        v, u, k = _rob(widths); out.append((v * p, u * p, k))
+    return out
+
+def auto_measure(im, p, polarity="auto"):
+    """Geometry-based method selection: classify the target, then measure with the matching method.
+    circle -> particle_size (outer-edge circle); ellipse -> particle_size ellipse axes; square/rectangle ->
+    rotated-rectangle erf side profiles; line -> fitLine axis + defect_dimensions (blurred-box width);
+    irregular -> half-way mask area + Feret (shape_descriptors)."""
+    mask, pol = target_mask(im, polarity); g = classify_shape(mask); cls = g["cls"]
+    mo = cv2.moments(mask); cen = (mo["m10"] / mo["m00"], mo["m01"] / mo["m00"])
+    img = im if pol == "bright" else 1 - im
+    if cls in ("circle", "ellipse"):
+        r = particle_size(img, p)
+        return dict(cls=cls, method="outer_circle" if cls == "circle" else "outer_ellipse", centre_px=r["centre_px"],
+                    size=r["diameter"] if cls == "circle" else r["d_ellipse"], dims=dict(major=r["major"], minor=r["minor"], u=r["u"]), geometry=g)
+    if cls in ("square", "rectangle"):
+        (s1, u1, _), (s2, u2, _) = rect_sides(im, p, g["rect"], pol)
+        return dict(cls=cls, method="rect_erf_sides", centre_px=g["rect"][0], size=math.sqrt(s1 * s2),
+                    dims=dict(side_a=s1, side_b=s2, u_a=u1, u_b=u2, angle_deg=g["rect"][2]), geometry=g)
+    if cls == "line":
+        d = defect_dimensions(im, p, polarity=pol)
+        return dict(cls=cls, method="fitline_box_width", centre_px=cen, size=d["length"],
+                    dims=dict(length=d["length"], width=d["width"], u_width=d["u_width"], orientation=d["orientation"]), geometry=g)
+    sd = shape_descriptors(img, p, mask=mask)
+    return dict(cls=cls, method="halfmax_area_feret", centre_px=cen, size=sd["eq_diameter"],
+                dims=dict(feret_max=sd["feret_max"], feret_min=sd["feret_min"], area=sd["area"]), geometry=g)
+
+
 if __name__=="__main__":
     for k in ("disk","square","gap"):
         for r in evaluate(k): print(r)
