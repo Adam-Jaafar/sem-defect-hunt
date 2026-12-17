@@ -664,7 +664,8 @@ in-lens detector was black in every sandbox test (default WD only; a short WD wa
 
 **Sandbox check: not reproduced.** On coated cpu with BSE at 4 kV, spot 6 (about 14 to 20 pA in the
 sandbox, close to practice), v2.2.1 was ready at 10,000x in 9 of 9, focus within 2 µm; a 10 or 30 µs dwell
-changed almost nothing; autoFocus moved only 6 µm between the two columns
+changed almost nothing; autoFocus moved only 6 µm between the two columns. The same test with the ETD at
+4 kV was also ready in 9 of 9 (focus within 0.6 µm), and autoFocus was identical for the two detectors
 ([v2.2.1 report](../../docs/alignment/v2_2_1_improvement_report.md), section 3.6). So the detector and kV
 alone do not explain the practice failures; the fields (little structure at 10,000x), uncoated charging
 (4.15) and the specimen's yield are likely part of it.
@@ -722,8 +723,8 @@ alignment should run on the target, which has edges.
    frames). Below 0.9, call `specimen_prep.align_gun(live)`.
 3. **Align on the target field, at the magnification the answer needs.** "Ready" on a survey patch does
    not carry back on a tilted stage (4.6), and a featureless field cannot verify (4.18).
-4. **On BSE starts with a weak signal, the ETD is worth a try** (4.14), but it is not proven: the sandbox
-   did not reproduce the failure with BSE alone.
+4. **On BSE starts with a weak signal, the ETD is worth a try** (4.14), but it is not proven: in the sandbox
+   both detectors aligned equally well at 4 kV; the ETD only gives more signal for the same gain.
 5. **One script per run, no pauses, no sandbox jobs in parallel.** Check `session.state()["run"]` before
    long steps. Keep one of the two session slots free. Give up a practice run when done.
 

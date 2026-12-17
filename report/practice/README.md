@@ -463,7 +463,8 @@ yield is high. The in-lens detector was black (99 %) in every sandbox test, at t
 **Sandbox check: not reproduced.** On coated cpu with BSE at 4 kV and spot 6 (about 14 to 20 pA in the
 sandbox, close to the practice currents), v2.2.1 was ready at 10,000x in 9 of 9 trials, focus within 2 µm,
 and a longer dwell (10 or 30 µs) changed almost nothing. The simulator's autoFocus moved by only 6 µm
-between the ETD at the default kV and BSE at 4 kV. So the detector and kV alone do not explain the practice
+between the ETD at the default kV and BSE at 4 kV. The same test with the ETD at 4 kV was also ready in 9 of
+9 (focus within 0.6 µm), with an autoFocus identical to BSE's. So the detector and kV alone do not explain the practice
 failures. More likely causes: the fields (little structure at 10,000x: a particle interior, a gradient),
 uncoated charging (track-crack's streaks, problem 12), and specimen yield (particle-find's "varies"
 specimen hit the brightness limit at 2000x). Details: [v2.2.1 report](../../docs/alignment/v2_2_1_improvement_report.md),
