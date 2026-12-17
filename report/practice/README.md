@@ -21,8 +21,9 @@ user's approval:
 - the batch: restart, test and give-up of each of the eight problems other than cone-angle, one at a time
   ([practice_batch.sh](../../scripts/practice_batch.sh)).
 
-The cone-angle re-test run was left open, as asked. Its budget runs out on its own, and that uses no
-attempt. After the batch every other problem is `abandoned` with no open session, and `best` is 0.0
+The cone-angle re-test run was left open, as asked. Idle time kept counting: 2.5 hours later it showed
+8931 s used of its 1200 s, still `open` because nothing wrote to it. It was then given up (23:50, no
+attempt used), so no session is open and all nine problems have 3 attempts left. After the batch every other problem is `abandoned` with no open session, and `best` is 0.0
 everywhere. Note: pad-crack, patch-etched and patch-unetched showed "solved" before the batch (not by us:
 we never submitted). After the restart they show "abandoned" with 3 attempts left.
 
@@ -43,7 +44,7 @@ image is out of focus. … Automatic corrections are off." The budget per run is
 | 6 | try-hunt-patch-etched | Missing pillars | metalens | locate the missing square (3 µm) | batch | 2000x **ready** (coat and retry); 10,000x unverified (featureless field) |
 | 7 | try-hunt-patch-unetched | Unetched film | metalens | measure the square's side (3 %) | batch | **ready at 2000x and 10,000x** |
 | 8 | try-hunt-gap-particle | Electrode gap | soimems | locate a sub-µm particle (0.45 µm) | 2 runs (v2.2) + batch | **ready at 10,000x** in the traced v2.2 run and in the batch (2000x too) |
-| 9 | try-hunt-cone-angle | Pillar taper | metalens | measure the sidewall angle (10 %) | 3 runs (v2.2) | **Fails** (problems 6, 8 and 10). Not in the batch: its run is kept open |
+| 9 | try-hunt-cone-angle | Pillar taper | metalens | measure the sidewall angle (10 %) | 3 runs (v2.2) | **Fails** (problems 6, 8 and 10). Not in the batch: its run was kept open, given up afterwards |
 
 Before the batch, six of the nine problems (1–4, 6, 7) were already finished and could not be started
 without a restart. The batch restarted, tested and gave up each of them (and track-short and gap-particle
@@ -84,7 +85,7 @@ again, with v2.2.1). Section "Batch" below has the details and the screenshots.
 
 ## Batch: all eight problems with v2.2.1
 
-**What ran.** Every practice problem except cone-angle (its run is kept open), one at a time, 22:21 to
+**What ran.** Every practice problem except cone-angle (its run was kept open), one at a time, 22:21 to
 22:50 on 16 Dec ([practice_batch.sh](../../scripts/practice_batch.sh)). Per problem:
 
 1. restart (a new sample and new hidden misalignments);

@@ -32,7 +32,7 @@ own the hunt itself (finding the defect, measuring, answering).
 | Works | Practice gun: misaligned at every start (T 0.036 to 0.058, frames of pure noise); `align_gun` fixes it in 12 writes and about 10 s. A rewrite mid-run was caught by the watchdog and the alignment still ended ready (pad-crack) | **Use it** |
 | Works | **Practice batch, all 8 problems other than cone-angle (v2.2.1, restart each, nothing submitted): ready at 2000x on 7 of 8, at 10,000x on 3 of 8** (track-short, patch-unetched, gap-particle; the verification found no better focus). About 60 to 78 s of wall time per alignment pass | **Use it** at 2000x. 10,000x needs enough signal and a field with edges |
 | Works (new) | Charging, v2.2.1: when the first pass fails on a charging specimen it coats and aligns again (6 practice problems; uncoated insect in the sandbox, which v2.2 failed); it no longer reports "ready" on streak frames (verified on particle-size) | **Use it** |
-| Does not work | The three BSE starts (3.5 to 6 kV, 10 to 17 pA) all failed at 10,000x, one at 2000x too. The sandbox did not reproduce this with BSE alone (ready 9 of 9 on a structured field), so the cause is not confirmed | **Open** (section 4.14) |
+| Does not work | The three BSE starts (3.5 to 6 kV, 10 to 17 pA) all failed at 10,000x, one at 2000x too. The sandbox did not reproduce this at 4 kV with BSE or the ETD (both ready 9 of 9 on a structured field), so the cause is not confirmed | **Open** (section 4.14) |
 | Does not work | Exposure during a search after a coat: 6 to 7 saturated frames in a row, then a hold (2 practice problems) | **Open**, small fix, my part (section 4.16) |
 | Does not work | cone-angle (coating locked): streaks survive low vacuum; at the test structure the 10,000x low-vacuum frames are too noisy | **Open** (sections 4.7, 4.8) |
 
@@ -758,8 +758,9 @@ the 503 fix, and the restart-and-test of all eight other practice problems (sect
   A wrong answer costs an attempt. The scored formula is not visible to us.
 - The sandbox success criterion uses autoFocus / autoStig as the reference. On uncoated, charging
   specimens that reference can itself be wrong (insect).
-- The practice re-test run of cone-angle was left open. It holds one of the two session slots until it
-  is given up or a write ends it after the budget.
+- An idle run keeps charging wall time. The cone-angle re-test finished in 129 s and was then left open;
+  2.5 hours later it showed 8931 s used of 1200 s but still `open` (only reads, no write to end it).
+  It was given up at 23:50 on 16 Dec (0 attempts used). No session is open now.
 - Restarting a practice problem resets its status: pad-crack, patch-etched and patch-unetched showed
   "solved" before the batch (best 0.0) and "abandoned" after it.
 
