@@ -8,11 +8,12 @@ before the alignment itself.
 * `expose`: brightness / contrast feedback on the current scan (the built-in autoCB is disabled in
   scored runs).
 * `charging_guard`: coat the specimen (vent, Au, pump, beam on) only when charging actually spoils
-  the image - the field stays saturated after exposure correction, or the image drifts. Coating
-  costs about 10.5 s of simulated time, i.e. about 3.4 % of the score under exp(-t / 300 s), so it
-  is not done on a mere `charging` read-out (which is on for 11 of 12 specimens, most of them
-  still alignable). Order of remedies, per the team's rule: coat, then low vacuum, then a smaller
-  spot, then lower kV.
+  the image - the field stays saturated after exposure correction, or charging streaks change
+  between two frames. A coat costs about 8 requests (about 3.5 s of wall time; the 10.5 s of engine
+  time is not charged), so it is not done on a mere `charging` read-out (on for 11 of 12 specimens,
+  most of them still alignable). v2.2.1: after a remedy the streaks are measured again. Order of
+  remedies, per the team's rule: coat, then low vacuum.
+* `streak_check`: is a frame spoiled by charging streaks? Used by v2.2.1 before reporting "ready".
 * `find_structure`: survey at low magnification, pick the nearest block with real texture and
   centre it with the stage, so that the alignment has something to work on.
 
@@ -127,11 +128,19 @@ def expose(live, max_steps: int = 4, log: PrepLog | None = None) -> tuple[np.nda
 VENT_S, PUMP_S = 3.0, 7.0  # sandbox durations (scripts/sandbox_coat_timing.py)
 
 
+def _req(live, fn, *args, **kwargs):
+    """A raw session request through `LiveAlignmentSession._call` when there is one (it retries HTTP 429 /
+    503 and transport errors). Sandbox pic: a 503 "server busy" on a chamber action escaped un-retried
+    and the guard fell back to low vacuum on a specimen that was already coated."""
+    call = getattr(live, "_call", None)
+    return call(fn, *args, **kwargs) if call else fn(*args, **kwargs)
+
+
 def _wait_until(live, cond, limit_s: float, step_s: float = 0.25, first_s: float | None = None) -> float:
     """Wait until `cond(readouts)`; the first wait is `first_s` (the known duration) so that a vent
     or pump-down costs one request instead of one per 0.25 s: the scored runs probably charge wall
     time, about 0.4 s per request."""
-    t0 = float(live.session.readouts()["t"])
+    t0 = float(_req(live, live.session.readouts)["t"])
     step = first_s if first_s else step_s
     while True:
         w = live.wait(step)
@@ -144,23 +153,30 @@ def _wait_until(live, cond, limit_s: float, step_s: float = 0.25, first_s: float
 def coat(live, material: str = COAT_MATERIAL) -> dict:
     """Vent, sputter-coat with the sample loaded, pump, beam on (sandbox: 10.5 s in 4 writes)."""
     t = {}
-    live.session.act("vent")
+    _req(live, live.session.act, "vent")
     t["vent_s"] = _wait_until(live, lambda r: r.get("vacuum") == "vented", 120.0, first_s=VENT_S)
     try:
         live.set(coat=material)
         t["coat_s"] = _wait_until(live, lambda r: r.get("coat") == material, 30.0)
     except Exception:
         # Refused (locked in the task): restore vacuum and beam before reporting it.
-        live.session.act("pump")
-        _wait_until(live, lambda r: r.get("vacuum") == "vac", 120.0, first_s=PUMP_S)
-        live.session.act("beamOn")
-        _wait_until(live, lambda r: bool(r.get("beam")), 30.0)
-        live._dirty = live._scan_dirty = True
+        restore_column(live)
         raise
-    live.session.act("pump")
-    t["pump_s"] = _wait_until(live, lambda r: r.get("vacuum") == "vac", 120.0, first_s=PUMP_S)
-    live.session.act("beamOn")
-    t["beam_s"] = _wait_until(live, lambda r: bool(r.get("beam")), 30.0)
+    t.update(restore_column(live))
+    return t
+
+
+def restore_column(live) -> dict:
+    """Pump (unless in vacuum) and switch the beam on (unless on): the end of a coat cycle, and the
+    clean-up after a coat that failed half-way."""
+    t = {}
+    rd = _req(live, live.session.readouts)
+    if rd.get("vacuum") not in (None, "vac"):
+        _req(live, live.session.act, "pump")
+        t["pump_s"] = _wait_until(live, lambda r: r.get("vacuum") == "vac", 120.0, first_s=PUMP_S)
+    if rd.get("beam") is not True or t:
+        _req(live, live.session.act, "beamOn")
+        t["beam_s"] = _wait_until(live, lambda r: bool(r.get("beam")), 30.0)
     live._dirty = live._scan_dirty = True  # the image is rebuilt after the beam comes back
     return t
 
@@ -210,6 +226,60 @@ def streak_fraction(img: np.ndarray, img2: np.ndarray | None = None) -> float:
     return float(np.mean(m1 ^ m2)) / 2.0
 
 
+def streak_check(live, img: np.ndarray, *, screen: float = 0.10, limit: float = 0.06,
+                 charging: Any = None) -> dict:
+    """Is `img` spoiled by charging streaks? Free unless more than `screen` of its rows are bright lines
+    and the instrument does not report `charging: False`; then one more frame at the same settings
+    decides (rows that change between the two frames, as in `charging_guard`).
+
+    Practice cone-angle re-test: after the switch to low vacuum the streaks stayed (19 to 29 % of the
+    rows) and v2.2 reported "ready" on frames of pure streaks."""
+    rows = streak_fraction(img)
+    out: dict[str, Any] = {"line_rows": rows, "streaks": 0.0, "streaky": False}
+    if rows <= screen:
+        return out
+    if charging is None:
+        charging = _req(live, live.session.readouts).get("charging")
+    if charging is False:
+        return out
+    streaks = streak_fraction(img, live.acquire()[0])
+    out.update(streaks=streaks, streaky=bool(streaks > limit), frames=1)
+    return out
+
+
+def apply_remedy(live, remedy: str = "coat", lowvac_detector: str | None = "lvd",
+                 log: PrepLog | None = None) -> str:
+    """Coat (vent, Au, pump, beam on); if coating is locked (`remedy="lowvac"`) or refused, low vacuum.
+    Returns 'coated', 'low_vacuum' or 'failed'. Ends with an exposure correction."""
+    log = log or PrepLog()
+    if remedy == "coat":
+        try:
+            log.add(step="coat", **coat(live))
+            expose(live, log=log)
+            return "coated"
+        except Exception as exc:
+            log.add(step="coat", error=f"{type(exc).__name__}: {exc}")
+            # An error is not a refusal: the coat may have gone through (sandbox pic: 503 after the
+            # coat, then low vacuum on a coated specimen and a hold). Finish the cycle in that case.
+            try:
+                coated = _req(live, live.session.readouts).get("coat") not in (None, "none")
+                log.add(step="restore_column", coated=coated, **restore_column(live))
+            except Exception as exc3:
+                log.add(step="restore_column", error=f"{type(exc3).__name__}: {exc3}")
+                return "failed"
+            if coated:
+                expose(live, log=log)
+                return "coated"
+            # refused: the next remedy in the team's order is low vacuum
+    try:
+        log.add(step="low_vacuum", **low_vacuum(live, detector=lowvac_detector))
+    except Exception as exc2:
+        log.add(step="low_vacuum", error=f"{type(exc2).__name__}: {exc2}")
+        return "failed"
+    expose(live, log=log)
+    return "low_vacuum"
+
+
 def charging_guard(live, *, sat_limit: float = 0.20, drift_limit_px: float | None = None, remedy: str = "coat",
                    lowvac_detector: str | None = "lvd", streak_screen: float | None = 0.10,
                    streak_limit: float = 0.06, log: PrepLog | None = None) -> str:
@@ -231,7 +301,7 @@ def charging_guard(live, *, sat_limit: float = 0.20, drift_limit_px: float | Non
     soimems 0 to 0.09, cpu 0.12 (charging), clean frames 0.00. `streak_screen=None` turns this off.
     """
     log = log or PrepLog()
-    rd = live.session.readouts()
+    rd = _req(live, live.session.readouts)
     if rd.get("coat") not in (None, "none"):
         log.add(step="charging_guard", decision="already coated")
         return "not_needed"
@@ -256,20 +326,13 @@ def charging_guard(live, *, sat_limit: float = 0.20, drift_limit_px: float | Non
             drift_px=drift, line_rows=rows, streaks=streaks, spoiled=bool(spoiled))
     if not spoiled:
         return "not_needed"
-    if remedy == "coat":
-        try:
-            log.add(step="coat", **coat(live))
-            expose(live, log=log)
-            return "coated"
-        except Exception as exc:  # refused: the next remedy in the team's order is low vacuum
-            log.add(step="coat", error=f"{type(exc).__name__}: {exc}")
-    try:
-        log.add(step="low_vacuum", **low_vacuum(live, detector=lowvac_detector))
-    except Exception as exc2:
-        log.add(step="low_vacuum", error=f"{type(exc2).__name__}: {exc2}")
-        return "failed"
-    expose(live, log=log)
-    return "low_vacuum"
+    out = apply_remedy(live, remedy, lowvac_detector, log=log)
+    if streaks > streak_limit and out != "failed":
+        # v2.2.1: did the remedy stop the streaks? (practice cone-angle: low vacuum did not)
+        img2, _ = live.acquire()
+        after = streak_fraction(img2, live.acquire()[0])
+        log.add(step="remedy_check", remedy=out, streaks_after=after, worked=bool(after <= streak_limit))
+    return out
 
 
 def _shift_px(a: np.ndarray, b: np.ndarray) -> tuple[float, float]:

@@ -38,10 +38,15 @@ def load(path: Path) -> np.ndarray:
 
 
 def show(ax, img: np.ndarray, title: str, note: str = "") -> None:
-    ax.imshow(img, cmap="gray", vmin=np.percentile(img, 1), vmax=np.percentile(img, 99), interpolation="nearest")
+    lo, hi = np.percentile(img, 1), np.percentile(img, 99)
+    if hi - lo < 1e-3 * max(abs(hi), 1.0):  # uniform (saturated) frame: absolute scale, white stays white
+        lo, hi = 0.0, (65535.0 if img.max() > 255 else 255.0)
+    ax.imshow(img, cmap="gray", vmin=lo, vmax=hi, interpolation="nearest")
     ax.set_title(title, loc="left")
-    if note:
-        ax.text(0.01, -0.02, note, transform=ax.transAxes, va="top", ha="left", fontsize=8, color=TEXT2)
+    if note:  # wrapped, so a long note does not make tight_layout shrink every panel
+        import textwrap
+        ax.text(0.01, -0.02, "\n".join(textwrap.wrap(note, 34)), transform=ax.transAxes, va="top", ha="left",
+                fontsize=8, color=TEXT2)
     ax.set_xticks([])
     ax.set_yticks([])
 
@@ -282,6 +287,107 @@ def fig_streak_timeline() -> None:
     save(fig, "fig9_streak_timeline.png")
 
 
+def _status(a: dict | None) -> str:
+    if not a:
+        return "not run"
+    moved = a.get("moved_um") or [0, 0]
+    far = float(np.hypot(*moved))
+    return f"{a.get('status')}, {a.get('frames')} frames" + (f", moved {far:.0f} um" if far > 1 else "")
+
+
+def fig_batch(tag: str = "batch") -> None:
+    """Practice batch: per problem, row 1 the reconnaissance (start, gun, looks at the start position and the
+    stage centre), row 2 the v2.2.1 alignments: the last frame on the aligned field next to the frame back at
+    the start field (on a tilted stage the focus does not carry back)."""
+    for d in sorted(P.glob(f"try-hunt-*/column_{tag}")):
+        f = d / "result.json"
+        if not f.exists():
+            continue
+        r = json.loads(f.read_text(encoding="utf-8"))
+        short = r["challenge"].replace("try-hunt-", "")
+        t0 = (r.get("before") or {}).get("gunTransmission")
+
+        def pick(name):
+            q = d / name
+            return q.with_suffix(".npy") if q.with_suffix(".npy").exists() else q
+
+        row1 = [("start.png", "start", f"T {t0:.3f}, frames are noise" if isinstance(t0, float) else ""),
+                ("after_gun.png", "after align_gun", f"T {r.get('gun_T') or 0:.3f}"),
+                ("look_start_100x.png", "start position, 100x", ""),
+                ("look_start_1000x.png", "start position, 1000x", ""),
+                ("look_centre_100x.png", "stage centre, 100x", ""),
+                ("look_centre_1000x.png", "stage centre, 1000x", "")]
+        row1 = [(pick(n), t, note) for n, t, note in row1 if (d / n).exists()]
+        row2 = []
+        for mag, final in ((2000, "after_2000x.png"), (10000, "final_10000x.png")):
+            frames = sorted((d / f"frames_{mag}x").glob("*.png"))
+            a = r.get(f"align_{mag}")
+            if len(frames) >= 2:
+                row2.append((frames[-2], f"{mag:,}x: last frame on the field", _status(a)))
+            if (d / final).exists():
+                row2.append((pick(final), f"{mag:,}x: back at the start field", ""))
+        if not row1 and not row2:
+            continue
+        ncol = max(len(row1), len(row2), 1)
+        fig, ax = plt.subplots(2, ncol, figsize=(2.45 * ncol, 5.6))
+        for k, items in enumerate((row1, row2)):
+            for c in range(ncol):
+                if c < len(items):
+                    path, title, note = items[c]
+                    show(ax[k, c], load(path), title, note)
+                else:
+                    ax[k, c].axis("off")
+        brief = " ".join((r.get("brief") or "").split())
+        fig.suptitle(f"{short} ({r.get('specimen')}): {brief[:150]}{'...' if len(brief) > 150 else ''}",
+                     x=0.01, ha="left", fontweight="bold")
+        fig.tight_layout()
+        save(fig, f"batch_{short}.png")
+
+
+def fig_exposure_after_coat(tag: str = "batch") -> None:
+    """Problem 13: per frame of the 2000x pass, the signal (median, saturated fraction) and the brightness
+    setting; the coat and the coarse-magnification frames marked."""
+    cases = [("gap-particle", "gap-particle"), ("patch-unetched", "patch-unetched")]
+    fig, ax = plt.subplots(2, 2, figsize=(12, 5.6), sharex="col", gridspec_kw={"height_ratios": [1.3, 1]})
+    for c, (short, label) in enumerate(cases):
+        fm = json.loads((P / f"try-hunt-{short}" / f"column_{tag}" / "frames_2000x" / "frames.json").read_text())
+        i = np.array([f["i"] for f in fm])
+        med = np.array([f["median"] for f in fm])
+        white = np.array([f["white"] for f in fm])
+        bright = np.array([f["set"].get("brightness", np.nan) for f in fm], dtype=float)
+        mag = np.array([f["set"].get("mag", 2000.0) for f in fm], dtype=float)
+        coat = next((f["i"] for f in fm if f["set"].get("coat")), None)
+        for a in ax[:, c]:
+            for k, m in zip(i, mag):  # coarse / survey frames shaded
+                if m < 2000:
+                    a.axvspan(k - 0.5, k + 0.5, color=GRID, lw=0)
+            if coat:
+                a.axvline(coat - 0.5, color=TEXT2, lw=1, ls="--")
+            a.grid(axis="y", color=GRID, lw=0.8)
+            a.set_axisbelow(True)
+            for side in ("top", "right"):
+                a.spines[side].set_visible(False)
+        a = ax[0, c]
+        a.plot(i, med, color=BLUE, lw=2, marker="o", ms=4, label="median signal")
+        a.plot(i, white, color=ORANGE, lw=2, marker="s", ms=4, label="saturated fraction")
+        a.set_ylim(-0.03, 1.05)
+        a.set_title(f"{label}: v2.2.1 at 2000x, every frame", loc="left")
+        if coat:
+            a.text(coat - 0.3, 1.02, "coat", color=TEXT2, fontsize=8, va="top")
+        a = ax[1, c]
+        a.plot(i, bright, color=BLUE, lw=2, drawstyle="steps-mid")
+        a.set_ylim(-5, 55)
+        a.set_xlabel("frame (shaded: 400x / 200x frames)")
+    ax[0, 0].set_ylabel("fraction of full scale")
+    ax[1, 0].set_ylabel("brightness setting")
+    h, l = ax[0, 0].get_legend_handles_labels()
+    fig.legend(h, l, loc="upper right", frameon=False, ncol=2)
+    fig.suptitle("After a coat the signal keeps rising, and nothing re-checks the exposure during a search: frames saturate",
+                 x=0.01, ha="left", fontweight="bold")
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
+    save(fig, "fig10_exposure_after_coat.png")
+
+
 if __name__ == "__main__":
     fig_gun_start()
     fig_gun_model()
@@ -292,3 +398,5 @@ if __name__ == "__main__":
     fig_cone_angle()
     fig_retest()
     fig_streak_timeline()
+    fig_batch()
+    fig_exposure_after_coat()

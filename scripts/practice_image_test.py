@@ -44,6 +44,8 @@ def png(img: np.ndarray, path: Path) -> None:
     import matplotlib.pyplot as plt
     a = img.astype(float)
     lo, hi = np.percentile(a, (0.5, 99.5))
+    if hi - lo < 64:  # (nearly) uniform, e.g. a saturated frame: absolute scale, so white stays white
+        lo, hi = 0.0, 65535.0
     plt.imsave(path, np.clip((a - lo) / max(hi - lo, 1.0), 0, 1), cmap="gray", vmin=0, vmax=1)
 
 

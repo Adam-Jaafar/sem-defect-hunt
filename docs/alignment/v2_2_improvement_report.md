@@ -8,6 +8,8 @@ v2.1 behaviour unchanged when the hook is not set)
 
 **Previous version:** v2.1 `CoarseToFineCalibrator` ([v2.1 report](v2_1_improvement_report.md))
 
+**Next version:** v2.2.1 ([v2.2.1 report](v2_2_1_improvement_report.md)): the same class with a streak gate and a remedy retry on by default.
+
 **Reference:** provider baseline `ColumnCalibrator.align_column`
 
 **Owner:** Mengkun Tian (SEM image optimization). **Date:** 16 Dec 2026.

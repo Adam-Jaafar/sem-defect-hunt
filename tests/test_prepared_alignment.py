@@ -469,3 +469,175 @@ class GunTest(unittest.TestCase):
         self.assertTrue(out["skipped"])
         self.assertEqual(g.writes, 0)
 
+
+
+class StreakySession(StageSession):
+    """StageSession whose frames carry random charging streaks (rows that change every frame), as on
+    the practice cone-angle start position, which low vacuum did not cure."""
+
+    def __init__(self, *a, streaks=True, **kw):
+        super().__init__(*a, **kw)
+        self.streaks, self.rng = streaks, np.random.default_rng(11)
+
+    def readouts(self):
+        return {**super().readouts(), "charging": True}
+
+    def acquire(self):
+        img, ro = super().acquire()
+        if self.streaks:
+            img = img.astype(float)
+            rows = self.rng.choice(img.shape[0], int(0.2 * img.shape[0]), replace=False)
+            img[rows, img.shape[1] // 6:] += 0.12 * 65535
+            img = np.clip(img, 0, 65535).astype(np.uint16)
+        return img, ro
+
+
+class ChargingChamber(StageSession):
+    """Uncoated and charging: featureless frames that the guard does not flag (not clipped, no streaks;
+    sandbox insect from 1.4 to 1.9 mm) until the specimen is coated (vent, coat, pump, beam on), then a
+    normal field."""
+
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw)
+        self.t, self.vac, self.coat, self.beam, self.pending = 0.0, "vac", "none", True, None
+        self.flat_rng = np.random.default_rng(2)
+
+    def acquire(self):
+        img, ro = super().acquire()
+        if self.coat == "none":
+            img = np.clip(self.flat_rng.normal(0.5, 0.02, img.shape) * 65535, 0, 65535).astype(np.uint16)
+        return img, ro
+
+    def readouts(self):
+        return {**super().readouts(), "t": self.t, "vacuum": self.vac, "coat": self.coat, "beam": self.beam,
+                "charging": self.coat == "none", "lowVac": False}
+
+    def act(self, name):
+        if name == "vent":
+            self.pending, self.beam = ("vented", self.t + 3.0), False
+        elif name == "pump":
+            self.pending = ("vac", self.t + 7.0)
+        elif name == "beamOn":
+            self.beam = self.vac == "vac"
+
+    def set(self, **c):
+        if "coat" in c:
+            self.coat = c.pop("coat")
+        super().set(**c)
+
+    def wait(self, s):
+        self.t += s
+        if self.pending and self.t >= self.pending[1] - 1e-9:
+            self.vac, self.pending = self.pending[0], None
+        return {"readouts": self.readouts()}
+
+
+
+class Busy(Exception):
+    """Like semtwin.TwinError for HTTP 503 (LiveAlignmentSession._call retries on `status`)."""
+    status, retry_after = 503, 0.0
+
+
+class BusyChamber(ChargingChamber):
+    """ChargingChamber whose chamber actions can fail (`fail`: action -> errors raised in order), whose
+    coat can be locked, and which models low vacuum (sandbox pic t1: a 503 after the coat)."""
+
+    def __init__(self, *a, fail=None, locked=False, **kw):
+        super().__init__(*a, **kw)
+        self.fail = {k: list(v) for k, v in (fail or {}).items()}
+        self.locked, self.low = locked, False
+
+    def act(self, name):
+        if self.fail.get(name):
+            raise self.fail[name].pop(0)
+        super().act(name)
+
+    def set(self, **c):
+        if "coat" in c and self.locked:
+            raise ValueError("Instrument refused {'coat': 'locked'}")
+        if "lowVac" in c:
+            self.low = bool(c.pop("lowVac"))
+            c.pop("pres", None)
+            c.pop("detector", None)
+        super().set(**c)
+
+    def readouts(self):
+        return {**super().readouts(), "lowVac": self.low, "pressure": 60.0 if self.low else 0.0}
+
+
+class RetryingBusyChamber(BusyChamber):
+    """With LiveAlignmentSession's retry on 503."""
+
+    def _call(self, fn, *a, **kw):
+        for attempt in range(4):
+            try:
+                return fn(*a, **kw)
+            except Busy:
+                if attempt == 3:
+                    raise
+
+
+class RemedyErrorTest(unittest.TestCase):
+    """v2.2.1: an error during the coat is not a refusal."""
+
+    def remedy(self, ch):
+        from sem_defect_hunt.specimen_prep import PrepLog, apply_remedy
+        log = PrepLog()
+        out = apply_remedy(ch, log=log)
+        return out, [p.get("step") for p in log.steps], log.steps
+
+    def test_busy_chamber_action_is_retried(self):
+        ch = RetryingBusyChamber(TRUE_FOCUS, stig=(0.0, 0.0), mag=2000, fail={"pump": [Busy("503: server busy")]})
+        out, steps, log = self.remedy(ch)
+        self.assertEqual(out, "coated")
+        self.assertFalse(any("error" in p for p in log))
+        self.assertEqual((ch.coat, ch.vac, ch.beam, ch.low), ("au", "vac", True, False))
+
+    def test_error_after_the_coat_finishes_the_cycle(self):
+        ch = BusyChamber(TRUE_FOCUS, stig=(0.0, 0.0), mag=2000, fail={"pump": [Busy("503: server busy")]})
+        out, steps, log = self.remedy(ch)
+        self.assertEqual(out, "coated")
+        self.assertIn("restore_column", steps)
+        self.assertNotIn("low_vacuum", steps)
+        self.assertEqual((ch.coat, ch.vac, ch.beam, ch.low), ("au", "vac", True, False))
+
+    def test_refused_coat_falls_back_to_low_vacuum(self):
+        ch = BusyChamber(TRUE_FOCUS, stig=(0.0, 0.0), mag=2000, locked=True)
+        out, steps, log = self.remedy(ch)
+        self.assertEqual(out, "low_vacuum")
+        self.assertEqual((ch.coat, ch.vac, ch.beam, ch.low), ("none", "vac", True, True))
+
+class StreakGateTest(unittest.TestCase):
+    """v2.2.1: no "ready" on streak frames; remedy and a second pass when the first pass fails on an
+    uncoated, charging specimen."""
+
+    def test_streak_frames_are_not_ready(self):
+        s = StreakySession(TRUE_FOCUS + 60e-6, stig=(0.0, 0.0), mag=2000)
+        r = PreparedCalibrator(coat="never", find_patch=False, lfa_model=SYNTH)
+        r.align_column(s)
+        self.assertEqual(r.last_result.status, "hold_charging_streaks")
+        self.assertTrue(any(p.get("step") == "streak_gate" and p["streaky"] for p in r.last_result.prep))
+
+    def test_clean_frames_cost_no_extra_frame(self):
+        s = StreakySession(TRUE_FOCUS + 60e-6, stig=(0.0, 0.0), mag=2000, streaks=False)
+        r = PreparedCalibrator(coat="never", find_patch=False, lfa_model=SYNTH)
+        r.align_column(s)
+        self.assertEqual(r.last_result.status, "ready")
+        self.assertFalse(any(p.get("step") == "streak_gate" for p in r.last_result.prep))
+
+    def test_remedy_retry_after_a_failed_first_pass(self):
+        s = ChargingChamber(TRUE_FOCUS + 120e-6, stig=(0.0, 0.0), mag=2000)
+        r = PreparedCalibrator(find_patch=False, lfa_model=SYNTH)
+        out = r.align_column(s)
+        steps = [p.get("step") for p in r.last_result.prep]
+        self.assertIn("remedy_retry", steps)
+        self.assertEqual(s.coat, "au")
+        self.assertEqual(r.last_result.status, "ready")
+        self.assertLess(abs(out.focus_m - TRUE_FOCUS), 20e-6)
+
+    def test_retry_can_be_switched_off(self):
+        s = ChargingChamber(TRUE_FOCUS + 120e-6, stig=(0.0, 0.0), mag=2000)
+        r = PreparedCalibrator(find_patch=False, lfa_model=SYNTH, retry_remedy=False)
+        r.align_column(s)
+        self.assertEqual(s.coat, "none")
+        self.assertNotIn("remedy_retry", [p.get("step") for p in r.last_result.prep])
