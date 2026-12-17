@@ -11,6 +11,8 @@ Column alignment: brightness/contrast, autofocus and astigmatism correction. Thi
 | v2.1 `CoarseToFineCalibrator` / `adaptive_align` (live-sandbox version) | [coarse_to_fine_alignment.py](../../src/sem_defect_hunt/coarse_to_fine_alignment.py), [live_adapter.py](../../src/sem_defect_hunt/live_adapter.py) | [v2_1_improvement_report.md](v2_1_improvement_report.md) |
 | v2.2 `PreparedCalibrator` (charging guard, isotropic patch, line-focus astigmatism) | [prepared_alignment.py](../../src/sem_defect_hunt/prepared_alignment.py), [specimen_prep.py](../../src/sem_defect_hunt/specimen_prep.py) | [v2_2_improvement_report.md](v2_2_improvement_report.md) |
 | Live sandbox validation and specimen atlas | [report/alignment/sandbox/](../../report/alignment/sandbox/) | [report/alignment/sandbox/README.md](../../report/alignment/sandbox/README.md) |
+| Practice runs (v2.2 on practice problems 1–9) | [report/practice/](../../report/practice/) | [report/practice/README.md](../../report/practice/README.md) |
+| Handover: policy, problems, failures, recommendations | [report/handover/](../../report/handover/) | [report/handover/README.md](../../report/handover/README.md) |
 | Simulator capabilities (UI and API) | [report/simulator/](../../report/simulator/) | [report/simulator/README.md](../../report/simulator/README.md) |
 
 ## Headline result
@@ -27,7 +29,9 @@ v2 does not win every start and has known failure modes outside the benchmark ra
 
 ## Live sandbox result
 
-The offline ranking did not carry over to the live sandbox. There, v1 and v2 held at once on every 10,000x far start (the defocused first frame looked featureless). v2.1 was built from the live measurements and is the first of our controllers that aligns from far starts. On cpu at 10,000x it ended within 20 µm in 4 of 6 runs; the provider managed 2 of 6 from the same starts. It is not uniformly better: on mems it ties on focus, and from near starts it is worse on stigmators. See the [sandbox report](../../report/alignment/sandbox/README.md). Nothing has been run on practice or scored challenges.
+The offline ranking did not carry over to the live sandbox. There, v1 and v2 held at once on every 10,000x far start (the defocused first frame looked featureless). v2.1 was built from the live measurements and is the first of our controllers that aligns from far starts. On cpu at 10,000x it ended within 20 µm in 4 of 6 runs; the provider managed 2 of 6 from the same starts. It is not uniformly better: on mems it ties on focus, and from near starts it is worse on stigmators. See the [sandbox report](../../report/alignment/sandbox/README.md).
+
+v2.2 (`PreparedCalibrator`) succeeded in 19 of 21 clean far starts at 10,000x in the live sandbox, against 7 of 21 for the provider. It was then tested on the three practice problems that could be started, with no answer submitted ([practice report](../../report/practice/README.md)). Nothing has been run on scored challenges. Summary for decision-making: [handover report](../../report/handover/README.md).
 
 ## Use with the agent
 

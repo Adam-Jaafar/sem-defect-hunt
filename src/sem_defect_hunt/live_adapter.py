@@ -27,11 +27,20 @@ from typing import Any, Callable
 
 import numpy as np
 
+try:  # semtwin talks HTTP through httpx; transport errors (timeouts, resets) are retried
+    from httpx import TransportError as _TransportError
+except ImportError:  # pragma: no cover - offline use without httpx
+    class _TransportError(Exception):
+        pass
+
 from .image_control import Frame, Settings
 
 _TO_SERVER = {"focus_m": "focus", "brightness": "brightness", "contrast": "contrast",
               "stig_x": "stigX", "stig_y": "stigY"}
-_SCAN_KEYS = {"res", "dwell", "mag", "hv", "spot", "detector", "fastMove", "reduced", "rsize"}
+_SCAN_KEYS = {"res", "dwell", "mag", "hv", "spot", "detector", "fastMove", "reduced", "rsize",
+              # Stage moves too: practice run, the frame right after a 280 um move back to the start
+              # field mixed rows from both fields (settle_frames = 0).
+              "stageX", "stageY", "stageZ", "rot", "tilt"}
 
 
 def native_frame(image: np.ndarray, res: str) -> np.ndarray:
@@ -62,12 +71,16 @@ class LiveAlignmentSession:
     Args:
         session: A semtwin session with set/get/wait/image/readouts.
         settle_frames: Extra frame times to wait after a write before the counted frame.
-        scan_settle_frames: Minimum extra frame times after a scan change (mag, res, dwell, ...).
+        scan_settle_frames: Minimum extra frame times after a scan change (mag, res, dwell, ...) or a
+            stage move.
             Sandbox: with no extra wait, the first frame after a magnification change mixed
             old and new scans (median off by ~10 %, sharpness inflated by up to ~75 % when the
             exposure changed at the same time); one extra frame time removed it.
         margin_s: Extra instrument time added to every acquire.
-        retries: Retries on HTTP 429/503, honouring Retry-After.
+        retries: Retries on HTTP 429/503 (honouring Retry-After) and on transport errors
+            such as read timeouts (practice run: one `wait` got no reply within the client's
+            120 s timeout while the server was busy). Retrying is safe because every request
+            the controllers send is idempotent: absolute control values, read-outs and waits.
     """
 
     session: Any
@@ -88,6 +101,10 @@ class LiveAlignmentSession:
             try:
                 self.cost.requests += 1
                 return fn(*args, **kwargs)
+            except _TransportError:
+                if attempt == self.retries:
+                    raise
+                time.sleep(2.0 * (attempt + 1))
             except Exception as exc:  # semtwin.TwinError carries status / retry_after
                 status = getattr(exc, "status", None)
                 if status not in (429, 503) or attempt == self.retries:

@@ -28,6 +28,7 @@ import numpy as np
 from scipy import ndimage as ndi
 
 from .image_control import Settings, _expose, quality
+from .kinematics import pixel_to_stage_delta
 
 STAGE_LIMIT_M = 600e-6
 COAT_MATERIAL = "au"
@@ -45,6 +46,63 @@ def _settings(live) -> Settings:
     c = live.get()
     return Settings(focus_m=float(c["focus"]), brightness=float(c["brightness"]), contrast=float(c["contrast"]),
                     stig_x=float(c["stigX"]), stig_y=float(c["stigY"]))
+
+
+GUN_KEYS = ("gtX", "gtY", "gsX", "gsY")
+
+
+def align_gun(live, *, min_transmission: float = 0.95, step: float = 0.3, log: PrepLog | None = None) -> dict:
+    """Source tilt / shift alignment on the `gunTransmission` read-out: no images, about 12 writes.
+
+    The practice runs start with the gun misaligned (`autoSource` locked): on try-hunt-track-short the
+    transmission was 0.036 and the probe current 1.2 pA at spot 7, and every frame was noise. Measured
+    there, the transmission is exactly Gaussian and separable, T = exp(-sum k (x - x*)^2) over gtX,
+    gtY (k = 16.7) and gsX, gsY (k = 10): 0.1 off the optimum gives 0.846 and 0.905. So for each axis
+    the vertex of the parabola in log T through three settings is that axis's optimum, whatever the
+    other axes and k are: one round of 3 writes per axis. 0.036 -> 1.000, current 1.2 -> 32.7 pA. Skipped (one read-out, no
+    write) when T is already >= `min_transmission` (sandbox sessions: 1.0).
+    """
+    call = getattr(live, "_call", lambda fn: fn())  # LiveAlignmentSession retries busy / timed-out requests
+
+    def transmission() -> float:
+        return float(call(live.session.readouts).get("gunTransmission", 1.0))
+
+    t = transmission()
+    out = {"step": "align_gun", "T0": t, "writes": 0}
+    if t >= min_transmission:
+        out.update(skipped=True, T=t)
+        if log is not None:
+            log.add(**out)
+        return out
+    c = live.get()
+    for key in GUN_KEYS:
+        x0 = float(c[key])
+        pts = {x0: t}
+        for x in (x0 - step, x0 + step):
+            x = float(np.clip(x, -1.0, 1.0))
+            if x not in pts:
+                live.set(**{key: x})
+                out["writes"] += 1
+                pts[x] = transmission()
+        if len(pts) == 3 and min(pts.values()) > 0:
+            (a, ya), (b, yb), (cc, yc) = sorted((x, np.log(y)) for x, y in pts.items())
+            den = (b - a) * (yb - yc) - (b - cc) * (yb - ya)
+            if den < 0 or den > 0:
+                v = float(np.clip(b - 0.5 * ((b - a) ** 2 * (yb - yc) - (b - cc) ** 2 * (yb - ya)) / den, -1, 1))
+                if all(abs(v - x) > 1e-6 for x in pts):
+                    live.set(**{key: v})
+                    out["writes"] += 1
+                    pts[v] = transmission()
+        best = max(pts, key=pts.get)
+        if best != next(iter(reversed(pts))):  # the instrument is not at the best setting yet
+            live.set(**{key: best})
+            out["writes"] += 1
+        t = pts[best]
+        out[key] = best
+    out["T"] = t
+    if log is not None:
+        log.add(**out)
+    return out
 
 
 def expose(live, max_steps: int = 4, log: PrepLog | None = None) -> tuple[np.ndarray, Any]:
@@ -113,12 +171,48 @@ def low_vacuum(live, pres_pa: float = 60.0, detector: str | None = "lvd") -> dic
     if detector:
         controls["detector"] = detector
     live.set(**controls)
-    t = _wait_until(live, lambda r: bool(r.get("lowVac", True)), 60.0, step_s=0.5)
+    # Wait for the pressure, not only the flag: practice cone-angle, frames right after the switch
+    # still showed charging streaks; the chamber reads `pressure` (60.0 Pa once settled).
+    t = _wait_until(live, lambda r: bool(r.get("lowVac", True))
+                    and float(r.get("pressure", pres_pa)) >= 0.9 * pres_pa, 60.0, step_s=0.5)
     return {"pres_pa": pres_pa, "detector": detector, "settle_s": t}
 
 
+def streak_rows(img: np.ndarray, k: float = 6.0, min_step: float = 0.04) -> np.ndarray:
+    """Rows that stand out as bright lines: per-row 75th percentile of the frame scaled to its 1-99 %
+    range, minus a 9-row running median; a flagged row exceeds it by k robust sigmas and `min_step`."""
+    a = np.asarray(img, dtype=float)
+    if a.ndim != 2 or a.shape[0] < 16:
+        return np.zeros(a.shape[:1], dtype=bool)
+    lo, hi = np.percentile(a, [1, 99])
+    a = (a - lo) / max(hi - lo, 1e-9)
+    r = np.percentile(a, 75, axis=1)
+    d = r - ndi.median_filter(r, size=9, mode="nearest")
+    mad = float(np.median(np.abs(d - np.median(d)))) + 1e-6
+    return (d > k * 1.4826 * mad) & (d > min_step)
+
+
+def streak_fraction(img: np.ndarray, img2: np.ndarray | None = None) -> float:
+    """Fraction of rows that are charging streaks (practice runs: line streaks on asic, soimems and
+    metalens that the clipped-pixel test misses).
+
+    One frame: the fraction of bright-line rows. Periodic horizontal structure also counts (sandbox
+    mems at 500x: 0.11 in both frames of a pair). With a second frame at the same settings, only rows
+    that change between the frames count (half the symmetric difference), so structure drops out and
+    the random streaks of charging remain.
+    """
+    m1 = streak_rows(img)
+    if img2 is None:
+        return float(np.mean(m1)) if m1.size else 0.0
+    m2 = streak_rows(img2)
+    if m1.shape != m2.shape or not m1.size:
+        return 0.0
+    return float(np.mean(m1 ^ m2)) / 2.0
+
+
 def charging_guard(live, *, sat_limit: float = 0.20, drift_limit_px: float | None = None, remedy: str = "coat",
-                   lowvac_detector: str | None = "lvd", log: PrepLog | None = None) -> str:
+                   lowvac_detector: str | None = "lvd", streak_screen: float | None = 0.10,
+                   streak_limit: float = 0.06, log: PrepLog | None = None) -> str:
     """Coat when charging spoils the image. Returns 'not_needed', 'coated', 'low_vacuum' or 'failed'.
 
     Spoiled = more than `sat_limit` of the field clipped white (or black) even after exposure
@@ -128,11 +222,21 @@ def charging_guard(live, *, sat_limit: float = 0.20, drift_limit_px: float | Non
     drift between them was 0.4 px even on charging cpu, so it does not decide anything.
     `remedy="lowvac"` skips the coat (coating locked, e.g. the cone-angle task); a refused coat
     also falls back to low vacuum. Beam voltage and spot are never changed here.
+
+    Charging streaks also spoil a frame (practice cone-angle, metalens: line streaks over the whole
+    frame, 0 % clipped, and the focus search ran to the end of its range). When more than
+    `streak_screen` of the rows are bright lines, a second frame decides: rows that change between
+    the two frames are streaks, fixed rows are structure (sandbox mems at 500x: 0.11 in one frame, 0.00
+    across two). Spoiled above `streak_limit`. Measured across two frames: metalens 0.07 to 0.17,
+    soimems 0 to 0.09, cpu 0.12 (charging), clean frames 0.00. `streak_screen=None` turns this off.
     """
     log = log or PrepLog()
     rd = live.session.readouts()
     if rd.get("coat") not in (None, "none"):
         log.add(step="charging_guard", decision="already coated")
+        return "not_needed"
+    if rd.get("lowVac") is True:
+        log.add(step="charging_guard", decision="already in low vacuum")
         return "not_needed"
     img, _ = live.acquire()
     q = quality(img)
@@ -141,10 +245,15 @@ def charging_guard(live, *, sat_limit: float = 0.20, drift_limit_px: float | Non
     drift = (0.0, 0.0)
     if drift_limit_px is not None:
         drift = _shift_px(img, live.acquire()[0])
-    spoiled = max(q.high_clip, q.low_clip) > sat_limit or (drift_limit_px is not None
-                                                           and np.hypot(*drift) > drift_limit_px)
+    rows = streak_fraction(img)
+    streaks = 0.0
+    if streak_screen is not None and rows > streak_screen and rd.get("charging") is not False:
+        streaks = streak_fraction(img, live.acquire()[0])
+    spoiled = (max(q.high_clip, q.low_clip) > sat_limit
+               or (drift_limit_px is not None and np.hypot(*drift) > drift_limit_px)
+               or streaks > streak_limit)
     log.add(step="charging_guard", charging=rd.get("charging"), high_clip=q.high_clip, low_clip=q.low_clip,
-            drift_px=drift, spoiled=bool(spoiled))
+            drift_px=drift, line_rows=rows, streaks=streaks, spoiled=bool(spoiled))
     if not spoiled:
         return "not_needed"
     if remedy == "coat":
@@ -170,6 +279,63 @@ def _shift_px(a: np.ndarray, b: np.ndarray) -> tuple[float, float]:
     c = np.fft.fftshift(np.abs(np.fft.ifft2(r / np.maximum(np.abs(r), 1e-12))))
     ky, kx = np.unravel_index(int(np.argmax(c)), c.shape)
     return float(-(kx - c.shape[1] // 2)), float(-(ky - c.shape[0] // 2))
+
+
+def align_aperture(live, *, wobble_m: float, step: float = 0.1, min_shift_px: float = 1.5, max_steps: int = 2,
+                   log: PrepLog | None = None) -> dict:
+    """Objective-aperture alignment on the image shift of a focus wobble (8 to 10 frames).
+
+    A misaligned aperture makes the image move when the focus changes, so frames of a focus search show
+    different parts of the specimen. Practice cone-angle: between WD - 90 um and WD - 1 mm at 2000x a
+    different part of the field came into view, and the search ended at the window edge. Sandbox
+    metalens at 2000x, focus F* -+ 150 um: 5 px of shift at the start aperture, 24 px with apY + 0.1.
+
+    The shift s between the frames at F - wobble and F + wobble is linear in (apX, apY): s = s0 + J d.
+    Three wobbles (start, apX + step, apY + step) give J; the aperture moves by d = -J^-1 s, and each
+    move is kept only if the shift fell (at most `max_steps` moves, 2 frames each). Skipped when
+    |s0| < `min_shift_px` (one wobble, 2 frames).
+    The focus is restored at the end.
+    """
+    c = live.get()
+    f0, ax0, ay0 = float(c["focus"]), float(c.get("apX", 0.0)), float(c.get("apY", 0.0))
+    out: dict[str, Any] = {"step": "align_aperture", "apX0": ax0, "apY0": ay0, "frames": 0}
+
+    def wobble(ax: float, ay: float) -> np.ndarray:
+        live.set(apX=ax, apY=ay, focus=f0 - wobble_m)
+        a, _ = live.acquire()
+        live.set(focus=f0 + wobble_m)
+        b, _ = live.acquire()
+        out["frames"] += 2
+        return np.array(_shift_px(a, b))
+
+    s0 = wobble(ax0, ay0)
+    out["shift0_px"] = s0.tolist()
+    best = (float(np.hypot(*s0)), ax0, ay0)
+    if best[0] >= min_shift_px:
+        sx, sy = wobble(ax0 + step, ay0), wobble(ax0, ay0 + step)
+        jac = np.column_stack([(sx - s0) / step, (sy - s0) / step])
+        if abs(np.linalg.det(jac)) > 1e-6:
+            s_cur, ax_cur, ay_cur = s0, ax0, ay0
+            for k in range(max_steps):  # Newton steps with the same J (integer-pixel shifts limit one step)
+                d = -np.linalg.solve(jac, s_cur)
+                ax1, ay1 = float(np.clip(ax_cur + d[0], -1, 1)), float(np.clip(ay_cur + d[1], -1, 1))
+                s1 = wobble(ax1, ay1)
+                out[f"shift{k + 1}_px"] = s1.tolist()
+                if float(np.hypot(*s1)) >= best[0]:
+                    break
+                best = (float(np.hypot(*s1)), ax1, ay1)
+                s_cur, ax_cur, ay_cur = s1, ax1, ay1
+                if best[0] < min_shift_px:
+                    break
+        else:
+            out["error"] = "singular response"
+    else:
+        out["skipped"] = True
+    live.set(apX=best[1], apY=best[2], focus=f0)
+    out.update(apX=best[1], apY=best[2], shift_px=best[0])
+    if log is not None:
+        log.add(**out)
+    return out
 
 
 def _blocks(x: np.ndarray, block: int) -> np.ndarray:
@@ -214,8 +380,11 @@ def find_structure(live, *, survey_mag: float = 500.0, target_mag: float | None 
     stigmator optimum the same within 11 um and 0.003 over +-200 um of stage travel, so an
     alignment made on the chosen patch transfers back to the original field.
 
-    Stage kinematics (sandbox, README): a feature at pixel (u, v) of a W x H frame is centred by
-    stageX += -(u - W/2) * pixel and stageY += -(v - H/2) * pixel.
+    Stage kinematics: `kinematics.pixel_to_stage_delta` with the scan rotation plus the stage
+    rotation (srot + rot). Without rotation a feature at pixel (u, v) of a W x H frame is centred by
+    stageX += -(u - W/2) * pixel and stageY += -(v - H/2) * pixel (sandbox). The practice runs start
+    rotated (gap-particle: srot 0.45 + rot 4.89 rad), and the unrotated move went about 250 um
+    away from the chosen patch.
     """
     log = log or PrepLog()
     c0 = live.get()
@@ -231,7 +400,6 @@ def find_structure(live, *, survey_mag: float = 500.0, target_mag: float | None 
     score = tm / (1 + 0.5 * dist)  # prefer near blocks, about half the weight at the frame edge
     k = np.unravel_index(int(np.argmax(score)), tm.shape)
     best = float(tm[k])
-    pixel = 0.127 / survey_mag / img.shape[1]  # HFW = 127 mm / mag, over the frame width
     ic, jc = int(round(cy)), int(round(cx))
     move = {"dx_um": 0.0, "dy_um": 0.0, "centre_texture": centre, "best_texture": best,
             "patch_ratio": float(ratio[ic, jc])}
@@ -239,7 +407,9 @@ def find_structure(live, *, survey_mag: float = 500.0, target_mag: float | None 
         move["patch_ratio"] = float(ratio[k])
         block = img.shape[1] // tm.shape[1]
         u, v = (k[1] + 0.5) * block, (k[0] + 0.5) * block
-        dx, dy = -(u - img.shape[1] / 2) * pixel, -(v - img.shape[0] / 2) * pixel
+        rot = float(c0.get("srot", 0.0)) + float(c0.get("rot", 0.0))
+        dx, dy = pixel_to_stage_delta(u, v, survey_mag, srot_rad=rot, image_width=img.shape[1],
+                                      image_height=img.shape[0])
         sx = float(np.clip(float(c0["stageX"]) + dx, -STAGE_LIMIT_M, STAGE_LIMIT_M))
         sy = float(np.clip(float(c0["stageY"]) + dy, -STAGE_LIMIT_M, STAGE_LIMIT_M))
         live.set(stageX=sx, stageY=sy)

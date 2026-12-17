@@ -55,11 +55,11 @@ import numpy as np
 from scipy import ndimage as ndi
 
 from .alignment import AlignmentResult
-from .coarse_to_fine_alignment import _SESSION_KEYS, adaptive_align
+from .coarse_to_fine_alignment import _SESSION_KEYS, adaptive_align, curve_width_m
 from .image_control import Frame, Result, Settings
 from .kinematics import safe_wd_guard
 from .provider_baseline import sharpness_objective
-from .specimen_prep import PrepLog, charging_guard, find_structure
+from .specimen_prep import PrepLog, align_aperture, align_gun, charging_guard, find_structure
 
 K_UM_PER_UNIT = 150.0      # line-focus half distance per unit of stigmator error (cpu, 10,000x and 5000x)
 LINE_FOCUS_RATIO = 0.65    # direction ratio below this: blur along one direction
@@ -179,7 +179,7 @@ class V22Result:
 class PreparedCalibrator:
     """v2.2 alignment with the `align_column(session)` interface (session: LiveAlignmentSession).
 
-    Steps: charging guard -> v2.1 focus search -> line-focus walk (or probe and jump) if the focus
+    Steps: gun alignment (if the transmission is low; watched on every frame after that) -> charging guard -> v2.1 focus search -> line-focus walk (or probe and jump) if the focus
     sits on a line focus (`adaptive_align(before_stig=...)`) -> v2.1 stigmator stage (skipped below
     `stig_min_mag`); only after a hold or on a one-direction field: survey, isotropic patch, align
     again there -> back to the start position. Full record in `last_result`.
@@ -189,12 +189,22 @@ class PreparedCalibrator:
                  coat: str = "auto", remedy: str = "coat", find_patch: bool = True, survey_mag: float = 500.0,
                  stig_min_mag: float = STIG_MIN_MAG, line_focus: bool = True, return_to_start: bool = True,
                  use_wd_prior: bool = True, lfa_frames: int = 10, lfa_model: LfaModel = LfaModel(),
-                 lfa_method: str = "walk", **options: Any) -> None:
+                 lfa_method: str = "walk", gun: bool = True, gun_watch_t: float = 0.9, gun_watch_max: int = 3,
+                 focus_window_m: float | None = 1e-3, aperture: bool = False, aperture_max_mag: float = 5000.0,
+                 **options: Any) -> None:
         if coat not in ("auto", "never"):
             raise ValueError("coat must be 'auto' or 'never'")
         if lfa_method not in ("walk", "probe"):
             raise ValueError("lfa_method must be 'walk' or 'probe'")
-        self.lfa_method = lfa_method
+        self.lfa_method, self.gun = lfa_method, gun
+        self.gun_watch_t, self.gun_watch_max = gun_watch_t, gun_watch_max
+        # Focus searches stay within the stage WD +- focus_window_m. Practice cone-angle (metalens,
+        # charging streaks): the 400x coarse search ran to the lens limit (WD - 7.7 mm, later +29 mm).
+        # The sandbox best focus is WD - 90 um; a 28 deg tilt adds about +-130 um over a survey move.
+        self.focus_window_m = focus_window_m
+        # Objective-aperture alignment on a focus wobble (off by default until validated live): at or
+        # below `aperture_max_mag`, wobble 0.35 x the focus-curve width (about 140 um at 2000x).
+        self.aperture, self.aperture_max_mag = aperture, aperture_max_mag
         self.fast_res, self.fast_dwell_s, self.max_frames = fast_res, fast_dwell_s, max_frames
         if remedy not in ("coat", "lowvac"):
             raise ValueError("remedy must be 'coat' or 'lowvac' (coating locked, e.g. cone-angle)")
@@ -215,12 +225,24 @@ class PreparedCalibrator:
         mag = float(c0["mag"])
         sx0, sy0 = float(c0.get("stageX", 0.0)), float(c0.get("stageY", 0.0))
         live.set(res=self.fast_res, dwell=self.fast_dwell_s)
-        counter = {"frames": 0}
+        counter = {"frames": 0, "gun_realigned": 0}
         acquire = live.acquire
 
         def counted_acquire():
             counter["frames"] += 1
-            return acquire()
+            img, ro = acquire()
+            # Gun watchdog: the transmission comes with every frame's read-outs (no extra request).
+            # Practice run: the gun controls were rewritten during the alignment (T 1.000 -> 0.059,
+            # 32.7 -> 1.9 pA, frames of noise) by something other than our writes; re-align at once
+            # and take the frame again, at most `gun_watch_max` times per alignment.
+            t = ro.get("gunTransmission") if isinstance(ro, dict) else None
+            if (self.gun and t is not None and float(t) < self.gun_watch_t
+                    and counter["gun_realigned"] < self.gun_watch_max):
+                counter["gun_realigned"] += 1
+                prep.add(**align_gun(live), trigger=f"watchdog at frame {counter['frames']} (T {float(t):.3f})")
+                counter["frames"] += 1
+                img, ro = acquire()
+            return img, ro
 
         live.acquire = counted_acquire  # count the preparation frames too
         try:
@@ -232,10 +254,16 @@ class PreparedCalibrator:
              init_readouts: dict[str, Any] | None) -> AlignmentResult:
         res = V22Result("started", "skipped", prep.steps)
         self.last_result = res
+        # 0) Gun: the practice runs start with the source misaligned (transmission 0.036, noise only).
+        if self.gun:
+            align_gun(live, log=prep)
         # 1) Charging.
         if self.coat == "auto":
             charging_guard(live, remedy=self.remedy, log=prep)
         live.set(res=self.fast_res, dwell=self.fast_dwell_s)
+        # 1b) Aperture: a misaligned aperture moves the field with focus (practice cone-angle).
+        if self.aperture and mag <= self.aperture_max_mag:
+            align_aperture(live, wobble_m=0.35 * curve_width_m(mag), log=prep)
 
         state: dict[str, Any] = {"count": 0, "current": None, "mag": mag}
         store: list[tuple[float, Settings, np.ndarray]] = []
@@ -264,6 +292,10 @@ class PreparedCalibrator:
         stig_on = mag >= self.stig_min_mag
         opts = dict(mag=mag, set_mag=set_mag, max_frames=self.max_frames, **self.options,
                     **({} if stig_on else {"stig_frames": 0}))
+        if prior and self.focus_window_m:
+            opts.update(focus_min_m=max(0.00305, float(prior) - self.focus_window_m),
+                        focus_max_m=min(0.040, float(prior) + self.focus_window_m))
+            initial = replace(initial, focus_m=float(np.clip(initial.focus_m, opts["focus_min_m"], opts["focus_max_m"])))
 
         def align(start: Settings, focus_prior: float | None) -> Result:
             """2)-4) One v2.1 pass: focus search; at the target magnification, before the

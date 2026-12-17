@@ -130,6 +130,26 @@ class LiveAdapterTest(unittest.TestCase):
                 self.assertLess(abs(end["focus"] - truth), abs(start["focus"] - truth))
                 self.assertEqual(live.cost.frames, fake.calls.count("image"))
 
+    def test_transport_errors_are_retried(self):
+        import httpx
+        from unittest import mock
+
+        fake = FakeSession()
+        live = LiveAlignmentSession(fake)
+        wait = fake.wait
+        errors = [httpx.ReadTimeout("timed out")]
+
+        def flaky_wait(seconds):
+            if errors:
+                raise errors.pop()
+            return wait(seconds)
+
+        with mock.patch.object(fake, "wait", flaky_wait), mock.patch("time.sleep"):
+            img, _ = live.acquire()
+        self.assertEqual(img.shape, (192, 256))
+        with mock.patch.object(fake, "wait", side_effect=httpx.ConnectError("down")),                 mock.patch("time.sleep"), self.assertRaises(httpx.ConnectError):
+            live.acquire()
+
 
 if __name__ == "__main__":
     unittest.main()

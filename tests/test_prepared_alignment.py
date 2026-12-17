@@ -20,7 +20,14 @@ from sem_defect_hunt.prepared_alignment import (  # noqa: E402
     line_foci,
     stig_from_line_foci,
 )
-from sem_defect_hunt.specimen_prep import block_structure, texture_map  # noqa: E402
+from sem_defect_hunt.specimen_prep import (  # noqa: E402
+    align_aperture,
+    align_gun,
+    block_structure,
+    find_structure,
+    streak_fraction,
+    texture_map,
+)
 
 # Offline simulator (scripts/benchmark_alignment.py): line foci at z -+ 4 |stig| depth units, the lower
 # one with sharp edges at phi / 2. At 10,000x the depth is 0.5 x curve_width_m = 25 um.
@@ -267,3 +274,198 @@ class CoatTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             coat(ch)
         self.assertEqual((ch.vac, ch.coat, ch.beam), ("vac", "none", True))
+
+
+GUN_K = {"gtX": 16.7, "gtY": 16.7, "gsX": 10.0, "gsY": 10.0}  # practice run: 0.1 off gives 0.846 / 0.905
+
+
+def gun_t(c, opt):
+    return float(np.exp(-sum(GUN_K[k] * (c[k] - v) ** 2 for k, v in opt.items())))
+
+
+class FakeGun:
+    """Gun transmission as measured in a practice run: T = exp(-sum k (x - x*)^2), separable."""
+
+    def __init__(self, opt=(0.31, -0.22, 0.15, -0.28)):
+        self.opt = dict(zip(("gtX", "gtY", "gsX", "gsY"), opt))
+        self.c = {k: 0.0 for k in self.opt}
+        self.session, self.writes = self, 0
+
+    def readouts(self):
+        return {"gunTransmission": gun_t(self.c, self.opt)}
+
+    def get(self):
+        return dict(self.c)
+
+    def set(self, **c):
+        self.writes += 1
+        self.c.update(c)
+
+
+class GunStageSession(StageSession):
+    """StageSession with a gun: starts misaligned, frames are noise when T is low, and the gun
+    controls are rewritten once at frame `rewrite_at` (as seen in the practice run)."""
+
+    def __init__(self, *a, rewrite_at=None, **kw):
+        super().__init__(*a, **kw)
+        self.opt = {"gtX": -0.0881, "gtY": -0.352, "gsX": 0.1886, "gsY": -0.2806}
+        self.c.update(gtX=0.0, gtY=0.0, gsX=0.0, gsY=0.0)
+        self.rewrite_at, self.rng = rewrite_at, np.random.default_rng(0)
+
+    def readouts(self):
+        return {**super().readouts(), "gunTransmission": gun_t(self.c, self.opt)}
+
+    def acquire(self):
+        if self.rewrite_at is not None and self.frames + 1 == self.rewrite_at:
+            self.c.update(gtX=-0.1975, gtY=-0.011, gsX=0.124, gsY=-0.0266)
+        img, ro = super().acquire()
+        t = gun_t(self.c, self.opt)
+        if t < 0.5:
+            img = np.clip(self.rng.normal(img.mean(), img.std() + 1.0, img.shape), 0, 65535).astype(img.dtype)
+        return img, {**ro, "gunTransmission": t}
+
+
+class SurveyField:
+    """A 512 x 384 survey frame: flat noise with one textured patch at pixel (u, v)."""
+
+    def __init__(self, u, v, srot=0.0, rot=0.0):
+        rng = np.random.default_rng(1)
+        img = rng.normal(20000, 300, (384, 512))
+        yy, xx = np.indices((48, 48))
+        img[v - 24:v + 24, u - 24:u + 24] += 8000 * np.sin(xx / 2.0) * np.cos(yy / 2.0)
+        self.img = np.clip(img, 0, 65535).astype(np.uint16)
+        self.c = {"stageX": 0.0, "stageY": 0.0, "srot": srot, "rot": rot, "mag": 10000.0,
+                  "brightness": 0.0, "contrast": 50.0, "focus": 0.01, "stigX": 0.0, "stigY": 0.0}
+
+    def get(self):
+        return dict(self.c)
+
+    def set(self, **c):
+        self.c.update(c)
+
+    def acquire(self):
+        return self.img, dict(self.c)
+
+
+class SurveyTest(unittest.TestCase):
+    def test_move_follows_scan_and_stage_rotation(self):
+        from sem_defect_hunt.kinematics import pixel_to_stage_delta
+        u, v = 400, 100
+        for srot, rot in ((0.0, 0.0), (0.445, 4.894)):
+            with self.subTest(srot=srot, rot=rot):
+                live = SurveyField(u, v, srot, rot)
+                move = find_structure(live, survey_mag=200.0)
+                block = 512 // block_structure(live.img)[0].shape[1]
+                uc, vc = (u // block + 0.5) * block, (v // block + 0.5) * block
+                dx, dy = pixel_to_stage_delta(uc, vc, 200.0, srot_rad=srot + rot, image_width=512, image_height=384)
+                self.assertAlmostEqual(move["dx_um"], dx * 1e6, delta=1.0)
+                self.assertAlmostEqual(move["dy_um"], dy * 1e6, delta=1.0)
+                self.assertEqual(live.c["mag"], 10000.0)
+
+
+class StreakTest(unittest.TestCase):
+    def frame(self, seed, streak_rows=(), lines=()):
+        rng = np.random.default_rng(seed)
+        img = rng.normal(20000, 400, (192, 256))
+        for r in lines:  # fixed horizontal structure
+            img[r:r + 2] += 6000
+        for r in streak_rows:  # charging streaks
+            img[r, 40:] += 9000
+        return np.clip(img, 0, 65535).astype(np.uint16)
+
+    def test_random_streaks_count_fixed_lines_do_not(self):
+        rng = np.random.default_rng(3)
+        lines = list(range(10, 190, 16))
+        s1, s2 = (rng.choice(192, 30, replace=False) for _ in range(2))
+        a, b = self.frame(1, s1), self.frame(2, s2)
+        self.assertGreater(streak_fraction(a), 0.1)
+        self.assertGreater(streak_fraction(a, b), 0.06)
+        c, d = self.frame(1, lines=lines), self.frame(2, lines=lines)
+        self.assertGreater(streak_fraction(c), 0.05)  # one frame cannot tell structure from streaks
+        self.assertLess(streak_fraction(c, d), 0.01)
+        self.assertEqual(streak_fraction(self.frame(4)), 0.0)
+
+    def test_focus_stays_in_the_wd_window(self):
+        s = StageSession(TRUE_FOCUS - 3e-3, stig=(0.0, 0.0), noise=3.0)  # far start, pure noise
+        cal = PreparedCalibrator(coat="never", find_patch=False, lfa_model=SYNTH)
+        r = cal.align_column(s)
+        self.assertLessEqual(abs(r.focus_m - s.wd), 1e-3 + 1e-9)
+
+
+class ApertureField:
+    """Image shift = K (ap - ap*) x defocus, as a misaligned aperture does."""
+
+    def __init__(self, ap_opt=(0.23, -0.17), k_px_per_um=0.6):
+        rng = np.random.default_rng(5)
+        base = ndi.gaussian_filter(rng.normal(0, 1, (400, 500)), 3)
+        self.base = ((base - base.min()) / np.ptp(base) * 50000 + 5000).astype(np.uint16)
+        self.opt, self.k = ap_opt, k_px_per_um
+        self.c = {"focus": 0.01, "apX": 0.0, "apY": 0.0}
+
+    def get(self):
+        return dict(self.c)
+
+    def set(self, **c):
+        self.c.update(c)
+
+    def shift(self):
+        df_um = (self.c["focus"] - 0.01) * 1e6
+        ex, ey = self.c["apX"] - self.opt[0], self.c["apY"] - self.opt[1]
+        return self.k * df_um * (ex + 0.3 * ey), self.k * df_um * (-0.2 * ex + ey)
+
+    def acquire(self):
+        dx, dy = self.shift()
+        x0, y0 = int(round(100 + dx)), int(round(100 + dy))
+        return self.base[y0:y0 + 192, x0:x0 + 256], dict(self.c)
+
+
+class ApertureTest(unittest.TestCase):
+    def test_wobble_shift_is_removed(self):
+        f = ApertureField()
+        out = align_aperture(f, wobble_m=60e-6)
+        self.assertGreater(np.hypot(*out["shift0_px"]), 10)
+        self.assertLess(out["shift_px"], 1.5)
+        self.assertAlmostEqual(f.c["apX"], 0.23, delta=0.03)
+        self.assertAlmostEqual(f.c["apY"], -0.17, delta=0.03)
+        self.assertEqual(f.c["focus"], 0.01)  # focus restored
+        self.assertLessEqual(out["frames"], 10)
+
+    def test_aligned_aperture_costs_one_wobble(self):
+        f = ApertureField(ap_opt=(0.0, 0.0))
+        out = align_aperture(f, wobble_m=60e-6)
+        self.assertTrue(out["skipped"])
+        self.assertEqual(out["frames"], 2)
+
+
+class GunTest(unittest.TestCase):
+    def test_misaligned_gun_is_aligned_in_one_round(self):
+        g = FakeGun()
+        self.assertLess(g.readouts()["gunTransmission"], 0.2)
+        out = align_gun(g)
+        self.assertGreater(g.readouts()["gunTransmission"], 0.999)
+        self.assertAlmostEqual(out["T"], g.readouts()["gunTransmission"], places=9)
+        self.assertLessEqual(g.writes, 12)
+
+    def test_watchdog_realigns_a_rewritten_gun(self):
+        # Practice run: the gun controls were rewritten mid-alignment (T 1.000 -> 0.059, noise frames).
+        out = {}
+        for watch in (False, True):
+            s = GunStageSession(TRUE_FOCUS - 120e-6, stig=(0.2, 0.1), rewrite_at=4)
+            cal = PreparedCalibrator(coat="never", find_patch=False, lfa_model=SYNTH,
+                                     gun_watch_max=3 if watch else 0)
+            out[watch] = (cal.align_column(s), cal, s)
+        r, cal, s = out[True]
+        steps = [p for p in cal.last_result.prep if p.get("step") == "align_gun"]
+        self.assertEqual(len(steps), 2)  # at the start, then once by the watchdog
+        self.assertIn("watchdog at frame 4", steps[1]["trigger"])
+        self.assertGreater(gun_t(s.c, s.opt), 0.999)
+        self.assertEqual(cal.last_result.status, "ready")
+        self.assertLess(abs(r.focus_m - TRUE_FOCUS), 12e-6)
+        self.assertLess(gun_t(out[False][2].c, s.opt), 0.1)  # without it the gun stays rewritten
+
+    def test_aligned_gun_is_left_alone(self):
+        g = FakeGun(opt=(0.0, 0.01, 0.0, 0.0))
+        out = align_gun(g)
+        self.assertTrue(out["skipped"])
+        self.assertEqual(g.writes, 0)
+
