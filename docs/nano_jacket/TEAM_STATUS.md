@@ -31,6 +31,34 @@ tests differ a lot from offline data, so sandbox-tested results are marked as su
 | Score time constant | Adam 300 s (`kinematics.py` default_score); Mengkun's comment in `specimen_prep.py` also 300 s; Jie and ours 900 s | Task file: 900 s | 900 s |
 | Time budget | Adam's slides 1200 s (that is the **practice** budget: try-hunt-* have 1200 s wall, 420 actions, 3 attempts) | Scored hunt-* in the task file: 600 s, 150 actions, 1 attempt, t_ref 900 s. Time is wall time: idle time between requests counts, and the first write after the budget ends the run (409 budget-time) | 600 s / 150 for scored runs; do not pause to analyse during a run |
 
+## 2b. When the parts are combined: where 1 + 1 < 2
+
+Merging the code (section 3) only puts the files side by side. The risk is in the wiring: two parts that each work alone
+can weaken each other when they act on the same thing. Measured cases first, then the places to watch.
+
+**Measured (offline, Jie's WireScene, §6 of REPORT_decision.md):**
+
+| Combination | Alone | Together | Why |
+|---|---|---|---|
+| Jie's V3 + Mengkun's v2.2 calibrator, mild astigmatism | v2.2 validated in the sandbox; V3 confirms 9/9 with perfect alignment | **0 / 9 confirmed** | V3 ran v2.2 at the search magnification (4500x); v2.2 skips its stigmator stage below 5000x but reports "ready". Fixed in V3.1 (5000x entry), not re-measured |
+| Jie's V3/V3.1 verification + our RefFreeDetector, strong astigmatism | RefFreeDetector finds the target 9/9 | **0 / 9 confirmed** | V3.1 confirms only below 0.18 µm blur; no calibrator gets there. Safer (no wrong answers) but the hunt ends without an answer |
+
+**To watch when wiring (not measured):**
+
+| Shared job | Parts that do it | Possible harm | Rule proposed |
+|---|---|---|---|
+| Charging | Mengkun's `charging_guard` (coat, low vacuum), Jie's recovery hook, our fresh-field focus walk at 5.5 kV spot 5, Adam's retry/flush | Two handlers react to the same frame: double coating or kV changes; our detector thresholds were set on uncoated frames at 5.5 kV | One handler per pipeline. Jie already requires `coat="never"` in the calibrator for this reason |
+| Frames after a setting change | Adam's `RetryingSession(settle_frames=2.0)`, Jie's "first frame after a detector change is dropped", Mengkun's watchdog | Frames thrown away twice: more actions and time, the score falls with time | One settle rule |
+| Session and budget wrappers | Mengkun's `LiveAlignmentSession`, Adam's `RetryingSession`, our `safe_client` | Retries counted twice or not at all against the 150 actions | One wrapper that counts every write |
+| Alignment | Mengkun v2.2, Adam's calibrator, ours inside `nj_*` | Calling two in a row undoes the first; each spends 25-45 frames | One calibrator per pipeline, run once (astigmatism is a column property) |
+| Search → detector | Adam's center-out (120x overview, 250x), our per-hunt surveys (150x-2500x) | Detector thresholds are set per magnification; a different survey magnification shifts them | Use a detector only at the magnification it was tuned at, or re-tune |
+| Measurements | Particle size: ours /0.98, Yichen ×0.94, Olivia none | Two corrections stacked give a biased size | One measurement function per quantity |
+| Time weight | Adam 300 s, ours and Jie 900 s | Different trade-offs of accuracy against time | 900 s (task file) |
+
+**What this means for the final runs:** pick **one complete pipeline per hunt**, not a stack of parts: either our
+self-contained `nj_*` policy (sandbox-rehearsed end to end on all 9 hunts) or Jie's agent with exactly one calibrator,
+one detector and one charging handler, once it has been run end to end in the sandbox. Choose per hunt on sandbox evidence.
+
 ## 3. Integration branch `nj/team-latest` (local, not pushed)
 
 Built on our `nj/integration-v1`, then merged: `main` (Mengkun), `jie-hackathon3` (V3.1), `olivia/metrology`,
