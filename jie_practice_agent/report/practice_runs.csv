@@ -1,0 +1,62 @@
+time_est,version,hunt,coat,answered_by,server_verdict,agent_was_sure,server_seconds,actions
+2026-12-17 02:13,59c38dd,patch-etched,none,nj,correct,yes,91.3,87
+2026-12-17 02:16,59c38dd,pad-crack,none,jie,correct,no,126.8,144
+2026-12-17 02:22,59c38dd,patch-etched,none,jie,correct,no,109.9,107
+2026-12-17 02:25,59c38dd,patch-unetched,none,jie,correct,yes,23.1,24
+2026-12-17 02:25,59c38dd,pad-crack,none,jie,correct,no,143.2,141
+2026-12-17 02:29,59c38dd,particle-find,none,nj,correct,yes,53.6,50
+2026-12-17 02:31,59c38dd,particle-size,none,nj,value out of tolerance,yes,23.6,22
+2026-12-17 02:31,59c38dd,track-crack,none,nj,target not sharp,yes,82.1,69
+2026-12-17 02:34,59c38dd,track-short,none,jie,target not sharp,no,177.6,148
+2026-12-17 02:39,59c38dd,gap-particle,none,nj,not at the target,yes,80.5,74
+2026-12-17 02:41,59c38dd,cone-angle,none,nj,correct,yes,85.2,79
+2026-12-17 03:28,01d756d,track-crack,none,nj,not at the target,yes,48.1,50
+2026-12-17 03:30,01d756d,track-short,none,jie,target not sharp,yes,100.3,93
+2026-12-17 03:33,01d756d,gap-particle,none,nj,not at the target,yes,54.7,55
+2026-12-17 03:35,01d756d,particle-size,none,nj,value out of tolerance,no,80.6,71
+2026-12-17 04:20,2f85dbc,gap-particle,none,nj,not at the target,no,182.7,142
+2026-12-17 04:39,2f85dbc,track-crack,none,nj,target not sharp,yes,43.2,45
+2026-12-17 04:40,2f85dbc,track-short,none,jie,target not sharp,no,159.0,140
+2026-12-17 04:45,2f85dbc,particle-size,none,nj,value out of tolerance,no,65.1,58
+2026-12-17 05:17,297ded3,track-crack,none,nj,target not sharp,no,184.5,140
+2026-12-17 05:22,297ded3,track-short,none,jie,target not sharp,no,145.8,122
+2026-12-17 05:26,297ded3,gap-particle,none,grain,not at the target,yes,96.0,78
+2026-12-17 05:29,297ded3,particle-size,none,nj,correct,no,97.8,87
+2026-12-17 06:20,eb80271,track-short,none,jie,not at the target,no,179.2,141
+2026-12-17 06:25,eb80271,track-crack,none,,no answer,,159.6,132
+2026-12-17 06:29,eb80271,gap-particle,none,grain,correct,yes,81.1,67
+2026-12-17 06:32,eb80271,particle-size,none,nj,correct,no,108.9,93
+2026-12-17 09:33,3a470b3,track-short,carbon,strict,correct,yes,96.2,91
+2026-12-17 09:36,3a470b3,track-crack,carbon,nj,correct,yes,81.5,82
+2026-12-17 09:41,3a470b3,track-short,carbon,strict,correct,yes,92.3,89
+2026-12-17 09:44,3a470b3,track-crack,carbon,nj,correct,yes,95.3,92
+2026-12-17 09:59,3a470b3,patch-etched,none,nj,correct,yes,14.8,14
+2026-12-17 09:59,3a470b3,patch-unetched,none,jie,correct,yes,20.5,21
+2026-12-17 10:00,3a470b3,pad-crack,none,jie,correct,yes,24.8,25
+2026-12-17 10:01,3a470b3,particle-find,none,,no answer,,49.3,49
+2026-12-17 10:02,3a470b3,particle-size,none,nj,value out of tolerance,no,117.7,93
+2026-12-17 10:06,3a470b3,track-crack,carbon,nj,correct,yes,124.0,92
+2026-12-17 10:09,3a470b3,track-short,carbon,strict,correct,yes,125.9,95
+2026-12-17 10:13,3a470b3,gap-particle,none,grain,correct,yes,95.4,77
+2026-12-17 10:15,3a470b3,cone-angle,none,,no answer,,156.0,136
+2026-12-17 10:20,3a470b3,patch-etched,none,nj,correct,yes,12.8,14
+2026-12-17 10:20,3a470b3,patch-unetched,none,jie,correct,yes,20.4,22
+2026-12-17 10:21,3a470b3,pad-crack,none,jie,correct,yes,27.5,26
+2026-12-17 10:22,3a470b3,particle-find,none,nj,correct,yes,47.0,47
+2026-12-17 10:23,3a470b3,particle-size,none,nj,correct,no,119.8,96
+2026-12-17 10:27,3a470b3,track-crack,carbon,nj,correct,yes,97.2,88
+2026-12-17 10:30,3a470b3,track-short,carbon,strict,correct,yes,115.6,99
+2026-12-17 10:33,3a470b3,gap-particle,none,grain,correct,yes,83.3,72
+2026-12-17 10:35,3a470b3,cone-angle,none,,no answer,,141.7,138
+2026-12-17 10:53,21c53d9,particle-find,carbon,,no answer,,55.1,52
+2026-12-17 10:55,21c53d9,particle-size,carbon,nj,correct,yes,110.1,88
+2026-12-17 10:58,21c53d9,particle-find,carbon,,no answer,,53.8,52
+2026-12-17 11:00,21c53d9,particle-size,carbon,nj,correct,no,132.5,113
+2026-12-17 11:04,21c53d9,particle-find,carbon,nj,correct,yes,43.2,49
+2026-12-17 11:06,21c53d9,particle-size,carbon,,no answer,,107.8,97
+2026-12-17 11:44,1dc7ffd,particle-find,carbon,spot,correct,no,50.1,45
+2026-12-17 11:46,1dc7ffd,particle-size,carbon,nj,correct,yes,85.9,71
+2026-12-17 11:49,1dc7ffd,particle-find,carbon,nj,correct,yes,46.2,43
+2026-12-17 11:51,1dc7ffd,particle-size,carbon,spot,correct,no,102.4,83
+2026-12-17 11:54,1dc7ffd,particle-find,carbon,nj,correct,yes,40.1,42
+2026-12-17 11:56,1dc7ffd,particle-size,carbon,nj,correct,no,109.1,98
