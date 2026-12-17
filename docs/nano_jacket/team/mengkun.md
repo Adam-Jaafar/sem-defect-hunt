@@ -248,3 +248,11 @@ Every call costs about 25–45 frames, so in a 150-action budget it should run o
 | Focus on a charging field | Score wanders ±4 % at fixed settings; added `stig_revisit` | Track rehearsal: a bracket on a blank charging corner "only measures the charge" (0.28 → 0.08 over 5 frames); brackets now on fresh fields | Same phenomenon, different mitigation |
 
 `reffree_detector.py` and `lab/recog/*` (detectors) do not overlap with his work. The only shared seam is `DefectHuntAgent(detector=..., calibrator=...)`.
+
+
+## Update 16 Dec ~21:00: d7938e4 on `mengkun/v2.2-sandbox-validation` (not yet in main)
+
+- `docs/alignment/v2_2_improvement_report.md`: live sandbox validation of v2.2 as shipped (walk + revisit), 10000x, far starts (defocus 100-300 µm, stigmator error 0.1-0.3), seed 11, cpu and mems uncoated, pic and insect Au-coated: success 19/21 (provider 7/21, v2.1 7/20, v2.2 probe 12/20), median focus error 2.3 µm, median stigmator error 0.032, line-focus starts 7/8, median 39 frames and 128 requests. Misses: 2 on mems (one dominant edge direction).
+- Offline mock (36 starts): stigmator error < 0.06 in 34/36 (v2.1 27/36).
+- Practice problems that could be started (track-short, gap-particle, cone-angle), never submitted: gap-particle aligned, cone-angle still fails (`report/practice/README.md`). Handover summary `report/handover/README.md`.
+- New: `align_gun` when gunTransmission < 0.95, retries on transport errors, stigmators skipped below 5000x, `charging_guard` (expose, then coat, then low vacuum when coating is locked), `src/sem_defect_hunt/practice.py`.

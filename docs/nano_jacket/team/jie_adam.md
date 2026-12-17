@@ -279,3 +279,9 @@ The README header says: "V3.1. Tested offline only. Live validation in the sandb
 - **RefFreeDetector task lists differ.** `reffree_detector.TASKS` includes `hunt-patch-etched`; Jie deliberately leaves patch-etched untrusted. `RefFreeDetector` raises `ValueError` for `try-hunt-*` ids, so practice runs need `detector_for_task` or a mapping of ids.
 - **Stale claim in our docs.** `docs/integration/README.md` on nj/integration-v1 still reports "RefFreeDetector 9/9 verified under strong astigmatism", with V2. Jie's V3.1 README says the true blur in those runs was 0.34-0.56 um and now returns them as `uncertain`. `docs/nano_jacket/REPORT_decision.md` section 6 already has the V3 update; the integration README does not.
 - **v2.2 alignment magnification.** Our REPORT noted that v2.2 runs below 5000x under Jie's V3, which gives 0/9 on WireScene. V3.1 added `ALIGN_MAG` 5000x for PreparedCalibrator and CoarseToFineCalibrator. This is resolved in code but not re-benchmarked by us against 8c0be51.
+
+
+## Update 16 Dec ~21:00: Adam's `feat/center-out-pipeline` at 31ab2d6
+
+- 2e6d152: center-out search 2.3x faster: `center_out_search.py` adds `stage_delta_to_overview_pixel` and `_prioritize_and_prune_roi`; `center_out_agent.py`; `session_utils.py` `RetryingSession(settle_frames=2.0, settle_margin_s=0.35)`, controls returned by wait written back to `last_controls`; `scripts/benchmark_sandbox_search.py`, `scripts/make_search_strategy_report.py`; PDF `SEM_Search_Optimization_Report.pdf`; data under `docs/search_strategy/data/` (benchmark_rl_vs_fsm.json, live_practice_report.json, sandbox_optimization_results.json); 30 sandbox captures; more tests.
+- 31ab2d6: merges main (dd09ebb) into his branch ("keeping Option B separation"); his `tests/test_scan_rotation.py` is now main's.

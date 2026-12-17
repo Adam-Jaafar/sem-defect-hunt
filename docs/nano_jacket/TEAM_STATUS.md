@@ -1,6 +1,6 @@
 # Team status: everyone's work in one place (16 December, evening)
 
-Collected from every branch of `Adam-Jaafar/sem-defect-hunt` (fetched 16 Dec ~20:00) and the Teams chat of 16 Dec.
+Collected from every branch of `Adam-Jaafar/sem-defect-hunt` (fetched 16 Dec ~20:00, updated ~21:00 CST with Adam's 31ab2d6 and Mengkun's d7938e4) and the Teams chat of 16 Dec.
 Detailed notes per person: `team/mengkun.md`, `team/jie_adam.md`, `team/olivia_yichen.md`, `team/teams_chat.md`.
 No scored challenge was started by us. **Where it was tested matters**: Mengkun's point in chat is that sandbox
 tests differ a lot from offline data, so sandbox-tested results are marked as such below.
@@ -9,9 +9,9 @@ tests differ a lot from offline data, so sandbox-tested results are marked as su
 
 | Person | Branch (latest commit) | What it is | Method / backbone | Tested where | State |
 |---|---|---|---|---|---|
-| Mengkun Tian | `main` (dd09ebb) | Column alignment v1 → v2 (DirectionalSplit) → v2.1 (CoarseToFine) → **v2.2 PreparedCalibrator** (Au coat when saturated, low-mag texture patch, line-focus fix); `SandboxClient` guard; `LiveAlignmentSession`; simulator UI/API inventory `report/simulator/README.md`; alignment report `report/alignment/` | Classical search on sharpness and line foci, no neural network | Sandbox: v2.1 reached focus 4/6 on cpu (provider 2/6); v2.2 probe variant 4/6 (provider 3/6). **The v2.2 default (walk + revisit) has no live run yet** | Merged in main |
+| Mengkun Tian | `main` (dd09ebb) + `mengkun/v2.2-sandbox-validation` (d7938e4, not yet in main) | Column alignment v1 → v2 (DirectionalSplit) → v2.1 (CoarseToFine) → **v2.2 PreparedCalibrator** (Au coat when saturated, low-mag texture patch, line-focus fix); `SandboxClient` guard; `LiveAlignmentSession`; simulator UI/API inventory `report/simulator/README.md`; alignment report `report/alignment/` | Classical search on sharpness and line foci, no neural network | Sandbox, 10000x, far starts, 4 specimens: **v2.2 as shipped (walk + revisit) 19/21 against 7/21 for the provider**, median focus error 2.3 µm, stigmator 0.032, line-focus starts 7/8 (`docs/alignment/v2_2_improvement_report.md`). Practice problems started but never submitted: gap-particle aligned, cone-angle still fails. Handover: `report/handover/README.md` | dd09ebb in main; d7938e4 on his branch |
 | Jie Fan | `jie-hackathon3` (8c0be51, **V3.1**) | Decision agent: tells defocus, astigmatism, exposure and charging apart; frame checks; budget; charging recovery hook; uses Mengkun's calibrators and our RefFreeDetector by name | Rule-based state machine with image-quality checks | **Offline only.** Live validation pending; never used an API key. Do not use V3 (56fccda): it misreads 1024x768 frames | Open branch |
-| Adam Jaafar | `feat/center-out-pipeline` (46f54d4) | CenterOutAgent: 120x overview → region of interest → center-out spiral; 100x particle screening; own focus/stig calibrator; VoidAndDefectDetector; optional Gemini check (external API, only if a key is set) | Classical CV + search strategy | Sandbox seed 7: mems particle found (20 s, 8 tiles). Practice: 2/9 solved (patch-etched, patch-unetched) with an earlier snapshot; refactored code not re-run | Open branch |
+| Adam Jaafar | `feat/center-out-pipeline` (31ab2d6) | CenterOutAgent: 120x overview → region of interest → center-out spiral; 100x particle screening; own focus/stig calibrator; VoidAndDefectDetector; optional Gemini check (external API, only if a key is set). 2e6d152: search 2.3x faster (ROI pruning, overview-pixel mapping), `RetryingSession` settle frames, `scripts/benchmark_sandbox_search.py`, PDF `SEM_Search_Optimization_Report.pdf`; 31ab2d6 merges main into his branch | Classical CV + search strategy | Sandbox seed 7: mems particle found (20 s, 8 tiles). Practice: 2/9 solved (patch-etched, patch-unetched) with an earlier snapshot; refactored code not re-run | Open branch |
 | Adam Jaafar | `main` initial, `feat/live-semtwin-and-gemini`, `feat/practice-exploration-and-fsm-benchmark` | Original DefectHuntAgent; snapshot (marked not for merging); FSM+CV vs RL benchmark (73 % vs 0 %) | FSM+CV; RL baseline | Offline twin / standalone simulator | Snapshot / offline |
 | Olivia Zhang | `olivia/metrology` (superset of her other two) | `metrology/`: particle diameter, square side, gap width, crack size, tilt-corrected angles, sidewall formulas, with uncertainties; report PDF | Analytic formulas; a small U-Net never trained | Synthetic frames; practice: particle-find and film side accepted (score 0), particle-size rejected | Open branch |
 | Yichen Yang | `yyang3025/jepa-unet` (19 commits) | JEPA / U-Net detectors (V3, V5, tiny CNNs) and **V8 classical per-task `detect()`**; field acquisition and calibration tools | V3/V5: small CNN (JEPA masked predictor, U-Net); V8: classical | Offline 9/9 per task; live practice: candidates on 7/9, no answers; **"bad in sandbox"** (his words) | Open branch |
@@ -28,15 +28,15 @@ tests differ a lot from offline data, so sandbox-tested results are marked as su
 | Square / film side | Ours (`square.py`), Yichen (21.18 µm), Olivia (22.77 µm, accepted in practice) | Yichen's is 7 % off Olivia's accepted value | Test ours on Olivia's 22.77 µm |
 | Rotation fix | Ours (merged in main), Adam's copy | Same law | Keep main's |
 | Sandbox guard | Mengkun's `SandboxClient`, ours (`lab/live/safe_client.py`), Yichen's, Olivia's live client has **none** (calls start/submit directly) | | Never run Olivia's live client without a guard |
-| Score time constant | Adam 300 s; Jie and ours 900 s | Task file: 900 s | 900 s |
+| Score time constant | Adam 300 s (`kinematics.py` default_score); Mengkun's comment in `specimen_prep.py` also 300 s; Jie and ours 900 s | Task file: 900 s | 900 s |
 | Time budget | Adam's slides 1200 s | Task file: 600 s | 600 s |
 
 ## 3. Integration branch `nj/team-latest` (local, not pushed)
 
 Built on our `nj/integration-v1`, then merged: `main` (Mengkun), `jie-hackathon3` (V3.1), `olivia/metrology`,
-`feat/center-out-pipeline` (Adam). One conflict: both main and Adam added `tests/test_scan_rotation.py`; main's is
-kept, Adam's is kept as `tests/test_scan_rotation_center_out.py`. **All tests pass: lab 140, tests/ 214** (network
-blocked during the run).
+`feat/center-out-pipeline` (Adam, 46f54d4, then 31ab2d6), `mengkun/v2.2-sandbox-validation` (d7938e4). One conflict: both main and Adam added `tests/test_scan_rotation.py`; main's is
+kept, Adam's is kept as `tests/test_scan_rotation_center_out.py`. **All tests pass: lab 140, tests/ 225** (network
+blocked during the run, no keys). Mengkun's d7938e4 adds code for practice problems (`practice.py`, `scripts/practice_image_test.py`); we never run it.
 
 Left out on purpose: `yyang3025/jepa-unet` (conflicts in `agent.py` with main, ours and Olivia's; same package name as
 main, so one shadows the other; sandbox performance poor by his own account), `feat/live-semtwin-and-gemini`
@@ -58,7 +58,7 @@ offline twin only).
 
 ## 5. Open items
 
-1. Live validation of Jie's V3.1 (`scripts/sandbox_check_decision.py`) and of Mengkun's v2.2 default.
+1. Live validation of Jie's V3.1 (`scripts/sandbox_check_decision.py`). (Mengkun's v2.2 default is now validated live: 19/21.)
 2. Au coat + higher kV on asic (Mengkun's point 3).
 3. Choose one alignment per flow after a head-to-head on the same sandbox seeds.
 4. Test our square/particle measurements against Olivia's accepted practice answers.
