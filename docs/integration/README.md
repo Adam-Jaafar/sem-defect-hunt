@@ -22,6 +22,11 @@ agent = DecisionAgent(calibrator, detector_for_task(challenge["id"]), **DECISION
 
 ## Result: Jie's DecisionAgent, his WireScene (break in vertical wires, 7 tiles at 4500x, every fourth run without a defect)
 
+> **Superseded (16 December, evening).** This table was measured with Jie's V2 (cd3f92d) and is offline only. With
+> V3.1 (8c0be51) runs under strong astigmatism come back "uncertain" (true blur 0.34-0.56 µm): RefFreeDetector still
+> finds the target, but no calibrator brings the beam close enough for V3.1 to confirm. Current numbers:
+> `docs/nano_jacket/REPORT_decision.md` §6; team overview: `docs/nano_jacket/TEAM_STATUS.md`.
+
 12 runs per line; "verified, right" = answer ready and within 0.6 um.
 
 | Beam | Calibrator | Detector | verified, right | verified, WRONG | mean time | actions mean/max |

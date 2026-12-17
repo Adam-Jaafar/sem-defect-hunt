@@ -4,6 +4,8 @@ Yilong, decision module · 16 December 2026 · branch `nj/integration-v1`
 
 **Summary.** Every one of the 9 hunt types now has a complete decision flow that runs end to end in the sandbox, and four approaches to the decision problem (rule-based state machine, Bayesian optimisation, reinforcement learning, LLM) have each been tried or assessed. All evidence below comes from sandbox sessions, the public simulator in engine mode, or the offline proxy. **No scored challenge was started and nothing was submitted**, so the hit rate on real defects is still unknown.
 
+Team status (everyone's branches, what was tested where, conflicts): `docs/nano_jacket/TEAM_STATUS.md`.
+
 Overview page: `docs/nano_jacket/progress_and_replay.html` (one self-contained file, 14 MB; download and open it in a browser). One card per item (task, input and output, method, result with frames), then a frame-by-frame replay of four sandbox rehearsals.
 
 Code: `lab/policies/` (one policy per hunt family), `lab/recog/` (detectors and estimators), `src/sem_defect_hunt/reffree_detector.py` (adapter for `agent.py`). Tests: `lab/tests/` (set `SEM_CHALLENGES` to a saved copy of `GET /v1/challenges`; it is not in git).
@@ -170,6 +172,13 @@ Takeaways:
 - **Most remaining errors come from the estimator, not from the search.** Of the full grid's 13 wrong answers, 8 had a measured value, all 10-24 % too high. Over all answered runs the reading is 5 % high on average, 14 % at 4-5° and 3 % above 9°, and the error grows with the residual blur (correlation 0.61 with the fall width in excess of what the true angle predicts). On the engine the narrowest fall width alone, θ ≈ 0.177 · w_min [nm] − 0.17°, is right on 38 of 48 seeds in leave-one-out against 35 of 48 for the current estimator, for both the full grid and hybrid. **Not adopted:** the slope depends on how the engine draws the pillar edge and the blur, and the sandbox readings so far are 2-3°, below the 4-10° clip of the answer, so whether it carries over is unknown.
 
 **Limits.** One specimen (metalens) and one beam setting; the engine matches the sandbox on the laws we checked (§5, question 1), not on everything. 48 seeds give about ±6 % on a correct rate. No scored run. Scripts: `gpu_test/` on the shared server (engine harness, not in git).
+
+### 2.7b Update of 16 December evening
+
+- **Answer from the edge width** (`answer_w_coef`, off by default): fitted on 93 engine seeds, θ = 0.1785 · w_min [nm] − 0.28°; on 96 unseen seeds **82 right against 65** for the ring-model median.
+- **Why the sandbox reads 2-3°:** our sandbox sessions request no flaw, so the pillars are drawn at 0°. The engine with the cone flaw off gives the same 15-17 nm edge floor and 2-3° readings (8 seeds). The sandbox cannot test the angle; the engine can, and its edge widths agree with the sandbox's.
+- **Hybrid + rescue in the sandbox** (seeds 202, 101, 23; no submit): 56, 54 and 112 actions against 69, 60 and 65 with full scans. On seed 23 the first pass ended blurred (w 155 nm), rescue fired with 98 actions and 427 s left, and the second pass reached w 14.9 nm.
+- Team-wide status and the merged branch: `TEAM_STATUS.md`.
 
 ### 2.8 Stigmator once per column (suggested by Mengkun)
 
