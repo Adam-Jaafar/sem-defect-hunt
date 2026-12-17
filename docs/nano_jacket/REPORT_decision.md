@@ -159,7 +159,7 @@ The sandbox has no known answer, so this only shows the frame saving and one fai
 | Full grid + rescue | 36 / 48 | 2 | 5.4 % | 72.0 | 117 s | 0.013 | 0.538 |
 | Hybrid + rescue | 37 / 48 | 3 | 4.3 % | 64.3 | 104 s | 0.013 | 0.570 |
 
-Paired on the same seeds, hybrid minus full grid: score proxy +0.020 ± 0.046 (1 standard error), 10 actions and 18 s fewer. Adaptive minus full grid: −0.023 ± 0.052, 19 actions fewer. Hybrid with rescue minus full grid: +0.042 ± 0.041, right on 3 seeds where the full grid was wrong and wrong on 1 where it was right, 1.8 actions fewer on average. Within one standard error, so not yet a reason to change the default; a check on 48 further seeds (full grid against hybrid with rescue) is running.
+Paired on the same seeds, hybrid minus full grid: score proxy +0.020 ± 0.046 (1 standard error), 10 actions and 18 s fewer. Adaptive minus full grid: −0.023 ± 0.052, 19 actions fewer. Hybrid with rescue minus full grid: +0.042 ± 0.041, right on 3 seeds where the full grid was wrong and wrong on 1 where it was right, 1.8 actions fewer on average. Within one standard error. On 48 further seeds (9049-9096, full grid against hybrid with rescue only): 33 against 32 correct, prior submitted 1 against 5 times, score proxy +0.034 ± 0.050, 6.5 actions fewer, rescue used on 3. Over all 96 seeds: 70 against 67 correct, +0.038 ± 0.032, right on 10 seeds where the full grid was wrong and wrong on 7 where it was right, 4 actions fewer on average, at most 113 actions and 189 s simulated time. Same direction in both halves, but about 1.2 standard errors: hybrid with rescue is at least as good as the full grid on the engine with fewer actions, not proven better. Not checked in the sandbox.
 
 Takeaways:
 
