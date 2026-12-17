@@ -121,11 +121,7 @@ h1.sub{font-size:clamp(26px,3.4vw,38px)}
 <body>
 <section class="band" id="progress">
 <div class="wrap">
-<span class="tab">Nano_jacket · decision module · 15-16 December</span>
-<h1>What was asked, and what we did</h1>
-<p class="lede">Each item: task · input → output · method · result. Details: <code>docs/nano_jacket/REPORT_decision.md</code>, branch <code>nj/integration-v1</code>.</p>
-<p class="note">No scored run yet: evidence is from the sandbox and the offline simulator (ENGINE). Hit rate on real defects unknown.</p>
-<ul class="toc"><li><a href="#item1">1 · Find the defect</a></li><li><a href="#item2">2 · Sharp frame on charging</a></li><li><a href="#item3">3 · Cone-angle measurement</a></li><li><a href="#item4">4 · Fewer frames</a></li><li><a href="#item5">5 · Fast simulator</a></li><li><a href="#item6">6 · RL / BO / LLM</a></li><li><a href="#item7">7 · Integration with Jie</a></li><li><a href="#item8">8 · Mengkun's other points</a></li><li><a href="#decide">For the team</a></li><li><a href="#replay">Run replay</a></li></ul>
+<ul class="toc"><li><a href="#item1">1 · Find the defect</a></li><li><a href="#item2">2 · Sharp frame on charging</a></li><li><a href="#item3">3 · Cone-angle measurement</a></li><li><a href="#item4">4 · Fewer frames</a></li><li><a href="#item5">5 · Fast simulator</a></li><li><a href="#item6">6 · RL / BO / LLM</a></li><li><a href="#item7">7 · Integration with Jie</a></li><li><a href="#item8">8 · Mengkun's other points</a></li><li><a href="#replay">Run replay</a></li></ul>
 <article class="item" id="item1">
 <div class="ihead"><span class="num">1</span><div><h2>Find the defect in a survey frame</h2><p class="ask">Requested by: Mengkun · <b class="ok">Done</b></p></div></div>
 <div class="part"><h3>1 · Task</h3><div>Locate the defect in a low-magnification survey before zooming in.</div></div>
@@ -183,24 +179,13 @@ h1.sub{font-size:clamp(26px,3.4vw,38px)}
 <div class="part"><h3>4 · Result</h3><div><table class="mini"><tbody><tr><td>Measure astigmatism once</td><td>Built (off by default)</td></tr><tr><td>One-frame stigmator estimate</td><td>Law holds; estimator too noisy, not adopted</td></tr><tr><td>Coating / higher voltage</td><td>Open (needs sandbox; Mengkun testing)</td></tr><tr><td>Drift</td><td>Measured: 110-282 nm/s</td></tr><tr><td>Detector switch</td><td>No change needed</td></tr></tbody></table></div></div>
 </article>
 
-<article class="item" id="decide">
-<h2>For the team to decide</h2>
-<ul class="list">
-<li>Turn on hybrid + rescue by default?</li>
-<li>Is tuning on the public simulator allowed?</li>
-<li>Why do sandbox cone readings sit at 2-3°?</li>
-<li>Coating on asic, and when to start the first scored hunt.</li>
-</ul>
-</article>
 </div>
 </section>
 
 <header class="band" id="replay">
 <div class="wrap">
-<span class="tab">Appendix · sandbox run replay</span>
+<span class="tab">Sandbox run replay</span>
 <h1 class="sub">How the agent drives the SEM, frame by frame</h1>
-<p class="lede">Four sandbox rehearsals from 16 December, replayed from their own logs. Each frame is what the microscope returned; beside it are the controls the agent set just before that frame and what it was trying to do.</p>
-<p class="note">Sandbox specimens carry no defects, so these runs show the mechanics, not hit rate. The answer at the end of each run was logged only: nothing was submitted, and no scored challenge was started.</p>
 <div class="runs" id="runs" role="group" aria-label="Choose a run"></div>
 <div class="viewer">
 <div>
