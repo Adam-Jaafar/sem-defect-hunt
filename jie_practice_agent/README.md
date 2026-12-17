@@ -1,16 +1,19 @@
-# Practice agent for the nine SEM defect hunts
+# Practice agent for the nine SEM defect hunts, version 2
 
-This is the **agent version**: one command plays a practice task from start to answer without a person.
+This is the **agent version**: one command plays a practice task from start to answer without a person. This build is `bb22c08`.
 
 > **Practice only. This program refuses scored hunts.** It can only start the zero-point `try-hunt-*` tasks.
 > `hunt-*` cannot be read, started or answered with it, and there is no option that changes this. No scored run was made with it.
 
-> **Not integrated yet:** the cone-angle network weights (network C) and the MEMS reference pictures from
-> `nj/integration-v1`, folder `shared/`. They will come in a later version of this branch. Until then cone-angle is not ready.
+**Practice result: 18 of 18 right** in two full rounds of all nine tasks with this build (17 December, 14:32 to 15:42).
 
-Status, evidence, sources and failures: [REPORT.md](REPORT.md). All server verdicts: [report/practice_runs.csv](report/practice_runs.csv).
+New in version 2: the cone-angle network of Yilong Dai, no limits on the measured angle, and a better check of the particle diameter.
+Status, evidence and sources: [REPORT.md](REPORT.md). Details of the new parts: [INTEGRATION.md](INTEGRATION.md).
+The two rounds: [report/full_rounds.csv](report/full_rounds.csv). All server verdicts of the day: [report/practice_runs.csv](report/practice_runs.csv).
 
 ## Run it
+
+Python 3.12. PyTorch is not needed, the network runs in OpenCV.
 
 ```bash
 pip install -r requirements.txt
@@ -19,9 +22,9 @@ pip install "semtwin @ git+https://github.com/daguiam/semtwin-hackathon"
 cd jie_practice_agent
 python run_practice.py patch-etched pad-crack     # these two, one new sample each
 python run_practice.py                            # all nine
-python run_practice.py track-crack --rounds 2     # twice
+python run_practice.py cone-angle --rounds 2      # twice
 python run_practice.py --report                   # table of the saved results, no server
-python test_practice.py                           # 55 offline tests, no server, about 7 minutes
+python -m unittest test_bundle test_integration test_practice      # offline tests, no server, about 7 minutes
 ```
 
 The operator key is read from `SEMTWIN_KEY` or typed in hidden. It is never written to a file or log. One key per person, and
@@ -47,6 +50,8 @@ Limits are those of the real hunts: 600 s, 150 actions, one answer.
 | `grain.py`, `spot.py`, `size.py`, `streaks.py` | gap-particle, loose particle, second diameter measurement, noise streaks |
 | `practice_task.py`, `agent/` | solver `jie` |
 | `strict/` | solver `strict` |
-| `lab/` | solver `nj` and the gun guard (Yilong) |
+| `lab/` | solver `nj` and the gun guard (Yilong), with local changes |
+| `lab/recog/cone_net.py`, `lab/recog/cone_review.py`, `lab/data/angle_net_C.onnx` | network C in OpenCV, and the rules for its use |
+| `practice_assets.py` | finds the network and the optional MEMS pictures (not included) |
 | `src/sem_defect_hunt/` | three modules of the team package in `main` that `nj` needs |
-| `fake_server.py`, `test_practice.py` | offline server and tests |
+| `fake_server.py`, `test_*.py` | offline server and tests |

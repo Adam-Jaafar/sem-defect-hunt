@@ -1,0 +1,5 @@
+saved_run,first_um,second_um,spread,passes_new_rule
+114617,6.2923,6.2968,0.008,True
+115108,4.7856,4.2124,0.10684,False
+115604,9.861,9.5384,0.05895,False
+124123,5.911,5.9077,0.00573,True

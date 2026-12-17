@@ -28,6 +28,7 @@ from .nj_fsm import _Run as FsmRun
 
 DEFAULTS: dict[str, Any] = {
     **FSM_DEFAULTS,
+    "angle_net": "",
     "detect_mode": "reffree",
     "survey_mag": 150.0,           # the whole lens and the test area in one frame (request 05)
     "survey_points_um": "0,0",
@@ -84,7 +85,7 @@ DEFAULTS: dict[str, Any] = {
                                    # charges white over 2/3 of the frame; backscattered frames are clean
     "detector_name": "bse",
     "prior_angle_rad": 0.122,      # 7 degrees, the middle of the 4-10 degree range: a last-resort guess
-    "clip_deg": "4,10",            # the generator range of the public file: small angles read high, large ones low
+    "clip_deg": "4,10",            # network training range only. Never clip the observations
     "adaptive_search": False,      # refocus, 1D stigmator and fine stage climb from the centre instead of scanning a
                                    # fixed grid: k = 0, -1, +1, then one step past the best end until the best point
                                    # has a neighbour on each side, then a 3-point parabola. On the curves logged in the
@@ -97,7 +98,7 @@ DEFAULTS: dict[str, Any] = {
                                    # on runs that answer the first time
     "rescue_actions": 70,
     "rescue_s": 250.0,
-    "answer_w_coef": None,        # [a, b]: answer = a * w_min [nm] + b [deg] (clipped) instead of the ring-model median.
+    "answer_w_coef": None,        # [a, b]: answer = a * w_min [nm] + b [deg] instead of the ring-model median.
                                    # ENGINE, fitted on 93 seeds: [0.1785, -0.2752]; on 96 unseen seeds 82/96 right against
                                    # 65/96. The sandbox (0 deg pillars) shows the same edge-width floor (15-17 nm). None: off
     "scan_policy": None,          # learned scan choice (ENGINE RL): {"theta": {"5k": [3 logits], "30k": [3 logits]},
@@ -469,6 +470,7 @@ class _Run(FsmRun):
         self._start_walk(x_f, y_f, float(p["measure_mag"]), box_xy=(tx, ty))
         if self.walk:
             self.walk["dy"] = abs(self.walk["dy"])
+        self._net_frames = []
         self._ok_frames = []                          # (value [rad], w1090 [m], period [m])
         nf = int(p["stig_fine_points"])
         if nf >= 3:
@@ -501,26 +503,50 @@ class _Run(FsmRun):
         if not ok:
             return None
         wmin = min(wv for _, wv, _ in ok)
-        if wmin > float(p["w_max_nm"]) * 1e-9:
-            self.log.append({"w_min_nm": round(wmin * 1e9, 1), "answer": "blurred"})
-            return None
         vals = [v for v, wv, _ in ok if wv <= wmin + float(p["w_keep_nm"]) * 1e-9]
         lo, hi = (math.radians(float(v)) for v in str(p["clip_deg"]).split(","))
-        v = float(np.clip(np.median(vals), lo, hi))
+        # Preserve the raw angle. Saturating two estimates at the same limit creates false agreement.
+        v = float(np.median(vals))
         if self.p.get("answer_w_coef"):
             a, b0 = (float(x) for x in self.p["answer_w_coef"])
-            v = float(np.clip(math.radians(a * wmin * 1e9 + b0), lo, hi))
+            v = math.radians(a * wmin * 1e9 + b0)
             self.log.append({"answer_from_w": True})
         self.log.append({"cone_values_rad": [round(x, 4) for x in vals], "w_min_nm": round(wmin * 1e9, 1),
                          "ok_frames": len(ok), "answer_rad": round(v, 4)})
-        return v
+        from ..recog.cone_review import predict_if_sharp, wide_estimate
+        if v > hi and not p.get("answer_w_coef"):
+            guess = wide_estimate(vals, wmin * 1e9, pm, self._net_frames, p, self.log, self.time_left())
+            if guess is not None:
+                return guess
+        if wmin > float(p["w_max_nm"]) * 1e-9:
+            self.log.append({"w_min_nm": round(wmin * 1e9, 1), "answer": "unresolved width"})
+            return None
+        if not lo <= v <= hi:
+            self.log.append({"rejected_formula_deg": math.degrees(v), "answer": "out of range"})
+            return None
+        if p.get("angle_net") and self.time_left() < 30:
+            self.log.append({"network": "formula only, time reserve"})
+            return v
+        return predict_if_sharp(v, self._net_frames, p, self.log)
 
     def _score_w(self, img: np.ndarray, px: float) -> float:
         """w1090 [m] of an ok cone_angle frame (kept for the answer), else nan."""
         m = self._measure(img, px)
         wv = (getattr(m, "info", None) or {}).get("w1090_m")
         if m.ok and wv is not None and math.isfinite(float(wv)) and math.isfinite(float(m.value)):
-            self._ok_frames.append((float(m.value), float(wv), float(m.info.get("period_m", float("nan")))))
+            period = float(m.info.get("period_m", float("nan")))
+            # The 0.25-0.90 um autocorrelation window is also the calibrated range here.
+            # Discard harmonics BEFORE fitting focus or stigmation, not just at the final median.
+            if not .25e-6 <= period <= .90e-6:
+                self.log.append({"pitch_rejected_nm": round(period * 1e9, 1) if math.isfinite(period) else None})
+                return float("nan")
+            self._ok_frames.append((float(m.value), float(wv), period))
+            ro = self.last_ro
+            if (self.p.get("angle_net") and ro.get("mag", self.c.get("mag")) == 30000
+                    and ro.get("detector", self.c.get("detector")) == "bse"
+                    and ro.get("hv", self.c.get("hv")) == 5500 and ro.get("spot", self.c.get("spot")) == 5
+                    and ro.get("charging") is False):
+                self._net_frames.append((img.copy(),float(wv),period))
             return float(wv)
         return float("nan")
 
@@ -624,9 +650,9 @@ class _Run(FsmRun):
         if not vals:
             return None
         lo, hi = (math.radians(float(v)) for v in str(p["clip_deg"]).split(","))
-        v = float(np.clip(np.median(vals), lo, hi))
+        v = float(np.median(vals))
         self.log.append({"cone_values_rad": [round(x, 4) for x in vals], "answer_rad": round(v, 4)})
-        return v
+        return v if lo <= v <= hi else None
 
 
 def run(session: LabSession, task: TaskInfo, rng: np.random.Generator, params: dict | None = None) -> None:

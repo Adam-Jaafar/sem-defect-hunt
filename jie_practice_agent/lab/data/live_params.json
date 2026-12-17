@@ -106,7 +106,7 @@
    "survey_detector": "bse",
    "measure_detector": "same",
    "specimen_masks": {
-    "mems": "~/nano_jacket/data/live_captures_fable/01_overview/mems_s7::hunt_{det}_m300"
+    "mems": "shared/mems_s7_reference::hunt_{det}_m300"
    },
    "d_min_um": 4.0,
    "d_max_um": 16.0,
@@ -125,7 +125,7 @@
    "survey_detector": "bse",
    "measure_detector": "start",
    "specimen_masks": {
-    "mems": "~/nano_jacket/data/live_captures_fable/01_overview/mems_s7::hunt_{det}_m300"
+    "mems": "shared/mems_s7_reference::hunt_{det}_m300"
    },
    "d_min_um": 4.0,
    "d_max_um": 16.0,
@@ -172,6 +172,7 @@
   "provisional": "cone_angle (helper, engine 12 seeds: 10.4 % RMS, 9/12 within 10 %); request 05 s731 at 30000x reads a flat 3.1 deg, so the sandbox lattice is measurable. Rehearsals s7/s11 saw no lattice: focus (>= 15 um from wd - 84 at wd 0.0114) and a stale 60000x here; now lattice-contrast brackets 5000x +-60 um, 30000x +-8 um, gate 0.3, else the 7 deg prior.",
   "params": {
    "survey_mag": 150.0,
+   "angle_net": "lab/data/angle_net_C.onnx",
    "measure_mag": 30000.0,
    "measure_frames": 3,
    "pre_focus": false

@@ -43,7 +43,8 @@ MOST_S, MOST_ACTIONS = 480., 120                                 # a run is good
 def version():
     """Changes when any program or setting changes: results of different versions are not mixed."""
     h = hashlib.sha256()
-    for f in sorted(p for q in ('*.py', 'agent/*.py', 'strict/**/*.py', 'lab/**/*.py', 'lab/**/*.json', 'src/**/*.py') for p in HERE.glob(q)):
+    for f in sorted(p for q in ('*.py', 'agent/*.py', 'strict/**/*.py', 'lab/**/*.py', 'lab/**/*.json', 'src/**/*.py', 'lab/data/*.onnx',
+                                   'shared/mems_s7_reference/*.png', 'shared/mems_s7_reference/meta.json') for p in HERE.glob(q)):
         if 'test' not in f.name:
             h.update(str(f.relative_to(HERE)).encode() + f.read_bytes())
     return h.hexdigest()[:7]
@@ -106,7 +107,7 @@ VIEW = ('stageX', 'stageY', 'mag', 'focus', 'stigX', 'stigY', 'tilt', 'rot', 'sr
 COAT = {t: 'c' for t in ('track-crack', 'track-short', 'particle-find', 'particle-size')}
 
 
-def play(c, task, choice, ver, learn_size=False, coat=None):
+def play(c, task, choice, ver, *, coat=None):
     material = COAT.get(task) if coat is None else coat
     name = 'try-hunt-' + task
     out = OUT / f"{time.strftime('%m%d_%H%M%S')}_{task}_{choice}"
@@ -161,26 +162,7 @@ def play(c, task, choice, ver, learn_size=False, coat=None):
                 row.update(answer=answer, sure=sure, seconds=round(s, 1), actions=a + 1, alarm=alarm, solver=who, reason='sent, no reply')
                 reply = submit(c, session, name, answer)
                 row.update(correct=bool(reply.get('correct')), reason=str(reply.get('reason')), reply=reply)
-                if learn_size and task == 'particle-size' and reply.get('reason') == 'value out of tolerance' and reply.get('status') == 'open' \
-                        and (reply.get('attempts_left') or 0) >= 1:
-                    row['learn'] = learn(answer['value'])
                 return reply
-
-            def learn(v):
-                """Only with --learn-size. Practice gives three answers per run. The first one alone counts here, as in a scored run. The others
-                tell in which direction a diameter was wrong, because the server only says "out of tolerance" (4 %)."""
-                log = []
-                for f in (1.08, .925):
-                    q = submit(c, session, name, dict(value=v * f))
-                    log.append(dict(factor=f, reply=q))
-                    if q.get('correct'):
-                        print(f'  for learning: {v * f * 1e6:.2f} um is accepted, so the true size is {v * f / 1.04e-6:.2f} to {v * f / .96e-6:.2f} um')
-                        break
-                    if not q.get('attempts_left') or q.get('status') != 'open':
-                        break
-                else:
-                    print('  for learning: neither 8 % more nor 7.5 % less is accepted')
-                return log
 
             def room():
                 a, s, _ = usage(session)
@@ -192,6 +174,9 @@ def play(c, task, choice, ver, learn_size=False, coat=None):
                 if not seen:
                     print(f'  {who} saw nothing, its fixed guess is not used')
                     return dict(held=True)
+                if task == 'cone-angle' and who == 'nj' and not sure and 'value' in answer:
+                    print('  one uncertain NJ angle, skipping strict')
+                    return give(who, False, answer)
                 if sure and who == 'jie' and 'x' in answer and not (col.get('drift') or {}).get('direction'):      # nj corrects the charge drift, strict refuses it, jie only warns
                     d = drift(session.readouts())
                     if d > .8 * float(meta['answer_format']['tolerance']):
@@ -341,7 +326,6 @@ def main(argv=None, client=None, ask=input):
     ap.add_argument('--solver', choices=('auto', 'nj', 'jie', 'strict', 'grain', 'spot', 'each'), default='auto')
     ap.add_argument('--rounds', type=int, default=1)
     ap.add_argument('--report', action='store_true')
-    ap.add_argument('--learn-size', action='store_true', help='after a wrong particle size, two more practice answers to learn the direction; not counted')
     ap.add_argument('--coat', choices=('none', 'c', 'au', 'pt'), help='coat the sample at the start; default: c for the track and particle tasks, none for the others')
     a = ap.parse_args(argv)
     ver = version()
@@ -376,7 +360,7 @@ def main(argv=None, client=None, ask=input):
             for t in a.tasks or solvers.TASKS:
                 for ch in solvers.order(t) if a.solver == 'each' else (a.solver,):
                     if solvers.order(t, ch):
-                        play(c, t, ch, ver, a.learn_size, a.coat)
+                        play(c, t, ch, ver, coat=a.coat)
                     else:
                         print(f'\n{t}: agent {ch} has no procedure for it')
     except KeyboardInterrupt:

@@ -348,24 +348,16 @@ class TestRuns(Base):
         self.assertFalse(r['before']['ok'])
         self.assertLess(max(abs(q.c['stigX'] + q.stig[0]), abs(q.c['stigY'] + q.stig[1])), .06)
 
-    def test_learn_from_a_wrong_size(self):
-        """The first answer counts; a second one tells the direction."""
+    def test_wrong_size_is_sent_only_once(self):
         def wrong(session, task, meta, out, used, send):
-            send(sure=True, value=session_size[0] * 1.08)
-        session_size = [0.]
-        s = fake_server.Server(3)
-        with mock.patch.object(fake_server.Sample, '__init__', autospec=True, side_effect=fake_server.Sample.__init__) as init:
-            def keep(q, *a, **k):
-                first(q, *a, **k)
-                session_size[0] = q.size * 1e-6
-            first = init.side_effect
-            init.side_effect = keep
-            with mock.patch.dict(solvers.SOLVERS, nj=wrong):
-                r = self.play(s, 'particle-size', 'nj', 'v', True)
-                self.assertNotIn('learn', self.play(fake_server.Server(3), 'particle-size', 'nj', 'v'))
-        self.assertFalse(r['correct'])
-        self.assertEqual([(q['factor'], q['reply']['correct']) for q in r['learn']], [(1.08, False), (.925, True)])
-        self.assertEqual(s.sessions, {})
+            send(sure=True, value=0.0005)
+        server = fake_server.Server(3)
+        with mock.patch.dict(solvers.SOLVERS, nj=wrong):
+            row = self.play(server, 'particle-size', 'nj', 'v')
+        self.assertFalse(row['correct'])
+        self.assertNotIn('learn', row)
+        self.assertEqual(sum(path.endswith('/submit') for _, path in server.log), 1)
+        self.assertEqual(server.sessions, {})
 
     def test_column_failed_means_not_sure(self):
         import column

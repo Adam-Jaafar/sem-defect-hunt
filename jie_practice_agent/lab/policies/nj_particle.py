@@ -232,10 +232,17 @@ class _Run:
         from ..recog.particle import find_particles  # noqa: PLC0415
 
         p, out = self.p, []
-        for c in find_particles((img / FULL).astype(np.float32), px, exclude=mask,
-                                d_range_m=(p["survey_d_min_um"] * 1e-6, p["survey_d_max_um"] * 1e-6)):
+        image = (img / FULL).astype(np.float32)
+        diameters = (p["survey_d_min_um"] * 1e-6, p["survey_d_max_um"] * 1e-6)
+        # A single reference can contain dust. Keep every candidate from the original detector.
+        # Use the mask to rank likely layout features later. A nearly saturated core can be fresh gold.
+        candidates = find_particles(image, px, d_range_m=diameters)
+        visible = find_particles(image, px, exclude=mask, d_range_m=diameters) if mask is not None else []
+        for c in candidates:
+            layout = (mask is not None and c.info.get("level", 0.) < .90 and not any(
+                math.hypot(c.u-z.u, c.v-z.v) <= .5 * max(c.size_m, z.size_m) / px for z in visible))
             x, y = self.to_stage(ro, img, p["survey_mag"], c.u - (img.shape[1] - 1) / 2, c.v - (img.shape[0] - 1) / 2)
-            out.append(({"mean": float("inf"), "bg": 0.0, "cut": c.kind != "particle"}, c.size_m, x, y))
+            out.append(({"mean": float("inf"), "bg": 0.0, "cut": c.kind != "particle", "layout": layout}, c.size_m, x, y))
         return out
 
     def meas(self, img16: np.ndarray, pixel: float) -> dict[str, Any] | None:
@@ -298,7 +305,22 @@ class _Run:
         name, conf, _ = identify_specimen((img / FULL).astype(np.float32), 0.127 / self.p["survey_mag"] / img.shape[1])
         self.specimen = (str(name), float(conf))
         spec = self.p["specimen_masks"].get(name, "") if conf >= float(self.p["specimen_min_conf"]) else ""
-        return self._mask_atlas(det, spec) if spec else None
+        if not spec:
+            return None
+        try:
+            if name == "mems":
+                from pathlib import Path
+                from practice_assets import check_atlas, registered
+                folder = Path(spec.partition("::")[0])
+                if check_atlas(folder, det) == "derived-grid-v1" and not registered(folder, det, img, self.p["survey_mag"]):
+                    self.log.append({"mask_skipped": name, "reason": "overview mismatch"})
+                    return None
+            atlas = self._mask_atlas(det, spec)
+            self.log.append({"mask": name, "tiles": len(atlas.tiles) if atlas else 0})
+            return atlas
+        except Exception as exc:
+            self.log.append({"mask_skipped": name, "reason": str(exc)[:120]})
+            return None
 
     def _survey_points(self) -> list[dict[str, float]]:
         pts = str(self.p["survey_points_um"]).strip()
@@ -322,7 +344,6 @@ class _Run:
             first["detector"] = p["survey_detector"]
         found: list[tuple[dict, float, float, float]] = []
         hi, bgs = 0.0, []
-        shots = []
         det = first.get("detector", self.c.get("detector", "bse"))
         by_specimen = bool(p["specimen_masks"]) and p["recog"] == "fable"
         atlas = None if by_specimen else self._mask_atlas(det)
@@ -342,7 +363,6 @@ class _Run:
                     st = ro.get("stage") or {}
                     mask = exclude_from_atlas(atlas, (float(st.get("x", ctl["stageX"])),
                                                       float(st.get("y", ctl["stageY"]))), px)
-                shots.append((img, ro, px))
                 found += self._find(img, ro, px, mask)
                 continue
             for b in blobs(img, p["bright_frac"]):
@@ -354,26 +374,26 @@ class _Run:
                 x, y = self.to_stage(ro, img, p["survey_mag"], b["u"] - (img.shape[1] - 1) / 2,
                                      b["v"] - (img.shape[0] - 1) / 2)
                 found.append((b, d, x, y))
-        if p["recog"] == "fable" and not found and atlas is not None:
-            # the mask may hide a hunt particle where the reference seed has debris: look once more without it
-            for img, ro, px in shots:
-                found += self._find(img, ro, px, None)
+        if atlas is not None:
+            self.log.append({"before_dedup": len(found), "deprioritized_layout": sum(bool(e[0].get("layout")) for e in found)})
         self.bright_min = float(np.median(bgs)) + p["verify_rel_bright"] * (hi - float(np.median(bgs)))
         # Whole particles first: a blob cut by the frame border (finder kind particle-cut, shape score 0 on
         # layout edges, e.g. 34 um on asic s7) is re-imaged whole by an overlapping survey frame if it is real
-        found.sort(key=lambda e: bool(e[0].get("cut", False)))
+        found.sort(key=lambda e: (bool(e[0].get("cut")), bool(e[0].get("layout"))))
         cands: list[tuple[float, float, float]] = []
         cut: list[bool] = []
+        layout: list[bool] = []
         for b, d, x, y in found:
             if b["mean"] < b["bg"] + p["min_rel_bright"] * (hi - b["bg"]):
                 continue
             if all(math.hypot(x - cx, y - cy) > 20e-6 for _, cx, cy in cands):
                 cands.append((d, x, y))
                 cut.append(bool(b.get("cut", False)))
+                layout.append(bool(b.get("layout")))
         if p["order"] == "largest":
-            key = lambda i: (cut[i], -cands[i][0])  # noqa: E731
+            key = lambda i: (cut[i], layout[i], -cands[i][0])  # noqa: E731
         else:
-            key = lambda i: (cut[i], abs(math.log(cands[i][0] / (p["d_expect_um"] * 1e-6))))  # noqa: E731
+            key = lambda i: (cut[i], layout[i], abs(math.log(cands[i][0] / (p["d_expect_um"] * 1e-6))))  # noqa: E731
         cands = [cands[i] for i in sorted(range(len(cands)), key=key)]
         return cands[: int(p["max_candidates"])]
 

@@ -60,3 +60,36 @@ time_est,version,hunt,coat,answered_by,server_verdict,agent_was_sure,server_seco
 2026-12-17 11:51,1dc7ffd,particle-size,carbon,spot,correct,no,102.4,83
 2026-12-17 11:54,1dc7ffd,particle-find,carbon,nj,correct,yes,40.1,42
 2026-12-17 11:56,1dc7ffd,particle-size,carbon,nj,correct,no,109.1,98
+2026-12-17 12:38,6b37015,patch-etched,none,nj,correct,yes,10.8,13
+2026-12-17 12:38,6b37015,patch-unetched,none,jie,correct,yes,19.1,24
+2026-12-17 12:39,6b37015,pad-crack,none,jie,correct,yes,19.3,25
+2026-12-17 12:40,6b37015,particle-find,carbon,spot,correct,no,30.4,40
+2026-12-17 12:41,6b37015,particle-size,carbon,nj,correct,no,100.9,102
+2026-12-17 12:44,6b37015,track-crack,carbon,nj,correct,yes,154.0,91
+2026-12-17 12:49,6b37015,track-short,carbon,strict,correct,yes,120.4,95
+2026-12-17 12:53,6b37015,gap-particle,none,nj,correct,yes,136.7,101
+2026-12-17 12:58,6b37015,cone-angle,none,nj,value out of tolerance,yes,93.7,81
+2026-12-17 14:00,742d344,cone-angle,none,nj,correct,yes,105.7,79
+2026-12-17 14:03,742d344,particle-size,carbon,nj,correct,yes,116.1,80
+2026-12-17 14:07,742d344,cone-angle,none,nj,value out of tolerance,no,105.7,79
+2026-12-17 14:10,742d344,particle-size,carbon,nj,correct,yes,106.4,72
+2026-12-17 14:20,bb22c08,cone-angle,none,nj,correct,no,103.0,79
+2026-12-17 14:23,bb22c08,cone-angle,none,nj,correct,yes,103.3,79
+2026-12-17 14:32,bb22c08,patch-etched,none,nj,correct,yes,15.2,14
+2026-12-17 14:33,bb22c08,patch-unetched,none,jie,correct,yes,21.3,21
+2026-12-17 14:34,bb22c08,pad-crack,none,jie,correct,yes,27.2,26
+2026-12-17 14:35,bb22c08,particle-find,carbon,nj,correct,yes,42.5,42
+2026-12-17 14:37,bb22c08,particle-size,carbon,nj,correct,yes,105.0,75
+2026-12-17 14:40,bb22c08,track-crack,carbon,nj,correct,yes,121.8,84
+2026-12-17 14:44,bb22c08,track-short,carbon,strict,correct,yes,146.2,91
+2026-12-17 14:49,bb22c08,gap-particle,none,grain,correct,yes,110.4,67
+2026-12-17 14:53,bb22c08,cone-angle,none,nj,correct,no,108.2,79
+2026-12-17 14:56,bb22c08,patch-etched,none,nj,correct,yes,13.9,14
+2026-12-17 14:57,bb22c08,patch-unetched,none,jie,correct,yes,19.4,22
+2026-12-17 14:58,bb22c08,pad-crack,none,jie,correct,yes,26.9,25
+2026-12-17 14:59,bb22c08,particle-find,carbon,nj,correct,yes,50.7,42
+2026-12-17 15:02,bb22c08,particle-size,carbon,nj,correct,yes,123.7,88
+2026-12-17 15:09,bb22c08,track-crack,carbon,nj,correct,yes,121.1,86
+2026-12-17 15:15,bb22c08,track-short,carbon,jie,correct,yes,184.5,120
+2026-12-17 15:29,bb22c08,gap-particle,none,grain,correct,yes,91.4,61
+2026-12-17 15:34,bb22c08,cone-angle,none,nj,correct,no,97.4,78

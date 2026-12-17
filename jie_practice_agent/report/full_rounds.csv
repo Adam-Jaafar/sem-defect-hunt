@@ -1,0 +1,19 @@
+round,time_est,build,hunt,coat,answered_by,server_verdict,agent_was_sure,server_seconds,actions,touch_alarm,answer_sent
+1,2026-12-17 14:32,bb22c08,patch-etched,none,nj,correct,yes,15.2,14,no,"x -85.60 um, y -24.79 um"
+1,2026-12-17 14:33,bb22c08,patch-unetched,none,jie,correct,yes,21.3,21,no,47.02 um
+1,2026-12-17 14:34,bb22c08,pad-crack,none,jie,correct,yes,27.2,26,no,"x 520.05 um, y -39.72 um"
+1,2026-12-17 14:35,bb22c08,particle-find,carbon,nj,correct,yes,42.5,42,no,"x 433.86 um, y -429.38 um"
+1,2026-12-17 14:37,bb22c08,particle-size,carbon,nj,correct,yes,105.0,75,no,4.80 um
+1,2026-12-17 14:40,bb22c08,track-crack,carbon,nj,correct,yes,121.8,84,no,"x -459.51 um, y 56.82 um"
+1,2026-12-17 14:44,bb22c08,track-short,carbon,strict,correct,yes,146.2,91,no,"x -407.81 um, y 243.80 um"
+1,2026-12-17 14:49,bb22c08,gap-particle,none,grain,correct,yes,110.4,67,no,"x 164.65 um, y 39.77 um"
+1,2026-12-17 14:53,bb22c08,cone-angle,none,nj,correct,no,108.2,79,no,4.56 deg
+2,2026-12-17 14:56,bb22c08,patch-etched,none,nj,correct,yes,13.9,14,no,"x -1.43 um, y -87.60 um"
+2,2026-12-17 14:57,bb22c08,patch-unetched,none,jie,correct,yes,19.4,22,no,58.88 um
+2,2026-12-17 14:58,bb22c08,pad-crack,none,jie,correct,yes,26.9,25,no,"x 521.56 um, y 49.96 um"
+2,2026-12-17 14:59,bb22c08,particle-find,carbon,nj,correct,yes,50.7,42,no,"x 432.79 um, y -409.48 um"
+2,2026-12-17 15:02,bb22c08,particle-size,carbon,nj,correct,yes,123.7,88,no,5.79 um
+2,2026-12-17 15:09,bb22c08,track-crack,carbon,nj,correct,yes,121.1,86,no,"x -472.12 um, y 146.68 um"
+2,2026-12-17 15:15,bb22c08,track-short,carbon,jie,correct,yes,184.5,120,no,"x -404.58 um, y 238.75 um"
+2,2026-12-17 15:29,bb22c08,gap-particle,none,grain,correct,yes,91.4,61,no,"x 151.51 um, y 16.71 um"
+2,2026-12-17 15:34,bb22c08,cone-angle,none,nj,correct,no,97.4,78,no,14.49 deg

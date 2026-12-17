@@ -1,6 +1,6 @@
 """The three complete agents, behind one call:  solver(session, task, meta, out, used, send)
 
-  nj    the rehearsed policies in lab/ (one per task), with the electron-gun guard. lab/ is an unchanged copy.
+  nj    the rehearsed policies in lab/ (one per task), with the electron-gun guard. See INTEGRATION.md for local adaptations.
   jie   the practice agent in practice_task.py and agent/ (6 tasks).
   grain gap-particle only: grain.py, its own detector and search.
   strict the strict solver in strict/, an unchanged copy: it answers after two matching looks or stays silent.
@@ -44,7 +44,7 @@ def found(task, log, least, value):
         # look of 18.9 was right although charging had moved the zoomed pictures by 12 um.
         return task == 'patch-etched' and any(max(q.get('snr') or [0.]) >= 12 for q in log if q.get('method') == 'reffree')
     if task == 'cone-angle':
-        return not any(q.get('answer') == 'prior' for q in log)
+        return not any(q.get('answer') == 'prior' or q.get('wide_estimate') or q.get('network') == 'disagreement' for q in log)
     if task == 'patch-unetched':
         return abs(value - 22.8e-6) > 1e-12
     return any(q.get('ok') or q.get('answer_here') for q in log)                  # particles: one view passed all its checks
@@ -56,7 +56,21 @@ def seen(task, log, value):
         return any(v > 6.5 for q in log if q.get('method') == 'reffree' for v in q.get('snr') or [])        # defect-free frames give 5 to 6
     if task.startswith('particle'):
         return any('final_mag' in q for q in log) and not any(q.get('fallback') == 'd_expect' for q in log)
+    if task == 'cone-angle':
+        # The mean may fall below 10 degrees even when the raw formula was above 10.
+        return bool(value is not None and 0 < value < np.pi / 2
+                    and not any(q.get('answer') == 'prior' for q in log))
     return found(task, log, 0., value)
+
+
+def repeated_size(first, white, first_mag, r):
+    """Agreement only counts on clean edges measured at different scales."""
+    import size
+    b = r.get('bse', {})
+    return bool(r.get('ok') and first > 0 and first_mag > 0 and r.get('mag', 0) > 0
+                and abs(r['mag'] / first_mag - 1) >= .05 and white < size.LIMIT
+                and b.get('clipped', 1) < size.LIMIT and b.get('edge_rays', 0) > .85
+                and b.get('edge_spread', 1) < .03 and abs(r['value'] / first - 1) <= .015)
 
 
 def measure_again(session, out, first):
@@ -67,6 +81,9 @@ def measure_again(session, out, first):
     at, ro = session.get(), session.readouts()
     white = size.clipped(size.grey(session.image()), .5 * first / ro['pixel'])
     r = size.measure(session, float(at['stageX']), float(at['stageY']), float(first), aligned(out))
+    r['first_mag'] = at.get('mag', 0)
+    r['repeated'] = repeated_size(first, white, r['first_mag'], r)
+    r['sure'] = r['repeated']
     for k, a in r.pop('pictures'):
         cv2.imwrite(str(out / f'size_{k}.png'), (a * 65535).astype(np.uint16))
     (out / 'size.json').write_text(json.dumps(dict(first=first, first_clipped=white, **r), indent=1, default=float))
@@ -119,10 +136,8 @@ def nj(session, task, meta, out, used, send):
                     start=dict(meta['start']['controls']))
     live = json.loads((HERE / 'lab/data/live_params.json').read_text())[info.id]
     params = dict(live['params'])
-    masks = {k: v for k, v in (params.get('specimen_masks') or {}).items() if Path(v.split('::')[0]).expanduser().is_dir()}
-    if 'specimen_masks' in params and masks != params['specimen_masks']:
-        print('  note: no reference pictures for the mems mask on this computer; searching without it')
-        params['specimen_masks'] = masks
+    import practice_assets
+    practice_assets.configure(task, params)
     if params.get('comb_overview_mag'):                          # at 250x one of the two combs was cut off (17 December) and never searched
         params['comb_overview_mag'] = 200.
     if task == 'particle-size':                                  # as in nj/integration-v1 2c2ca15: right 4 of 5 on the server
@@ -171,6 +186,9 @@ def strict(session, task, meta, out, used, send):
     a = Agent(session, task, folder, locked=meta['locked'], seconds=SECONDS, writes=ACTIONS)
     try:
         answer = a.solve()
+        if task == 'cone-angle' and not np.deg2rad(4.) <= answer.get('value', np.nan) <= np.deg2rad(10.):
+            print('  strict stays silent: angle outside the configured range')
+            return
         send(sure=True, **answer)
     except Stop as e:
         print(f'  strict stays silent: {e}')
