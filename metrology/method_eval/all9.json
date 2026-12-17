@@ -1,0 +1,137 @@
+[
+ {
+  "case": "try-hunt-particle-find",
+  "kind": "locate",
+  "best": "outer_circle",
+  "best_err": 0.35261979488162015,
+  "scores": {
+   "otsu_area": 0.3962088159492083,
+   "halfmax_area": 0.4127977504338064,
+   "radial_erf": 0.3849854950225995,
+   "feret_mean": 0.4127977504338064,
+   "outer_circle": 0.35261979488162015,
+   "outer_ellipse": 0.3529389308143312,
+   "hough": 2.3892208783651623,
+   "ransac_ellipse": 0.4835790150212414
+  }
+ },
+ {
+  "case": "try-hunt-particle-size",
+  "kind": "measure_d",
+  "best": "outer_circle",
+  "best_err": 0.013077747394550669,
+  "scores": {
+   "otsu_area": 14.15447151421692,
+   "halfmax_area": 0.170455929184443,
+   "radial_erf": 2.1441343737841723,
+   "feret_mean": 0.4415810302323088,
+   "outer_circle": 0.013077747394550669,
+   "outer_ellipse": 0.021756472111010616,
+   "hough": 0.3724632269595867,
+   "ransac_ellipse": 0.19698444504085363
+  }
+ },
+ {
+  "case": "try-hunt-pad-crack",
+  "kind": "locate",
+  "best": "otsu_area",
+  "best_err": 0.0010743492148908593,
+  "scores": {
+   "otsu_area": 0.0010743492148908593,
+   "halfmax_area": 2.666903736865096,
+   "radial_erf": 11.549957688588654,
+   "feret_mean": 2.666903736865096,
+   "outer_circle": 11.574819153035298,
+   "outer_ellipse": 11.536162163389053,
+   "hough": 4.095539019188419,
+   "ransac_ellipse": 2.4430652406874516
+  }
+ },
+ {
+  "case": "try-hunt-patch-unetched",
+  "kind": "measure_side",
+  "best": "halfmax_area",
+  "best_err": 1.662197630738101,
+  "scores": {
+   "otsu_area": 1.9180897512680146,
+   "halfmax_area": 1.662197630738101,
+   "radial_erf": 4.946966893861959,
+   "feret_mean": 3.68709285571625,
+   "outer_circle": 6.797349804832008,
+   "outer_ellipse": 9.308530002848224,
+   "hough": 2.7894145310397263,
+   "ransac_ellipse": 29.792656085639493
+  }
+ },
+ {
+  "case": "try-hunt-patch-etched",
+  "kind": "locate",
+  "best": "halfmax_area",
+  "best_err": 0.03504310197272406,
+  "scores": {
+   "otsu_area": 2.786935617115031,
+   "halfmax_area": 0.03504310197272406,
+   "radial_erf": 2.231061013386087,
+   "feret_mean": 0.03504310197272406,
+   "outer_circle": 2.4973156611080087,
+   "outer_ellipse": 2.0572785725897194,
+   "hough": 4.753810476903708,
+   "ransac_ellipse": 5.596976300160525
+  }
+ },
+ {
+  "case": "try-hunt-gap-particle",
+  "kind": "locate",
+  "best": "ransac_ellipse",
+  "best_err": 0.0012664629504082476,
+  "scores": {
+   "otsu_area": 0.004403591905316708,
+   "halfmax_area": 0.005485154542341819,
+   "radial_erf": 0.0030053226841697,
+   "feret_mean": 0.005485154542341819,
+   "outer_circle": 0.0018382031028464974,
+   "outer_ellipse": 0.0027421453661630466,
+   "hough": 0.07703467695922128,
+   "ransac_ellipse": 0.0012664629504082476
+  }
+ },
+ {
+  "case": "try-hunt-track-crack",
+  "kind": "locate",
+  "best": "radial_erf",
+  "best_err": 0.08568482732375528,
+  "scores": {
+   "otsu_area": 0.1918585615348379,
+   "halfmax_area": 0.23026968764137007,
+   "radial_erf": 0.08568482732375528,
+   "feret_mean": 0.23026968764137007,
+   "outer_circle": 0.3838131930796421,
+   "outer_ellipse": 0.33915830475225023,
+   "hough": 1.4571572915498527,
+   "ransac_ellipse": 131.8126754745785
+  }
+ },
+ {
+  "case": "try-hunt-track-short",
+  "kind": "locate*",
+  "best": "halfmax_area",
+  "best_err": 0.5485116261979384,
+  "scores": {
+   "otsu_area": 1.9549621725213837,
+   "halfmax_area": 0.5485116261979384,
+   "radial_erf": 1.044865975321064,
+   "feret_mean": 0.5485116261979384,
+   "outer_circle": 3.2522303132974275,
+   "outer_ellipse": 2.370400776344406,
+   "hough": 1.00823060543738,
+   "ransac_ellipse": 49.16298675530701
+  }
+ },
+ {
+  "case": "try-hunt-cone-angle",
+  "kind": "measure_angle",
+  "best": null,
+  "note": "no usable image (case not solved)",
+  "scores": {}
+ }
+]
