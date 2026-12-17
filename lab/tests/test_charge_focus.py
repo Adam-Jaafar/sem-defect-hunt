@@ -34,7 +34,7 @@ class TestChargeAwareFocus(unittest.TestCase):
             trace.append((s.phase, round(pos.get("stageX", 0) * 1e6, 1), round(pos.get("stageY", 0) * 1e6, 1)))
             return acq0()
         s.set, s.acquire = set_, acq
-        p = {**LIVE[tid]["params"], "detect_mode": "grating", "golden_min_snr": 0.0}
+        p = {**LIVE[tid]["params"], "detect_mode": "grating", "golden_min_snr": 0.0, "confirm": False}
         try:
             get_policy("nj_fsm")(s, task, np.random.default_rng(0), params=p)
         except RunOver:
