@@ -67,6 +67,56 @@ class TestScored(unittest.TestCase):
             self.assertEqual(score_run.main(["--challenge", "hunt-pad-crack", "--approved", "hunt-track-crack"]), 3)
             self.assertEqual(score_run.main(["--challenge", "try-hunt-pad-crack", "--approved", "try-hunt-pad-crack"]), 3)
 
+    def test_scored_request_guard(self):
+        from lab.live.practice_run import Blocked, PracticeGuard
+        from lab.live.score_run import SCORED
+
+        class Http:
+            def __init__(self):
+                self.sent = []
+
+            def request(self, method, path, **kw):
+                self.sent.append((method, path))
+                return "ok"
+
+        h = Http()
+        g = PracticeGuard(h, "hunt-pad-crack", pattern=SCORED, verbs=("start",))
+        for path in ("/v1/challenges/hunt-pad-crack/restart", "/v1/challenges/hunt-pad-crack/give_up",
+                     "/v1/challenges/hunt-track-crack/start", "/v1/challenges/try-hunt-pad-crack/start", "/v1/sessions/x/submit"):
+            with self.assertRaises(Blocked):
+                h.request("POST", path)
+        self.assertEqual(h.sent, [])
+        h.request("POST", "/v1/challenges/hunt-pad-crack/start")
+        g.sid = "mine"
+        h.request("POST", "/v1/sessions/mine/submit")
+        with self.assertRaises(Blocked):
+            h.request("POST", "/v1/sessions/other/submit")
+        for cid in ("try-hunt-pad-crack", "x", "HUNT-pad-crack"):
+            with self.assertRaises(Blocked):
+                PracticeGuard(Http(), cid, pattern=SCORED, verbs=("start",))
+
+    def test_flags_from_live_params_and_command_line(self):
+        import argparse
+
+        from lab.live.practice_run import add_flag_args, resolve_flags
+
+        ap = argparse.ArgumentParser()
+        add_flag_args(ap)
+        live = {"flags": {"col_align": True, "prep_mag": 10000.0}}
+        self.assertEqual(resolve_flags(live, ap.parse_args([])),
+                         {"prepared": False, "prep_target": False, "prep_mag": 10000.0, "col_align": True,
+                          "col_align_version": 1, "col_align_xy": None, "col_align_mag": None, "col_align_dwell": None,
+                          "col_align_res": None})
+        f = resolve_flags(live, ap.parse_args(["--prep-target", "--prep-mag", "12000"]))
+        self.assertTrue(f["prep_target"] and f["col_align"])
+        self.assertEqual(f["prep_mag"], 12000.0)
+        f = resolve_flags({"flags": {"col_align": True, "col_align_version": 3}}, ap.parse_args(["--col-align-xy=-414.5,-120"]))
+        self.assertEqual((f["col_align_version"], f["col_align_xy"]), (3, "-414.5,-120"))
+        f = resolve_flags({"flags": {"col_align_mag": 1000.0}}, ap.parse_args(["--col-align-dwell", "3e-7", "--col-align-res", "512x384"]))
+        self.assertEqual((f["col_align_mag"], f["col_align_dwell"], f["col_align_res"]), (1000.0, 3e-7, "512x384"))
+        self.assertEqual(resolve_flags(live, ap.parse_args(["--col-align-version", "3"]))["col_align_version"], 3)
+        self.assertEqual(resolve_flags({}, ap.parse_args([]))["col_align"], False)
+
 
 if __name__ == "__main__":
     unittest.main()

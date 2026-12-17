@@ -21,11 +21,18 @@
    "drift_ref_um": "-520.0,-135.0",
    "pre_focus_field_um": "56.0,0",
    "focus_walk_fields": 1.0,
-   "focus_offset_um": -91.5
+   "focus_offset_um": -91.5,
+   "min_zoom_ratio": 2.8
   },
   "charging": "Request 04 (2026-12-15): asic charges at 5.5 kV spot 5 on every re-exposure (fresh 0.31 -> 0.73 in 5 frames; 9400x second frame 0.94). Survey tiles do not overlap; both focus brackets run on the neighbouring band; the candidate gets one zoom and one verify frame.",
   "drift": "Pre-focus sweep on the lower left window corner (-520, -135) um, a non-periodic field outside both bands; one frame there after the survey at a sampled focus gives the drift direction (helper, DriftTracker).",
-  "focus": "Track s11 rehearsal (2026-12-16): a focus bracket on the blank corner only measures the charge (sharpness 0.28 -> 0.08 over 5 frames) and chose the end, -120 um from focus. Now: one frame at the corner (drift pair), the pre-focus bracket on the neighbouring band with each frame on a fresh field; the candidate brackets walk the same way; a flat bracket keeps the prior wd - 91.5 um (asic atlas s7/s11/s731: -90 to -93 um at 2350x)."
+  "focus": "Track s11 rehearsal (2026-12-16): a focus bracket on the blank corner only measures the charge (sharpness 0.28 -> 0.08 over 5 frames) and chose the end, -120 um from focus. Now: one frame at the corner (drift pair), the pre-focus bracket on the neighbouring band with each frame on a fresh field; the candidate brackets walk the same way; a flat bracket keeps the prior wd - 91.5 um (asic atlas s7/s11/s731: -90 to -93 um at 2350x).",
+  "flags": {
+   "col_align": true,
+   "col_align_version": 3,
+   "col_align_mag": 1000.0,
+   "col_align_dwell": 3e-07
+  }
  },
  "hunt-track-short": {
   "policy": "nj_fsm",
@@ -49,10 +56,17 @@
    "drift_ref_um": "-520.0,-135.0",
    "pre_focus_field_um": "-56.0,0",
    "focus_walk_fields": 1.0,
-   "focus_offset_um": -91.5
+   "focus_offset_um": -91.5,
+   "blob_k_sigma": 25.0
   },
   "charging": "Request 04 (2026-12-15): asic charges at 5.5 kV spot 5 on every re-exposure (fresh 0.31 -> 0.73 in 5 frames; 9400x second frame 0.94). Survey tiles do not overlap; both focus brackets run on the neighbouring band; the candidate gets one zoom and one verify frame.",
-  "focus": "Track s11 rehearsal (2026-12-16): a focus bracket on the blank corner only measures the charge (sharpness 0.28 -> 0.08 over 5 frames) and chose the end, -120 um from focus. Now: one frame at the corner (drift pair), the pre-focus bracket on the neighbouring band with each frame on a fresh field; the candidate brackets walk the same way; a flat bracket keeps the prior wd - 91.5 um (asic atlas s7/s11/s731: -90 to -93 um at 2350x)."
+  "focus": "Track s11 rehearsal (2026-12-16): a focus bracket on the blank corner only measures the charge (sharpness 0.28 -> 0.08 over 5 frames) and chose the end, -120 um from focus. Now: one frame at the corner (drift pair), the pre-focus bracket on the neighbouring band with each frame on a fresh field; the candidate brackets walk the same way; a flat bracket keeps the prior wd - 91.5 um (asic atlas s7/s11/s731: -90 to -93 um at 2350x).",
+  "flags": {
+   "col_align": true,
+   "col_align_version": 3,
+   "col_align_mag": 1000.0,
+   "col_align_dwell": 3e-07
+  }
  },
  "hunt-pad-crack": {
   "policy": "nj_fsm",
@@ -71,6 +85,10 @@
    "candidate_boxes_um": "489.7,550.9,220,281.2;489.7,550.9,119.8,181;489.7,550.9,19.8,81;489.7,550.9,-80.2,-19;489.7,550.9,-180.1,-118.9;489.7,550.9,-280.3,-219.1;-550.8,-489.6,-30,31.2",
    "focus_away_fields": 1.0,
    "focus_away_axis": "x_out"
+  },
+  "flags": {
+   "col_align": true,
+   "col_align_version": 3
   }
  },
  "hunt-gap-particle": {
@@ -95,7 +113,13 @@
    "comb_overview_mag": 250.0,
    "box_x_margin_um": 8.0
   },
-  "comb": "find_combs (helper f9cf3f2) on a 250x overview at (0,0) after the pre-focus; the 1650x survey and the 2500x second pass tile only the comb boxes. Request 06: boxes contain every finger tile of s731, s7, s11."
+  "comb": "find_combs (helper f9cf3f2) on a 250x overview at (0,0) after the pre-focus; the 1650x survey and the 2500x second pass tile only the comb boxes. Request 06: boxes contain every finger tile of s731, s7, s11.",
+  "flags": {
+   "col_align": true,
+   "col_align_version": 3,
+   "prep_target": true,
+   "prep_mag": 10000.0
+  }
  },
  "hunt-particle-find": {
   "policy": "nj_particle",
@@ -123,7 +147,7 @@
    "survey_mag": 150.0,
    "survey_points_um": "0,0;-300,-400;0,-400;300,-400;-300,0;300,0;-300,400;0,400;300,400",
    "survey_detector": "bse",
-   "measure_detector": "start",
+   "measure_detector": "bse",
    "specimen_masks": {
     "mems": "~/nano_jacket/data/live_captures_fable/01_overview/mems_s7::hunt_{det}_m300"
    },
@@ -132,7 +156,8 @@
    "survey_d_min_um": 3.0,
    "survey_d_max_um": 20.0,
    "order": "expect",
-   "d_expect_um": 7.5
+   "d_expect_um": 7.5,
+   "final_px": 60.0
   }
  },
  "hunt-patch-etched": {
@@ -174,7 +199,8 @@
    "survey_mag": 150.0,
    "measure_mag": 30000.0,
    "measure_frames": 3,
-   "pre_focus": false
+   "pre_focus": false,
+   "angle_net": "/storage/yilongdai/nj_angle_net/C/best.pt"
   }
  }
 }

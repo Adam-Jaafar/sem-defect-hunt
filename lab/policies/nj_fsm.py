@@ -126,6 +126,19 @@ DEFAULTS: dict[str, Any] = {
     "survey2_points_um": None,     # magnification and these points (gap-particle: 0.45 um grains are found in
                                    # half the cases at 1650x, 0.3 um in all at 2500x; Fable)      # "x,y;x,y;...": survey exactly these stage positions, in this order
     "focus_away_fields": 0.0,
+    "blob_k_sigma": 0.0,           # reffree: > 0 adds bright compact blobs of expected_diam_um above this robust z
+                                   # (difference of Gaussians); z = blob_k_sigma counts as golden_min_snr
+                                   # (track-short live r3: the short z 36-82, bar edges and wires at most 17)
+    "strong_keep_snr": 0.0,        # confirm: a candidate this strong in the survey is answered even when the zoom does not
+                                   # see it again (live gap-particle 2304: lost at 3918x by blur, then a weak one answered);
+                                   # the stage goes back onto it at the verify magnification first
+    "box_keep_snr": 0.0,           # a candidate this strong is boxed without box_x_margin_um (live 2330: snr 24.6 at
+                                   # 0.4-0.9 um inside the margin of the overview box, demoted, a weak one answered)
+    "relocate_min_ncc": 0.0,       # verify relocate: below this match the zoom position is kept (live: ncc 0.03-0.05)
+    "stig_shift_probe_d": 0.0,     # confirm: > 0 probes the stigmator de-centring before the answer: one frame with
+                                   # stigX+d, stigY+d against one at the present stig; the target's displacement per
+                                   # stig unit extrapolates the answer to stig 0 (col_align3 leaves |stig| 0.3-0.6;
+                                   # live track-crack: centred, sharp breaks judged "not at the target"); 2 writes
     "box_x_margin_um": 0.0,        # candidates this close to the x ends of a candidate box are dropped (gap-particle:
                                    # comb finger ends, s731 rehearsal false hit 12.3 at 5 um inside the box edge)
     "focus_walk_fields": 0.0,      # > 0: every frame of a focus or stigmator bracket on a fresh field, this many
@@ -136,6 +149,10 @@ DEFAULTS: dict[str, Any] = {
                                    # needs a non-periodic field), then the pre_focus bracket here, e.g. on the
                                    # neighbouring wire band
     "keep_prior_if_flat": True,    # fine_focus: no clear peak (best / worst < min_sharp_ratio) keeps the start focus
+    "focus_edge_chase": 0,         # fine_focus: a bracket peaking at an end is repeated around that end, same step, at
+                                   # most this many times (live gap-particle 0003: two brackets peaked at -60 / -84 um,
+                                   # the second round shrank around the end and the verify frame stayed blank)
+    "focus_mid": False,            # fine_focus: focus = mean of the x-edge and y-edge peaks (middle of the line foci)
     "focus_away_axis": "x",        # x | y: step aside along this stage axis (along the wires on track arrays);
                                    # x_out: along x away from stage x = 0 (pads: off the chip centre);
                                    # x_box: along x towards the centre of the candidate box that holds the
@@ -189,6 +206,75 @@ def _sharpness(img: np.ndarray, measure: str = "mean2") -> float:
     gx, gy = ndimage.sobel(a, 1), ndimage.sobel(a, 0)
     den = np.var(a) if measure == "var" else np.mean(a) ** 2
     return float(np.mean(gx * gx + gy * gy) / (den + 1e-9))
+
+
+def _dir_sharpness(img: np.ndarray) -> tuple[float, float]:
+    """Edge energy of x edges (gradient along x) and of y edges, each over the squared mean.  With astigmatism the
+    two peak at the two line foci, on either side of the focus of least confusion."""
+    a = ndimage.gaussian_filter(img.astype(np.float64), 1.0)
+    gx, gy = ndimage.sobel(a, 1), ndimage.sobel(a, 0)
+    den = np.mean(a) ** 2 + 1e-9
+    return float(np.mean(gx * gx) / den), float(np.mean(gy * gy) / den)
+
+
+def _peak(f: np.ndarray, v: np.ndarray) -> float | None:
+    """Parabolic peak of v(f) at an interior maximum; None at an end of the bracket or without a maximum."""
+    i = int(np.argmax(v))
+    if not 0 < i < len(v) - 1:
+        return None
+    a, b, c = v[i - 1], v[i], v[i + 1]
+    den = a - 2 * b + c
+    if den >= 0:
+        return None
+    return float(f[i] + 0.5 * (a - c) / den * (f[i + 1] - f[i]))
+
+
+def _blobs(img: np.ndarray, pixel_m: float, d_m: float, k_sigma: float, snr_at_k: float, max_n: int = 5) -> list:
+    """Bright compact blobs about d_m across: difference of Gaussians (0.35 d and 3 times that), each row against its
+    own median first (line streaks), in units of the robust spread of the response over the frame."""
+    a = np.asarray(img, np.float64)
+    a = a / (65535.0 if a.max() > 255 else 255.0)
+    a[:2, :] = np.median(a)
+    a[:, :2] = np.median(a)
+    a = a - np.median(a, axis=1, keepdims=True)
+    sg = max(1.0, 0.35 * d_m / pixel_m)
+    r = ndimage.gaussian_filter(a, sg) - ndimage.gaussian_filter(a, 3 * sg)
+    z = (r - np.median(r)) / (1.4826 * float(np.median(np.abs(r - np.median(r)))) + 1e-12)
+    pk = (z == ndimage.maximum_filter(z, int(2 * d_m / pixel_m) | 1)) & (z > k_sigma)
+    b = max(1, int(0.02 * a.shape[1]))
+    pk[:b, :] = pk[-b:, :] = False
+    pk[:, :b] = pk[:, -b:] = False
+    vs, us = np.nonzero(pk)
+    cu, cv = (a.shape[1] - 1) / 2.0, (a.shape[0] - 1) / 2.0
+    out = []
+    for i in np.argsort(-z[vs, us])[:max_n]:
+        u, v, zi = float(us[i]), float(vs[i]), float(z[vs[i], us[i]])
+        out.append(SimpleNamespace(u=u, v=v, dx_m=-(u - cu) * pixel_m, dy_m=-(v - cv) * pixel_m, size_m=d_m, score=1.0,
+                                   kind="blob", info={"snr": snr_at_k * zi / k_sigma, "z": zi, "by": "blob"}))
+    return out
+
+
+def _phase_shift(a: np.ndarray, b: np.ndarray, half: int = 192) -> tuple[float, float, float]:
+    """(du, dv) [px] of the content of b against a in a centre window (phase correlation, parabolic peak), peak value."""
+    a, b = np.asarray(a, np.float64), np.asarray(b, np.float64)
+    h, w = a.shape
+    half = min(half, h // 2 - 1, w // 2 - 1)
+    sl = (slice(h // 2 - half, h // 2 + half), slice(w // 2 - half, w // 2 + half))
+    a, b = a[sl], b[sl]
+    win = np.outer(np.hanning(a.shape[0]), np.hanning(a.shape[1]))
+    cross = np.fft.fft2((b - b.mean()) * win) * np.conj(np.fft.fft2((a - a.mean()) * win))
+    r = np.fft.ifft2(cross / (np.abs(cross) + 1e-9)).real
+    iy, ix = np.unravel_index(int(np.argmax(r)), r.shape)
+
+    def sub(c: int, n: int, get) -> float:
+        m, z, q = get((c - 1) % n), get(c), get((c + 1) % n)
+        den = m - 2 * z + q
+        return c + (0.5 * (m - q) / den if den < 0 else 0.0)
+    fy = sub(iy, r.shape[0], lambda k: r[k, ix])
+    fx = sub(ix, r.shape[1], lambda k: r[iy, k])
+    fy -= r.shape[0] if fy > r.shape[0] / 2 else 0
+    fx -= r.shape[1] if fx > r.shape[1] / 2 else 0
+    return float(fx), float(fy), float(r.max())
 
 
 def _to8(frame: np.ndarray) -> np.ndarray:
@@ -483,14 +569,14 @@ class _Run:
             return math.copysign(abs(away), centre - cx), 0.0
         return away, 0.0
 
-    def _in_boxes(self, x: float, y: float) -> bool:
+    def _in_boxes(self, x: float, y: float, margin: bool = True) -> bool:
         spec = self.p["candidate_boxes_um"]
         if not spec:
             return True
         for b in str(spec).split(";"):
             if b.strip():
                 x0, x1, y0, y1 = (float(v) * 1e-6 for v in b.split(","))
-                mx = float(self.p["box_x_margin_um"]) * 1e-6
+                mx = float(self.p["box_x_margin_um"]) * 1e-6 if margin else 0.0
                 if x0 + mx <= x <= x1 - mx and y0 <= y <= y1:
                     return True
         return False
@@ -500,11 +586,18 @@ class _Run:
         from ..recog.api import find_target  # noqa: PLC0415
 
         cs = find_target(img, pixel, self.task.id, k_sigma=float(self.p["grating_k_sigma"]))
+        if float(self.p.get("blob_k_sigma") or 0.0) > 0:
+            d = float(self.p["expected_diam_um"] or EXPECTED_DIAM_UM.get(self.task.id, 1.5)) * 1e-6
+            cs = sorted(list(cs) + _blobs(img, pixel, d, float(self.p["blob_k_sigma"]), float(self.p["golden_min_snr"])),
+                        key=lambda c: -float(c.info.get("snr", 0.0)))
         self.log.append({"method": "reffree", "n": len(cs),
                          "snr": [round(float(c.info.get("snr", 0.0)), 1) for c in cs[:3]]})
         cap = 0.5 * float(self.p["golden_min_snr"])
+        bk = float(self.p.get("box_keep_snr") or 0.0)
         scored = [(min(float(c.info.get("snr", 0.0)), cap)
-                   if self._weak(c) or not self._in_boxes(x + c.dx_m, y + c.dy_m) else float(c.info.get("snr", 0.0)), c)
+                   if self._weak(c) or not self._in_boxes(x + c.dx_m, y + c.dy_m,
+                                                          margin=not (bk > 0 and float(c.info.get("snr", 0.0)) >= bk))
+                   else float(c.info.get("snr", 0.0)), c)
                   for c in cs]
         scored.sort(key=lambda q: -q[0])
         if not scored:
@@ -641,16 +734,18 @@ class _Run:
         f0 = f_start = float(self.c["focus"])
         step = p["fine_focus_step_um"] * 1e-6
         ok = True
-        for rnd in range(int(p["fine_focus_rounds"])):
+        rnd, chase = 0, int(p.get("focus_edge_chase") or 0)
+        while rnd < int(p["fine_focus_rounds"]):
             n = int(p["fine_focus_points"])
             if n < 3 or self.actions_left() <= p["reserve_actions"] + n:
                 break
             ks = np.arange(n) - (n - 1) / 2.0
-            vals = []
+            vals, dirs = [], []
             for k in ks:
                 self.write("focus", focus=f0 + k * step, **self._walk_next())
                 img, _ = self.frame("focus")
                 vals.append(_sharpness(img, self.p["sharp_measure"]))
+                dirs.append(_dir_sharpness(img))
             vals = np.array(vals)
             i = int(np.argmax(vals))
             best = f0 + ks[i] * step
@@ -660,13 +755,24 @@ class _Run:
                 if den < 0:
                     best += 0.5 * (a - c) / den * step
             ok = vals.max() / max(vals.min(), 1e-12) >= p["min_sharp_ratio"]
+            mid = None
+            if p.get("focus_mid") and ok:
+                fs, d = f0 + ks * step, np.array(dirs)
+                px, py = (_peak(fs, d[:, j]) if d[:, j].max() / max(d[:, j].min(), 1e-12) >= p["min_sharp_ratio"]
+                          else None for j in (0, 1))
+                if px is not None and py is not None:
+                    mid = best = 0.5 * (px + py)
             self.log.append({"focus_bracket_um": [round((f0 + k * step - f_start) * 1e6, 1) for k in ks],
-                             "sharp": [round(float(v), 4) for v in vals], "ok": bool(ok), "walk": bool(self._walking())})
+                             "sharp": [round(float(v), 4) for v in vals], "ok": bool(ok), "walk": bool(self._walking()),
+                             **({"mid_um": round((mid - f_start) * 1e6, 1)} if mid is not None else {})})
             if not ok and p["keep_prior_if_flat"]:
                 break
             f0 = best
+            if i in (0, n - 1) and mid is None and chase > 0:
+                chase -= 1                      # the peak lies beyond this end: same step, centred on the end
+                continue
             step *= p["second_round_shrink"]
-            del rnd
+            rnd += 1
         self.pending["focus"] = f0
         self.c["focus"] = f0
         return ok
@@ -853,8 +959,15 @@ class _Run:
             if confirm:
                 here = self.seen_again(vimg, vro, (float(self.c["stageX"]), float(self.c["stageY"])))
                 seen = [q for q in self.sightings + [here] if q is not None]
+                sk = float(p.get("strong_keep_snr") or 0.0)
                 if seen:                        # the frame that shows all of it with fine pixels and little drift
                     best = min([q for q in seen if not q["cut"]] or seen, key=lambda q: 2.0 * q["pixel"] + float(q["d0"] or 0.0))
+                elif sk > 0 and cand["snr"] >= sk:
+                    best = cand                 # strong in the survey: answer it, with the view on it (inView, big)
+                    if math.hypot(float(self.c["stageX"]) - cand["x"], float(self.c["stageY"]) - cand["y"]) > 0.2 * 0.127 / vm:
+                        self.write("verify", stageX=cand["x"], stageY=cand["y"])
+                        self.frame("verify")
+                    self.log.append({"strong_keep": round(float(cand["snr"]), 1)})
                 elif not last and nxt_ok:
                     continue
                 else:                           # none was seen again: the strongest of the survey
@@ -862,8 +975,10 @@ class _Run:
                     if k:
                         self.write("verify", stageX=best["x"], stageY=best["y"])
                         self.frame("verify")
-                s.phase = "submit"
                 cx, cy = self.undrift(best)
+                if float(p.get("stig_shift_probe_d") or 0.0) > 0:
+                    cx, cy = self.stig_shift_probe(cx, cy, float(p["stig_shift_probe_d"]))
+                s.phase = "submit"
                 s.submit(x=cx, y=cy)
                 return
             if not sharp_ok and not last and nxt_ok:
@@ -872,6 +987,45 @@ class _Run:
             cx, cy = self.drift_fix(cx, cy, vro if zref is not None else self.last_ro)
             s.submit(x=cx, y=cy)
             return
+
+    def stig_shift_probe(self, x: float, y: float, d: float) -> tuple[float, float]:
+        """Answer corrected for the image shift of the stigmator excitation (extrapolated to stig 0). One frame at the
+        present stig, one at stigX+d / stigY+d, then the stig is written back (sharp at submit). Across the wires the
+        displacement comes from the frame correlation, along them from the two sightings of the target. Kept as it
+        was when either frame does not see the target, the displacement exceeds 2 um or the correction 1.5 um."""
+        p = self.p
+        sx, sy = float(self.c.get("stigX", 0.0)), float(self.c.get("stigY", 0.0))
+        if max(abs(sx), abs(sy)) < 0.1 or self.actions_left() <= p["reserve_actions"] + 3:
+            return x, y
+        st = (float(self.c["stageX"]), float(self.c["stageY"]))
+        ia, ra = self.frame("stig_probe")
+        a = self.seen_again(ia, ra, st)
+        self.write("stig_probe", stigX=sx + d, stigY=sy + d)
+        ib, rb = self.frame("stig_probe")
+        b = self.seen_again(ib, rb, st)
+        self.write("verify", stigX=sx, stigY=sy)                 # back: the answer frame is the sharp one
+        info: dict[str, Any] = {"stig": [round(sx, 3), round(sy, 3)], "d": d}
+        if a is None or b is None:
+            info["kept"] = "target not seen in both frames"
+            self.log.append({"stig_probe": info})
+            return x, y
+        px = float(ra.get("pixel", 0.127 / float(self.c["mag"]) / ia.shape[1]))
+        du, dv, q = _phase_shift(ia, ib)
+        g = ndimage.gaussian_filter(ia.astype(np.float64), 1.0)
+        vertical = float(np.mean(ndimage.sobel(g, 1) ** 2)) >= float(np.mean(ndimage.sobel(g, 0) ** 2))
+        dxc, dyc = -du * px, -dv * px                            # stage displacement of the content (correlation)
+        dxs, dys = b["x"] - a["x"], b["y"] - a["y"]              # (sightings)
+        dX, dY = (dxc, dys) if vertical else (dxs, dyc)
+        nx, ny = x - sx * dX / d, y - sy * dY / d
+        info.update(shift_um=[round(dX * 1e6, 3), round(dY * 1e6, 3)], corr_px=[round(du, 2), round(dv, 2)], q=round(q, 3),
+                    sight_um=[round(dxs * 1e6, 3), round(dys * 1e6, 3)], wires_vertical=vertical,
+                    move_um=[round((nx - x) * 1e6, 3), round((ny - y) * 1e6, 3)])
+        if math.hypot(dX, dY) > 2e-6 or math.hypot(nx - x, ny - y) > 1.5e-6:
+            info["kept"] = "shift or correction too large"
+            self.log.append({"stig_probe": info})
+            return x, y
+        self.log.append({"stig_probe": info})
+        return nx, ny
 
     def seen_again(self, img: np.ndarray, ro: dict[str, Any], xy: tuple[float, float]) -> dict[str, Any] | None:
         """The candidate in a zoomed frame taken at ``xy``: {x, y, snr, cut, pixel} or None. No write, no frame."""
@@ -935,6 +1089,8 @@ class _Run:
         v = r["v"] - (dv if (not r["det"][1] or r["alias"][1] > 0.9) else 0.0)
         self.log.append({"relocate": True, "ncc": round(float(r["ncc"]), 3), "det": r["det"],
                          "shift_px": (round(du, 2), round(dv, 2))})
+        if float(r["ncc"]) < float(self.p.get("relocate_min_ncc") or 0.0):
+            return xy
         return xy[0] - (u - (img.shape[1] - 1) / 2.0) * zp, xy[1] - (v - (img.shape[0] - 1) / 2.0) * zp
 
     def run(self) -> None:

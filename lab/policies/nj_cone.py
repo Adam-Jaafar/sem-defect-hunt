@@ -105,6 +105,12 @@ DEFAULTS: dict[str, Any] = {
                                    # first 3 frames of a climb (k = 0, -1, +1) the relative curvature f picks a bin; with
                                    # probability sigmoid(logit) the scan covers its whole reach instead of climbing on.
                                    # Needs adaptive_search; the 30000x stage then climbs too. None: off
+    "angle_net": None,            # path to the angle network weights (lab/recog/cone_net.py; ENGINE-trained, file outside
+                                   # git). The answer comes from its most confident 30000x frames when their mean log sigma
+                                   # is <= angle_net_max_logsig, else from the formula (and from the network alone when the
+                                   # formula has no answer). Live practice cone-angle: network 5.04 deg, formula 5.10 (correct)
+    "angle_net_max_logsig": -1.0,
+    "angle_net_frames": 12,       # the last frames of the fine and measure phases at 1024 x 768
 }
 
 
@@ -127,6 +133,33 @@ def row_flat(img: np.ndarray, px: float, sigma_m: float = 0.35e-6, cols: bool = 
 
 
 class _Run(FsmRun):
+    def frame(self, phase: str):
+        img, ro = super().frame(phase)
+        if self.p.get("angle_net") and phase in ("fine", "measure") and img.shape == (768, 1024):
+            if not hasattr(self, "_net_frames"):
+                self._net_frames = []
+            self._net_frames.append(img)
+        return img, ro
+
+    def _net_answer(self, formula: float | None) -> float | None:
+        """The network's angle when it is confident (or when the formula has none), else the formula. Never raises."""
+        frames = getattr(self, "_net_frames", [])[-int(self.p["angle_net_frames"]):]
+        if len(frames) < 3:
+            return formula
+        try:
+            from ..recog.cone_net import estimate  # noqa: PLC0415
+
+            v, ls, n = estimate(str(self.p["angle_net"]), frames)
+        except Exception as exc:  # noqa: BLE001  (the network must never cost the answer)
+            self.log.append({"angle_net_error": repr(exc)[:160]})
+            return formula
+        lo, hi = (math.radians(float(x)) for x in str(self.p["clip_deg"]).split(","))
+        ok = math.isfinite(v) and ls <= float(self.p["angle_net_max_logsig"]) and lo <= v <= hi
+        use = ok or (formula is None and math.isfinite(v) and lo <= v <= hi)
+        self.log.append({"angle_net_rad": round(v, 4) if math.isfinite(v) else None, "angle_net_logsig": round(ls, 2),
+                         "angle_net_n": n, "formula_rad": None if formula is None else round(formula, 4), "used": "net" if use else "formula"})
+        return v if use else formula
+
     def _find_area(self, img: np.ndarray, px: float):
         from ..recog.lens import find_test_area  # noqa: PLC0415
 
@@ -189,6 +222,8 @@ class _Run(FsmRun):
                 self.log.append({"rescue": True, "actions_left": self.actions_left(), "time_left_s": round(self.time_left(), 1)})
                 p["adaptive_search"], p["adaptive_fine"] = False, False
                 value = self.measure_area(tx, ty)
+        if p.get("angle_net"):
+            value = self._net_answer(value)
         if value is None:
             value = float(p["prior_angle_rad"])
             self.log.append({"answer": "prior"})

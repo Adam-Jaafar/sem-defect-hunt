@@ -40,19 +40,20 @@ class Blocked(RuntimeError):
 
 
 class PracticeGuard:
-    """Wraps ``client.request``. Allowed: reads; start / restart of the one practice id; writes to its own session."""
+    """Wraps ``client.request``. Allowed: reads; start / restart of the one practice id; writes to its own session.
+    score_run uses the same guard with the scored pattern and ``verbs=("start",)``: no restart, no other id."""
 
-    def __init__(self, http: Any, cid: str) -> None:
-        if not PRACTICE.match(cid):
-            raise Blocked(f"{cid!r} is not a practice problem")
-        self.cid, self.sid, self._send = cid, None, http.request
+    def __init__(self, http: Any, cid: str, pattern: re.Pattern = PRACTICE, verbs: tuple = ("start", "restart")) -> None:
+        if not pattern.match(cid):
+            raise Blocked(f"{cid!r} is not allowed here")
+        self.cid, self.sid, self._send, self.verbs = cid, None, http.request, verbs
         http.request = self.request
 
     def request(self, method: str, path: str, **kw: Any) -> Any:
         p = path.split("?", 1)[0].strip("/").split("/")
         if method.upper() != "GET":
             if p[:2] == ["v1", "challenges"]:
-                if len(p) != 4 or p[2] != self.cid or p[3] not in ("start", "restart"):
+                if len(p) != 4 or p[2] != self.cid or p[3] not in self.verbs:
                     raise Blocked(f"{method} {path}")
             elif p[:2] == ["v1", "sessions"]:
                 if len(p) < 4 or self.sid is None or p[2] != self.sid:
@@ -85,6 +86,135 @@ class PracticeLabSession(LiveLabSession):
         raise RunOver(self.status)
 
 
+FLAG_KEYS = ("prepared", "prep_target", "prep_mag", "col_align", "col_align_version", "col_align_xy", "col_align_mag",
+             "col_align_dwell", "col_align_res")
+
+
+def add_flag_args(ap: argparse.ArgumentParser) -> None:
+    """The prelude options, shared by practice_run and score_run. Unset options come from live_params "flags"."""
+    ap.add_argument("--prepared", action="store_true", default=None,
+                    help="Mengkun's PreparedCalibrator v2.2.1 (main) at 5000x before the policy, stig_points=0")
+    ap.add_argument("--prep-target", action="store_true", default=None,
+                    help="Mengkun's v2.2.1 calibrator on the zoomed candidate, in place of fine_focus + stig")
+    ap.add_argument("--prep-mag", type=float, default=None,
+                    help="with --prep-target: align at least at this magnification (stigmators need >= 5000x), then back")
+    ap.add_argument("--col-align", action="store_true", default=None,
+                    help="stigmator prelude (lab/col_align.py) after the gun, then the policy with stig_points=0")
+    ap.add_argument("--col-align-version", type=int, default=None, choices=(1, 3),
+                    help="with --col-align: 1 = lab/col_align.py, 3 = lab/col_align3.py (rounds of capped corrections)")
+    ap.add_argument("--col-align-xy", default=None,
+                    help="with --col-align-version 3: another alignment site in um, written --col-align-xy=x,y (default: the site of the specimen)")
+    ap.add_argument("--col-align-mag", type=float, default=None,
+                    help="with --col-align-version 3: magnification of the focal series (default 2000)")
+    ap.add_argument("--col-align-dwell", type=float, default=None,
+                    help="with --col-align-version 3: dwell of the series in seconds, e.g. 3e-7 (default 1e-6); less dose, less charging")
+    ap.add_argument("--col-align-res", default=None,
+                    help="with --col-align-version 3: resolution of the series, e.g. 512x384 (default 1024x768)")
+
+
+def resolve_flags(live: dict, args: Any) -> dict:
+    flags = {"prepared": False, "prep_target": False, "prep_mag": 0.0, "col_align": False, "col_align_version": 1,
+             "col_align_xy": None, "col_align_mag": None, "col_align_dwell": None, "col_align_res": None,
+             **(live.get("flags") or {})}
+    for k in FLAG_KEYS:
+        v = getattr(args, k, None)
+        if v is not None:
+            flags[k] = v
+    return flags
+
+
+def play(flags: dict, task: Any, policy: str, params: dict, sess: Any, gun: Any, raw: Any, out: Path) -> None:
+    """Everything after the start: the optional preludes and hooks, then the policy until it answers or the run ends.
+    The same code for practice and scored runs."""
+    spec = COL_SPEC.get(task.id)
+    prep_mag = float(flags.get("prep_mag") or 0.0)
+    if flags.get("prepared") and spec:
+        import sys  # noqa: PLC0415
+        sys.path.insert(0, str(Path.home() / "nano_jacket/wt-main/src"))      # main at 2354631: v2.2.1
+        from sem_defect_hunt.live_adapter import LiveAlignmentSession  # noqa: PLC0415
+        from sem_defect_hunt.prepared_alignment import PreparedCalibrator  # noqa: PLC0415
+
+        gun.align_gun()
+        rot = float(sess.get().get("rot", 0.0))
+        sess.phase = "prepared"
+        sess.set(hv=params.get("hunt_hv", 5500), spot=params.get("hunt_spot", 5), detector=params.get("detector_name", "bse"),
+                 tilt=0.0, srot=math.atan2(math.sin(-rot), math.cos(-rot)), bsX=0.0, bsY=0.0, mag=5000.0)
+        als = LiveAlignmentSession(raw)
+        cal = PreparedCalibrator(remedy="coat", survey_mag=200.0)        # coating is locked only in cone-angle (no prelude there)
+        t0 = time.time()
+        res = cal.align_column(als)
+        sess.actions += int(als.cost.writes)        # the server counts them against the 150 actions
+        sess.controls.update(sess.get())
+        info = {"status": getattr(cal.last_result, "status", None), "stigmation": getattr(cal.last_result, "stigmation", None),
+                "writes": als.cost.writes, "frames": als.cost.frames, "wall_s": round(time.time() - t0, 1),
+                "stig": [sess.controls.get("stigX"), sess.controls.get("stigY")], "focus": sess.controls.get("focus")}
+        (out / "prepared.json").write_text(json.dumps(info, indent=1, default=str))
+        print(f"  prepared {json.dumps(info, default=str)[:300]}", flush=True)
+        if info["status"] == "ready":
+            params["stig_points"] = 0
+    if flags.get("col_align") and spec:
+        version = int(flags.get("col_align_version") or 1)
+        kw = {}
+        if version == 3:
+            from ..col_align3 import align_column  # noqa: PLC0415
+
+            if flags.get("col_align_xy"):
+                kw["xy"] = tuple(float(v) for v in str(flags["col_align_xy"]).split(","))
+            if flags.get("col_align_mag"):
+                kw["mag"] = float(flags["col_align_mag"])
+            if flags.get("col_align_dwell"):
+                kw["dwell"] = float(flags["col_align_dwell"])
+            if flags.get("col_align_res"):
+                kw["res"] = str(flags["col_align_res"])
+        else:
+            from ..col_align import align_column  # noqa: PLC0415
+
+        gun.align_gun()
+        sess.phase = "col_align"
+        info = align_column(gun, spec, **kw)
+        info["version"] = version
+        (out / "col_align.json").write_text(json.dumps(info, indent=1, default=str))
+        print(f"  col_align {json.dumps(info, default=str)[:300]}", flush=True)
+        if info.get("ok"):
+            params["stig_points"] = 0
+    if flags.get("prep_target"):
+        import sys  # noqa: PLC0415
+        sys.path.insert(0, str(Path.home() / "nano_jacket/wt-main/src"))      # main at 2354631: v2.2.1
+        from sem_defect_hunt.live_adapter import LiveAlignmentSession  # noqa: PLC0415
+        from sem_defect_hunt.prepared_alignment import PreparedCalibrator  # noqa: PLC0415
+
+        def prep_target():
+            als = LiveAlignmentSession(raw)
+            cal = PreparedCalibrator(remedy="coat", find_patch=False, return_to_start=False)
+            t0 = time.time()
+            m0 = float(sess.controls.get("mag") or 0.0)
+            up = prep_mag > m0 > 0
+            if up:      # v2.2.1 skips the stigmators below 5000x: align above it on the same field, then go back
+                sess.set(mag=float(prep_mag))
+            cal.align_column(als)
+            sess.actions += int(als.cost.writes)        # the server counts them against the budget
+            if up:
+                sess.set(mag=m0)
+            sess.controls.update(sess.get())
+            r = cal.last_result
+            info = {"status": getattr(r, "status", None), "stigmation": getattr(r, "stigmation", None),
+                    "writes": als.cost.writes, "frames": als.cost.frames, "wall_s": round(time.time() - t0, 1),
+                    "mag": sess.controls.get("mag"), "align_mag": prep_mag if up else m0,
+                    "focus": sess.controls.get("focus"), "stig": [sess.controls.get("stigX"), sess.controls.get("stigY")]}
+            (out / "prep_target.json").write_text(json.dumps(info, indent=1, default=str))
+            print(f"  prep_target {json.dumps(info, default=str)[:300]}", flush=True)
+            return info
+
+        gun.prep_target = prep_target
+        params["prep_target"] = True
+    try:
+        get_policy(policy)(gun, task, np.random.default_rng(0), params)
+    except RunOver:
+        pass
+    (out / "gun.json").write_text(json.dumps(gun.gun_log, indent=1))
+    print(f"  gun {gun.gun_log}", flush=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     from semtwin import Session
 
@@ -92,10 +222,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--challenge", required=True)
     ap.add_argument("--params", default="{}", help="JSON merged over lab/data/live_params.json")
     ap.add_argument("--quiet-s", type=float, default=120.0)
-    ap.add_argument("--prepared", action="store_true", help="Mengkun's PreparedCalibrator v2.2.1 (main) at 5000x before the policy, stig_points=0")
-    ap.add_argument("--prep-target", action="store_true",
-                    help="Mengkun's v2.2.1 calibrator on the zoomed candidate, in place of fine_focus + stig")
-    ap.add_argument("--col-align", action="store_true", help="stigmator prelude (lab/col_align.py) after the gun, then the policy with stig_points=0")
+    add_flag_args(ap)
     args = ap.parse_args(argv)
     cid = args.challenge
     if not PRACTICE.match(cid):
@@ -104,10 +231,12 @@ def main(argv: list[str] | None = None) -> int:
     task = load_tasks()[cid[len("try-"):]]
     live = json.loads((Path(__file__).resolve().parents[1] / "data" / "live_params.json").read_text()).get(task.id, {})
     params = {**live.get("params", {}), **json.loads(args.params)}
+    flags = resolve_flags(live, args)
     op = Path(os.environ.get("NJ_ENV_FILE", ".env")).name.split(".")[-1]
     out = ROOT / "results" / "practice" / f"{time.strftime('%Y-%m-%d_%H%M')}_{cid}_{op}"
     out.mkdir(parents=True, exist_ok=True)
-    (out / "config.json").write_text(json.dumps({"challenge": cid, "policy": live.get("policy"), "params": params}, indent=1))
+    (out / "config.json").write_text(json.dumps({"challenge": cid, "policy": live.get("policy"), "params": params, "flags": flags},
+                                                indent=1))
     client = SandboxClient(log_path=out / "requests.jsonl", max_rps=8.0)
     client.quiet_s = args.quiet_s
     client.context = {"block": "practice", "task": cid}
@@ -130,70 +259,7 @@ def main(argv: list[str] | None = None) -> int:
         sess = PracticeLabSession(Sandbox(client, raw), task, cid, out)
         gun = GunGuard(sess)
         print(f"  {verb}; gun transmission at the start {sess.readouts().get('gunTransmission')}", flush=True)
-        spec = COL_SPEC.get(task.id)
-        if args.prepared and spec:
-            import sys  # noqa: PLC0415
-            sys.path.insert(0, str(Path.home() / "nano_jacket/wt-main/src"))      # main at 2354631: v2.2.1
-            from sem_defect_hunt.live_adapter import LiveAlignmentSession  # noqa: PLC0415
-            from sem_defect_hunt.prepared_alignment import PreparedCalibrator  # noqa: PLC0415
-
-            gun.align_gun()
-            rot = float(sess.get().get("rot", 0.0))
-            sess.phase = "prepared"
-            sess.set(hv=params.get("hunt_hv", 5500), spot=params.get("hunt_spot", 5), detector=params.get("detector_name", "bse"),
-                     tilt=0.0, srot=math.atan2(math.sin(-rot), math.cos(-rot)), bsX=0.0, bsY=0.0, mag=5000.0)
-            als = LiveAlignmentSession(raw)
-            cal = PreparedCalibrator(remedy="coat", survey_mag=200.0)        # coating is locked only in cone-angle (no prelude there)
-            t0 = time.time()
-            res = cal.align_column(als)
-            sess.actions += int(als.cost.writes)        # the server counts them against the 150 actions
-            sess.controls.update(sess.get())
-            info = {"status": getattr(cal.last_result, "status", None), "stigmation": getattr(cal.last_result, "stigmation", None),
-                    "writes": als.cost.writes, "frames": als.cost.frames, "wall_s": round(time.time() - t0, 1),
-                    "stig": [sess.controls.get("stigX"), sess.controls.get("stigY")], "focus": sess.controls.get("focus")}
-            (out / "prepared.json").write_text(json.dumps(info, indent=1, default=str))
-            print(f"  prepared {json.dumps(info, default=str)[:300]}", flush=True)
-            if info["status"] == "ready":
-                params["stig_points"] = 0
-        if args.col_align and spec:
-            from ..col_align import align_column  # noqa: PLC0415
-
-            gun.align_gun()
-            sess.phase = "col_align"
-            info = align_column(gun, spec)
-            (out / "col_align.json").write_text(json.dumps(info, indent=1, default=str))
-            print(f"  col_align {json.dumps(info, default=str)[:300]}", flush=True)
-            if info.get("ok"):
-                params["stig_points"] = 0
-        if args.prep_target:
-            import sys  # noqa: PLC0415
-            sys.path.insert(0, str(Path.home() / "nano_jacket/wt-main/src"))      # main at 2354631: v2.2.1
-            from sem_defect_hunt.live_adapter import LiveAlignmentSession  # noqa: PLC0415
-            from sem_defect_hunt.prepared_alignment import PreparedCalibrator  # noqa: PLC0415
-
-            def prep_target():
-                als = LiveAlignmentSession(raw)
-                cal = PreparedCalibrator(remedy="coat", find_patch=False, return_to_start=False)
-                t0 = time.time()
-                cal.align_column(als)
-                sess.actions += int(als.cost.writes)        # the server counts them against the budget
-                sess.controls.update(sess.get())
-                r = cal.last_result
-                info = {"status": getattr(r, "status", None), "stigmation": getattr(r, "stigmation", None),
-                        "writes": als.cost.writes, "frames": als.cost.frames, "wall_s": round(time.time() - t0, 1),
-                        "mag": sess.controls.get("mag"), "focus": sess.controls.get("focus")}
-                (out / "prep_target.json").write_text(json.dumps(info, indent=1, default=str))
-                print(f"  prep_target {json.dumps(info, default=str)[:300]}", flush=True)
-                return info
-
-            gun.prep_target = prep_target
-            params["prep_target"] = True
-        try:
-            get_policy(live.get("policy", "nj_fsm"))(gun, task, np.random.default_rng(0), params)
-        except RunOver:
-            pass
-        (out / "gun.json").write_text(json.dumps(gun.gun_log, indent=1))
-        print(f"  gun {gun.gun_log}", flush=True)
+        play(flags, task, live.get("policy", "nj_fsm"), params, sess, gun, raw, out)
     except (SandboxBusy, SessionLost, ServerDown, Blocked) as exc:
         print(f"stopped: {type(exc).__name__}: {exc}", flush=True)
         return 2 if isinstance(exc, SessionLost) else 1
