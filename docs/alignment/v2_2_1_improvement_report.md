@@ -167,7 +167,23 @@ a particle interior, a gradient), by uncoated charging (track-crack) and by the 
 (particle-find hit the brightness limit at 2000x) than by the detector alone. Next test: an uncoated,
 low-texture field with BSE at 4 kV.
 
-The same comparison with the ETD at 4 kV is running; its result will be added here.
+**The same with the ETD at 4 kV** (`detector=etd hv=4000 spot=6`, same starts):
+
+| Magnification | Dwell 3 µs | Dwell 10 µs | Dwell 30 µs |
+|---|---|---|---|
+| 10,000x: ready / focus error / stigmator error | 3 of 3; −0.4, +0.3, +0.5 µm; 0.041, 0.007, 0.011 | 3 of 3; −0.4, +0.3, +0.6 µm; 0.041, 0.008, 0.010 | 3 of 3; −0.4, +0.3, +0.6 µm; 0.041, 0.007, 0.010 |
+| 2000x: ready / focus error | 3 of 3; −1.2, +13.8, −2.8 µm | 3 of 3; +24.8, +13.8, −2.8 µm | 3 of 3; −1.2, +13.8, −2.8 µm |
+
+- On this field the ETD and BSE at 4 kV align equally well; the ETD is slightly tighter on the stigmators
+  at 10,000x (at most 0.041 against 0.059).
+- The simulator's autoFocus is identical for the two detectors at 4 kV: **the detector does not move the
+  focus.**
+- BSE needs far more gain for the same exposure: brightness 25 to 30 and contrast 67 to 73, against 1 to 5
+  and 45 for the ETD. Its signal is weaker, but on coated cpu still enough.
+
+**Conclusion for practice problem 11:** the detector is not the main cause. Switching to the ETD costs
+nothing in focus and gives more signal, so it remains a cheap thing to try on a weak BSE start, but the
+practice failures need the field and charging fixes first.
 
 ## 4. Practice (batch of eight problems)
 

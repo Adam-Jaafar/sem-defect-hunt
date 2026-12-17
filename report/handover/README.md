@@ -313,7 +313,7 @@ to 1.9 mm, uncoated, 2 trials each):
 | Regression: cpu and mems, 10,000x, far starts, 6 trials each, trial by trial against v2.2 | **Identical**: same status, frames and end settings in all 12 trials (9 of 12 successes for both). The new steps cost nothing on clean frames |
 | Uncoated insect and pic, fresh specimens, very far starts | Ready within 1.3 µm in 3 of 4. The fourth hit a server 503 during the coat, which the code took as "coating refused" and switched to low vacuum: a bug, fixed (section 4.17) |
 | Remedy retry alone (the guard disabled on purpose), uncoated insect and pic | **4 of 4 ready within 3.4 µm** (insect −0.6 and +3.4 µm, where v2.2 failed): the first pass held, the retry coated and aligned again. Cost: 10 to 14 more frames than a coat decided by the guard |
-| Weak signal: coated cpu with BSE at 4 kV, spot 6, dwell 3, 10 and 30 µs | **Not reproduced:** ready at 10,000x in 9 of 9, focus within 2 µm; dwell changed almost nothing (v2.2.1 report, section 3.6) |
+| Weak signal: coated cpu, BSE against the ETD at 4 kV, spot 6, dwell 3, 10 and 30 µs | **Not reproduced:** both ready at 10,000x in 9 of 9 (focus within 2 µm with BSE, 0.6 µm with the ETD); dwell changed almost nothing; the detector does not move the focus (v2.2.1 report, section 3.6) |
 
 ### 3.3 Practice runs
 
