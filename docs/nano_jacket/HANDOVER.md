@@ -81,3 +81,14 @@ The team score takes the best operator for each challenge (player guide, "Feedba
 one answer per scored hunt, so a hunt can be tried once per operator; agree within the team who runs which hunt, and
 never two operators on the same hunt at the same time. The angle network weights (`angle_net` in `live_params.json`) are
 a file on the team server, not in git; without the file the cone policy falls back to the formula.
+
+## 6. Acceptance of the team's pushes at the 10:00 deadline (17 December)
+
+- Checked at 09:59: no new commits on `main` (2354631), Mengkun (25f8ecf), Adam (31ab2d6, PR #8), Jie (8c0be51), Yichen (dd6f694).
+- **Accepted: Olivia, `olivia/metrology` a9cd44e** (10:03): metrology method evaluation (particle-size outer-edge fit,
+  per-case method table, geometry-based method choice, two PDF reports). It only adds files under `metrology/`, which the
+  hunt pipeline does not import, so it cannot change the hunt results. Merged in a trial branch first; offline tests
+  pass (lab 164, `tests/` 93). Our particle-size measurement stays `nj_particle` with BSE at 60 px: in the engine, an
+  outer-circle fit read 5-16 % small (ENGINE, 16 particles per specimen), and the live practice answers with the current
+  measurement were right 4 of 5.
+- Nothing was rejected; nothing else arrived.
