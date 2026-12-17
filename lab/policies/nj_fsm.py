@@ -143,6 +143,14 @@ DEFAULTS: dict[str, Any] = {
                                    # move back in the write that applies them: no extra action. Guards against a
                                    # dark scan square on the defect (Jie, practice track-crack; not yet measured)
     # SUBMIT_READY
+    "confirm": True,               # reference-free hunts: detect again in the zoomed frames. Seen again near the centre:
+                                   # answer at once, position from the zoomed frame; not seen: next candidate; none seen:
+                                   # the strongest survey candidate. (Practice 16 Dec: track-crack 14.7 and pad-crack 61.8
+                                   # were centred and visible, then dropped for a flat focus curve; 6.4 and 5.1 were sent.)
+    "confirm_snr": 8.0,            # at least this in the zoomed frame
+    "confirm_radius": 0.3,         # and within this share of the frame width from the centre
+    "prep_target": False,          # on the zoomed candidate: the session hook prep_target() (v2.2.1 calibrator) replaces fine_focus + stig
+    "prep_target_actions": 60,     # only with this many actions to spare (it uses 20 to 45)
     "reserve_actions": 3,          # keep this many actions for recentre + submit
     "max_time_s": 520.0,           # give up before the 600 s budget
     "drift_correct": True,         # correct a locate answer for the charge drift (recog/drift.py): the readouts give
@@ -237,6 +245,11 @@ class _Run:
         self.meta.append({"x": st.get("x"), "y": st.get("y"), "focus": ro.get("focus"), "phase": phase})
         self.last_ro = ro
         if self.p["drift_correct"]:
+            from ..recog.drift import parse_drift  # noqa: PLC0415
+
+            # the reading is the drift at the end of the frame; the picture shows about the one at its start (practice
+            # patch-etched: shifts 0.7, 1.6, 3.5 um against readings 1.9, 3.7, 6.1 at the end and 0.6, 1.9, 3.7 at the start)
+            self.d0, self.d_end = getattr(self, "d_end", 0.0) or 0.0, parse_drift(ro)
             if self.tracker is None:
                 from ..recog.drift import DriftTracker  # noqa: PLC0415
 
@@ -313,6 +326,14 @@ class _Run:
         self.frame("drift_ref")
         self.pending["focus"] = f_now                 # restored with the next write (the zoom)
         self.log.append({"drift_ref": True, "direction": self.tracker.direction if self.tracker else None})
+
+    def undrift(self, q: dict[str, Any]) -> tuple[float, float]:
+        """Position of a sighting {x, y, d0} corrected with the drift of its own frame."""
+        d, n = float(q.get("d0") or 0.0), getattr(self.tracker, "direction", None)
+        if not self.p["drift_correct"] or n is None or d < self.p["drift_min_frac"] * self.tol:
+            return q["x"], q["y"]
+        self.log.append({"undrift_um": round(d * 1e6, 2), "direction": n, "from": (q["x"], q["y"])})
+        return q["x"] - d * n[0], q["y"] - d * n[1]
 
     def drift_fix(self, x: float, y: float, ro: dict[str, Any]) -> tuple[float, float]:
         """Answer corrected for the charge drift of the frame (readouts ``ro``) it was read from."""
@@ -718,7 +739,15 @@ class _Run:
         found: list[dict[str, Any]] = []
         weak: list[dict[str, Any]] = []
         for i, (x, y) in enumerate(tiles):
-            if i or first is not None:
+            ready = None
+            if not i and first is None and p["confirm"] and self.mode == "reffree" and p["auto_level_steps"] and not p["pre_focus"]:
+                img, ro = self.frame("survey")               # the first frame has the least charge drift: if it shows the
+                h = self.detect(img, p["survey_mag"], x, y,  # target, levelling would only add dose
+                                pixel=float(ro.get("pixel", 0.127 / p["survey_mag"] / img.shape[1])))
+                ready = (img, ro) if h.snr >= p["golden_min_snr"] else None
+            if ready is not None:
+                pass
+            elif i or first is not None:
                 if self.actions_left() <= p["reserve_actions"] + p["fine_focus_points"] + 2 or self.time_left() < 60:
                     break
                 self.write("survey", stageX=x, stageY=y, **(first if not i and first else {}))
@@ -729,7 +758,8 @@ class _Run:
                 self.focused = True
                 away = p["pre_focus"] and (str(p["pre_focus_away_um"]).strip() or str(p["pre_focus_field_um"]).strip())
                 self.write("focus", **({"stageX": x, "stageY": y} if away else {}))
-            img, ro = self.frame("survey")
+            img, ro = ready or self.frame("survey")
+            d0 = getattr(self, "d0", 0.0)
             px = float(ro.get("pixel", 0.127 / p["survey_mag"] / img.shape[1]))
             h = self.detect(img, p["survey_mag"], x, y, pixel=px)
             ref = {"img": img, "pixel": px, "xy": (x, y), "uv": (float(h.u), float(h.v))}
@@ -739,7 +769,7 @@ class _Run:
             if h.snr < p["golden_min_snr"]:
                 if h.snr > 0:
                     weak.append({"x": x + h.delta_stage_x_m + sx, "y": y + h.delta_stage_y_m + sy, "snr": float(h.snr),
-                                 "ref": ref})
+                                 "ref": ref, "d0": d0})
                 continue
             hx, hy = x + h.delta_stage_x_m + sx, y + h.delta_stage_y_m + sy
             if p["golden_confirm"]:
@@ -749,7 +779,7 @@ class _Run:
                     continue
                 hx = x + 0.5 * (h.delta_stage_x_m + h2.delta_stage_x_m) + sx
                 hy = y + 0.5 * (h.delta_stage_y_m + h2.delta_stage_y_m) + sy
-            found.append({"x": hx, "y": hy, "snr": float(h.snr), "ref": ref})
+            found.append({"x": hx, "y": hy, "snr": float(h.snr), "ref": ref, "d0": d0})
             if h.snr >= p["early_stop_snr"]:
                 break
         found.sort(key=lambda d: -d["snr"])
@@ -778,7 +808,9 @@ class _Run:
             s.submit(x=float(self.c["stageX"]), y=float(self.c["stageY"]))
             return
         self.drift_reference_frame()
+        confirm = bool(p["confirm"]) and self.mode == "reffree"
         for k, cand in enumerate(cands):
+            self.sightings = []
             last = k == len(cands) - 1
             if self.actions_left() <= p["reserve_actions"] + p["fine_focus_points"] + 2 or self.time_left() < 30:
                 last = True
@@ -786,26 +818,75 @@ class _Run:
             cx, cy, zref = self.zoom_onto(cand, vm)
             ax, ay = self._away(cx, cy, vm)
             away = ax or ay
-            self.pending.update(stageX=cx + ax, stageY=cy + ay)  # re-centre (or step aside) with the first focus write
-            if away:
-                self._start_walk(cx + ax, cy + ay, vm, box_xy=(cx, cy))
-            sharp_ok = self.fine_focus()
-            self.focused = True
-            self.stig()
-            self.walk = None
-            self.write("verify", **({"stageX": cx, "stageY": cy} if away else {}))  # applies focus and stigmator
+            hook = getattr(s, "prep_target", None) if p["prep_target"] else None
+            if hook is not None and (self.actions_left() <= p["reserve_actions"] + p["prep_target_actions"]
+                                     or self.time_left() < 150):
+                hook = None
+            info = None
+            if hook is not None:
+                # Mengkun's recommendation 3: align the column on the target field, at the answer magnification
+                self.write("prep_target", stageX=cx + ax, stageY=cy + ay)
+                info = hook() or {}
+                self.c = dict(s.get())
+                self.log.append({"prep_target": info})
+                sharp_ok = info.get("status") == "ready"
+                self.focused = True
+            if info is None or not sharp_ok:
+                self.pending.update(stageX=cx + ax, stageY=cy + ay)  # re-centre (or step aside) with the first focus write
+                if away:
+                    self._start_walk(cx + ax, cy + ay, vm, box_xy=(cx, cy))
+                sharp_ok = self.fine_focus()
+                self.focused = True
+                self.stig()
+                self.walk = None
+            back = {"stageX": cx, "stageY": cy} if away else {}
+            if info is not None:
+                back.update(res=p["verify_res"], dwell=p["verify_dwell"])   # the calibrator leaves its fast scan
+            if back or self.pending:
+                self.write("verify", **back)  # applies focus and stigmator
             vimg, vro = self.frame("verify")
             # defocus displaces the whole image (~1 um per 300 um on real frames): read the answer from the
             # focused frame, located against the last zoom frame (no write)
             if zref is not None:
                 cx, cy = self.relocate(vimg, vro, (cx, cy), zref)
             nxt_ok = self.actions_left() > p["reserve_actions"] + p["fine_focus_points"] + 4 and self.time_left() > 60
+            if confirm:
+                here = self.seen_again(vimg, vro, (float(self.c["stageX"]), float(self.c["stageY"])))
+                seen = [q for q in self.sightings + [here] if q is not None]
+                if seen:                        # the frame that shows all of it with fine pixels and little drift
+                    best = min([q for q in seen if not q["cut"]] or seen, key=lambda q: 2.0 * q["pixel"] + float(q["d0"] or 0.0))
+                elif not last and nxt_ok:
+                    continue
+                else:                           # none was seen again: the strongest of the survey
+                    best = cands[0]
+                    if k:
+                        self.write("verify", stageX=best["x"], stageY=best["y"])
+                        self.frame("verify")
+                s.phase = "submit"
+                cx, cy = self.undrift(best)
+                s.submit(x=cx, y=cy)
+                return
             if not sharp_ok and not last and nxt_ok:
                 continue                                # no clear focus peak: try the next candidate
             s.phase = "submit"
             cx, cy = self.drift_fix(cx, cy, vro if zref is not None else self.last_ro)
             s.submit(x=cx, y=cy)
             return
+
+    def seen_again(self, img: np.ndarray, ro: dict[str, Any], xy: tuple[float, float]) -> dict[str, Any] | None:
+        """The candidate in a zoomed frame taken at ``xy``: {x, y, snr, cut, pixel} or None. No write, no frame."""
+        p = self.p
+        if not p["confirm"] or self.mode != "reffree":
+            return None
+        px = float(ro.get("pixel", 0.127 / float(self.c["mag"]) / img.shape[1]))
+        h = self._detect_reffree(img, px, *xy)
+        r = math.hypot(h.u - (img.shape[1] - 1) / 2.0, h.v - (img.shape[0] - 1) / 2.0) / img.shape[1]
+        ok = h.snr >= p["confirm_snr"] and r <= p["confirm_radius"]
+        self.log.append({"seen_again": bool(ok), "snr": round(float(h.snr), 1), "r": round(r, 3)})
+        if not ok:
+            return None
+        return {"x": xy[0] + h.delta_stage_x_m, "y": xy[1] + h.delta_stage_y_m, "snr": float(h.snr),
+                "cut": bool(getattr(h, "cut", False)), "pixel": px, "d0": getattr(self, "d0", 0.0)}
 
     def zoom_onto(self, cand: dict[str, Any], vm: float) -> tuple[float, float]:
         """Zoom from the survey magnification to ``vm`` in steps of at most zoom_step_max, locating the
@@ -818,13 +899,16 @@ class _Run:
         ref = cand.get("ref")
         if not p["golden_recentre"] or ref is None:
             self.write("zoom", stageX=x, stageY=y, mag=vm, res=p["verify_res"], dwell=p["verify_dwell"])
-            self.frame("zoom")
+            img, ro = self.frame("zoom")
+            self.sightings.append(self.seen_again(img, ro, (x, y)))
             return x, y, None
         n = max(1, int(math.ceil(math.log(vm / p["survey_mag"]) / math.log(p["zoom_step_max"]) - 1e-9)))
         for m in np.geomspace(p["survey_mag"], vm, n + 1)[1:]:
             self.write("zoom", stageX=x, stageY=y, mag=float(m), res=p["verify_res"], dwell=p["verify_dwell"])
             img, ro = self.frame("zoom")
             zp = float(ro.get("pixel", 0.127 / m / img.shape[1]))
+            again = self.seen_again(img, ro, (x, y))
+            self.sightings.append(again)
             r = locate_in_zoom(img, zp, (x, y), ref["img"], ref["pixel"], ref["xy"], ref["uv"])
             du, dv = r["shift_px"]
             u = r["u"] - (du if (not r["det"][0] or r["alias"][0] > 0.9) else 0.0)
@@ -832,6 +916,9 @@ class _Run:
             self.log.append({"zoom": round(float(m)), "ncc": round(float(r["ncc"]), 3), "det": r["det"],
                              "shift_px": (round(du, 2), round(dv, 2))})
             nx, ny = x - (u - (img.shape[1] - 1) / 2.0) * zp, y - (v - (img.shape[0] - 1) / 2.0) * zp
+            if again is not None and not again["cut"]:          # seen directly: better than the pattern match
+                nx, ny = again["x"], again["y"]
+                u, v = (x - nx) / zp + (img.shape[1] - 1) / 2.0, (y - ny) / zp + (img.shape[0] - 1) / 2.0
             ref = {"img": img, "pixel": zp, "xy": (x, y), "uv": (u, v)}
             x, y = nx, ny
         return x, y, ref
