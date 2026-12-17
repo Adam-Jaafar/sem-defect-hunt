@@ -1,0 +1,16 @@
+{
+ "specimens": [
+  "cpu"
+ ],
+ "seed": 11,
+ "trials": 1,
+ "mag": 2000,
+ "settle": 1.0,
+ "methods": [
+  "provider",
+  "v1",
+  "v2"
+ ],
+ "tag": "pilot_cpu",
+ "skip_sweeps": false
+}

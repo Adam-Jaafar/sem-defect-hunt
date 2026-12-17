@@ -1,0 +1,27 @@
+{
+ "specimens": [
+  "asic",
+  "photonic",
+  "soimems"
+ ],
+ "seed": 11,
+ "trials": 6,
+ "mag": 10000.0,
+ "settle": 0.0,
+ "margin": 0.05,
+ "methods": [
+  "provider",
+  "v1",
+  "v2"
+ ],
+ "tag": "main_10k",
+ "skip_sweeps": false,
+ "defocus_um": [
+  100,
+  300
+ ],
+ "stig_range": [
+  0.1,
+  0.3
+ ]
+}
