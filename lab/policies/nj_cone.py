@@ -97,6 +97,14 @@ DEFAULTS: dict[str, Any] = {
                                    # on runs that answer the first time
     "rescue_actions": 70,
     "rescue_s": 250.0,
+    "answer_w_coef": None,        # [a, b]: answer = a * w_min [nm] + b [deg] (clipped) instead of the ring-model median.
+                                   # ENGINE, fitted on 93 seeds: [0.1785, -0.2752]; on 96 unseen seeds 82/96 right against
+                                   # 65/96. The sandbox (0 deg pillars) shows the same edge-width floor (15-17 nm). None: off
+    "scan_policy": None,          # learned scan choice (ENGINE RL): {"theta": {"5k": [3 logits], "30k": [3 logits]},
+                                   # "bins": {"5k": [t1, t2], "30k": [t1, t2]}, "explore": bool, "seed": int}. After the
+                                   # first 3 frames of a climb (k = 0, -1, +1) the relative curvature f picks a bin; with
+                                   # probability sigmoid(logit) the scan covers its whole reach instead of climbing on.
+                                   # Needs adaptive_search; the 30000x stage then climbs too. None: off
 }
 
 
@@ -198,7 +206,7 @@ class _Run(FsmRun):
             or self.time_left() < self.p["time_reserve_s"]
 
     @staticmethod
-    def _climb(score, lim: int) -> dict:
+    def _climb(score, lim: int, decide=None) -> dict:
         """Centre-out hill climb over the integer steps k in [-lim, lim]: k = 0, -1, +1, then one more step past the
         best end until the best point has a neighbour on each side (or the range ends). score(k): higher is better,
         nan when the frame is unusable, None when the budget stops the search. Returns {k: value} in frame order."""
@@ -215,6 +223,11 @@ class _Run(FsmRun):
             if not take(k):
                 return seen
         order = sorted(range(-lim, lim + 1), key=lambda k: (abs(k), k))
+        if decide is not None and decide(seen):  # cover the whole reach
+            for k in order:
+                if k not in seen and not take(k):
+                    break
+            return seen
         while True:
             good = {k: v for k, v in seen.items() if math.isfinite(v)}
             if not good:                       # nothing usable yet: widen centre-out
@@ -232,6 +245,27 @@ class _Run(FsmRun):
             else:
                 break
         return seen
+
+    def _scan_decider(self, mag: str, key: str):
+        """decide(seen) for _climb from p["scan_policy"], or None when it is off. Logs every decision."""
+        sp = self.p.get("scan_policy")
+        if not sp:
+            return None
+        if not hasattr(self, "_sp_rng"):
+            self._sp_rng = np.random.default_rng(int(sp.get("seed", 0)))
+
+        def decide(seen):
+            s0, sm, sp1 = (seen.get(k, math.nan) for k in (0, -1, 1))
+            f = -(sm + sp1 - 2.0 * s0) / abs(s0) if all(map(math.isfinite, (s0, sm, sp1))) and s0 != 0 else math.nan
+            t1, t2 = sp["bins"][mag]
+            b = 0 if not math.isfinite(f) or f < t1 else (1 if f < t2 else 2)
+            z = float(sp["theta"][mag][b])
+            pr = 1.0 / (1.0 + math.exp(-z))
+            a = bool(self._sp_rng.random() < pr) if sp.get("explore") else pr > 0.5
+            self.log.append({"scan_decision": key, "mag": mag, "f": None if not math.isfinite(f) else round(f, 4),
+                             "bin": b, "p": round(pr, 4), "exhaust": a})
+            return a
+        return decide
 
     @staticmethod
     def _vertex(seen: dict) -> float:
@@ -256,7 +290,7 @@ class _Run(FsmRun):
             img, ro = self.frame(phase)
             px = float(ro.get("pixel", 0.127 / float(self.c.get("mag", 1.0)) / img.shape[1]))
             return self._contrast(img, px)
-        seen = self._climb(score, lim)
+        seen = self._climb(score, lim, self._scan_decider("5k", key))
         ks, v = np.array(list(seen.keys()), float), np.array(list(seen.values()), float)
         self._last_bracket = (ks * step, v)
         if not seen:
@@ -473,6 +507,10 @@ class _Run(FsmRun):
         vals = [v for v, wv, _ in ok if wv <= wmin + float(p["w_keep_nm"]) * 1e-9]
         lo, hi = (math.radians(float(v)) for v in str(p["clip_deg"]).split(","))
         v = float(np.clip(np.median(vals), lo, hi))
+        if self.p.get("answer_w_coef"):
+            a, b0 = (float(x) for x in self.p["answer_w_coef"])
+            v = float(np.clip(math.radians(a * wmin * 1e9 + b0), lo, hi))
+            self.log.append({"answer_from_w": True})
         self.log.append({"cone_values_rad": [round(x, 4) for x in vals], "w_min_nm": round(wmin * 1e9, 1),
                          "ok_frames": len(ok), "answer_rad": round(v, 4)})
         return v
@@ -491,7 +529,7 @@ class _Run(FsmRun):
         (w^2 = w0^2 + (c blur)^2) when at least 4 frames are ok and it opens upwards; else the centre. Sets key.
         adaptive_search: a climb on -w^2 over the same reach, 3-point parabola."""
         fine = self.p.get("adaptive_fine")
-        if self.p.get("adaptive_search") if fine is None else fine:
+        if self.p.get("scan_policy") or (self.p.get("adaptive_search") if fine is None else fine):
             def score(k):
                 if self.actions_left() <= self.p["reserve_actions"] + int(self.p["measure_frames"]) + 1 \
                         or self.time_left() < self.p["time_reserve_s"]:
@@ -501,7 +539,7 @@ class _Run(FsmRun):
                 px = float(ro.get("pixel", 0.127 / float(self.c.get("mag", 1.0)) / img.shape[1]))
                 wv = self._score_w(img, px)
                 return -((wv * 1e9) ** 2) if math.isfinite(wv) else math.nan
-            seen = self._climb(score, (n - 1) // 2)
+            seen = self._climb(score, (n - 1) // 2, self._scan_decider("30k", key))
             best = centre + self._vertex(seen) * step
             if key != "focus":
                 best = float(np.clip(best, -1.0, 1.0))

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import sys
+import math
 import types
 import unittest
 from pathlib import Path
@@ -156,6 +157,34 @@ class TestCone(unittest.TestCase):
         self.assertTrue(any(e.get("answer") == "prior" for e in r.log))
         s, env, r = self._run(fail_first=True, rescue=True, rescue_actions=149)   # not enough budget left
         self.assertEqual(len(r._calls), 1)
+
+    def test_scan_policy_exhaust_or_climb(self):
+        def sp(z, explore=False):
+            return {"theta": {"5k": [z] * 3, "30k": [z] * 3}, "bins": {"5k": [0.015, 0.04], "30k": [0.2, 0.6]},
+                    "explore": explore, "seed": 1}
+        n = lambda e, mag: sum(1 for t in e.trace if t[0] == mag)        # noqa: E731
+        s_all, env_all, r_all = self._run(adaptive_search=True, scan_policy=sp(5.0))
+        s_cl, env_cl, r_cl = self._run(adaptive_search=True, scan_policy=sp(-5.0))
+        for s, r in ((s_all, r_all), (s_cl, r_cl)):
+            self.assertTrue(s.submission["correct"])
+            d = [e for e in r.log if "scan_decision" in e]
+            self.assertTrue(any(e["mag"] == "30k" for e in d) and any(e["mag"] == "5k" for e in d))
+        self.assertTrue(all(e["exhaust"] for e in r_all.log if "scan_decision" in e))
+        self.assertFalse(any(e["exhaust"] for e in r_cl.log if "scan_decision" in e))
+        self.assertEqual(n(env_all, 30000), 7 + 7 + 7 + 3)             # every fine scan covers its reach
+        self.assertLess(n(env_cl, 30000), n(env_all, 30000))
+        s_ex, env_ex, r_ex = self._run(adaptive_search=True, scan_policy=sp(0.0, explore=True))
+        a = [e["exhaust"] for e in r_ex.log if "scan_decision" in e]
+        self.assertTrue(all(e["p"] == 0.5 for e in r_ex.log if "scan_decision" in e))
+        self.assertEqual(a, [e["exhaust"] for e in self._run(adaptive_search=True, scan_policy=sp(0.0, explore=True))[2].log
+                             if "scan_decision" in e])                 # same seed, same draws
+
+    def test_answer_w_coef(self):
+        s, env, r = self._run(answer_w_coef=[0.1785, -0.2752])
+        w = min(wv for _, wv, _ in r._ok_frames) * 1e9
+        lo, hi = math.radians(4), math.radians(10)
+        self.assertAlmostEqual(s.submission["answer"]["value"], min(max(math.radians(0.1785 * w - 0.2752), lo), hi), places=6)
+        self.assertTrue(any(e.get("answer_from_w") for e in r.log))
 
     def test_climb(self):
         f = lambda k: -(k - 2.3) ** 2                                   # noqa: E731
