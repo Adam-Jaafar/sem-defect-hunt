@@ -55,11 +55,12 @@ import numpy as np
 from scipy import ndimage as ndi
 
 from .alignment import AlignmentResult
-from .coarse_to_fine_alignment import _SESSION_KEYS, adaptive_align
+from .coarse_to_fine_alignment import _SESSION_KEYS, adaptive_align, curve_width_m
 from .image_control import Frame, Result, Settings
 from .kinematics import safe_wd_guard
 from .provider_baseline import sharpness_objective
-from .specimen_prep import PrepLog, charging_guard, find_structure
+from .specimen_prep import (PrepLog, _req, align_aperture, align_gun, apply_remedy, charging_guard, find_structure,
+                            streak_check)
 
 K_UM_PER_UNIT = 150.0      # line-focus half distance per unit of stigmator error (cpu, 10,000x and 5000x)
 LINE_FOCUS_RATIO = 0.65    # direction ratio below this: blur along one direction
@@ -179,7 +180,7 @@ class V22Result:
 class PreparedCalibrator:
     """v2.2 alignment with the `align_column(session)` interface (session: LiveAlignmentSession).
 
-    Steps: charging guard -> v2.1 focus search -> line-focus walk (or probe and jump) if the focus
+    Steps: gun alignment (if the transmission is low; watched on every frame after that) -> charging guard -> v2.1 focus search -> line-focus walk (or probe and jump) if the focus
     sits on a line focus (`adaptive_align(before_stig=...)`) -> v2.1 stigmator stage (skipped below
     `stig_min_mag`); only after a hold or on a one-direction field: survey, isotropic patch, align
     again there -> back to the start position. Full record in `last_result`.
@@ -189,12 +190,28 @@ class PreparedCalibrator:
                  coat: str = "auto", remedy: str = "coat", find_patch: bool = True, survey_mag: float = 500.0,
                  stig_min_mag: float = STIG_MIN_MAG, line_focus: bool = True, return_to_start: bool = True,
                  use_wd_prior: bool = True, lfa_frames: int = 10, lfa_model: LfaModel = LfaModel(),
-                 lfa_method: str = "walk", **options: Any) -> None:
+                 lfa_method: str = "walk", gun: bool = True, gun_watch_t: float = 0.9, gun_watch_max: int = 3,
+                 focus_window_m: float | None = 1e-3, aperture: bool = False, aperture_max_mag: float = 5000.0,
+                 streak_gate: bool = True, retry_remedy: bool = True, **options: Any) -> None:
         if coat not in ("auto", "never"):
             raise ValueError("coat must be 'auto' or 'never'")
         if lfa_method not in ("walk", "probe"):
             raise ValueError("lfa_method must be 'walk' or 'probe'")
-        self.lfa_method = lfa_method
+        self.lfa_method, self.gun = lfa_method, gun
+        self.gun_watch_t, self.gun_watch_max = gun_watch_t, gun_watch_max
+        # Focus searches stay within the stage WD +- focus_window_m. Practice cone-angle (metalens,
+        # charging streaks): the 400x coarse search ran to the lens limit (WD - 7.7 mm, later +29 mm).
+        # The sandbox best focus is WD - 90 um; a 28 deg tilt adds about +-130 um over a survey move.
+        self.focus_window_m = focus_window_m
+        # Objective-aperture alignment on a focus wobble (off by default until validated live): at or
+        # below `aperture_max_mag`, wobble 0.35 x the focus-curve width (about 140 um at 2000x).
+        self.aperture, self.aperture_max_mag = aperture, aperture_max_mag
+        # v2.2.1. Streak gate: a pass that ends "ready" on frames spoiled by charging streaks becomes
+        # `hold_charging_streaks` (practice cone-angle re-test: "ready" at 2000x on pure streaks).
+        # Remedy retry: when the first pass holds and the instrument reports charging on an uncoated
+        # specimen that the guard left alone, apply the remedy and align once more (sandbox: uncoated
+        # insect from 1.4 to 1.9 mm, clipped 15 % / 2 %, streaks 3 % / 2 %: no coat, both trials failed).
+        self.streak_gate, self.retry_remedy = streak_gate, retry_remedy
         self.fast_res, self.fast_dwell_s, self.max_frames = fast_res, fast_dwell_s, max_frames
         if remedy not in ("coat", "lowvac"):
             raise ValueError("remedy must be 'coat' or 'lowvac' (coating locked, e.g. cone-angle)")
@@ -215,12 +232,24 @@ class PreparedCalibrator:
         mag = float(c0["mag"])
         sx0, sy0 = float(c0.get("stageX", 0.0)), float(c0.get("stageY", 0.0))
         live.set(res=self.fast_res, dwell=self.fast_dwell_s)
-        counter = {"frames": 0}
+        counter = {"frames": 0, "gun_realigned": 0}
         acquire = live.acquire
 
         def counted_acquire():
             counter["frames"] += 1
-            return acquire()
+            img, ro = acquire()
+            # Gun watchdog: the transmission comes with every frame's read-outs (no extra request).
+            # Practice run: the gun controls were rewritten during the alignment (T 1.000 -> 0.059,
+            # 32.7 -> 1.9 pA, frames of noise) by something other than our writes; re-align at once
+            # and take the frame again, at most `gun_watch_max` times per alignment.
+            t = ro.get("gunTransmission") if isinstance(ro, dict) else None
+            if (self.gun and t is not None and float(t) < self.gun_watch_t
+                    and counter["gun_realigned"] < self.gun_watch_max):
+                counter["gun_realigned"] += 1
+                prep.add(**align_gun(live), trigger=f"watchdog at frame {counter['frames']} (T {float(t):.3f})")
+                counter["frames"] += 1
+                img, ro = acquire()
+            return img, ro
 
         live.acquire = counted_acquire  # count the preparation frames too
         try:
@@ -232,10 +261,16 @@ class PreparedCalibrator:
              init_readouts: dict[str, Any] | None) -> AlignmentResult:
         res = V22Result("started", "skipped", prep.steps)
         self.last_result = res
+        # 0) Gun: the practice runs start with the source misaligned (transmission 0.036, noise only).
+        if self.gun:
+            align_gun(live, log=prep)
         # 1) Charging.
         if self.coat == "auto":
             charging_guard(live, remedy=self.remedy, log=prep)
         live.set(res=self.fast_res, dwell=self.fast_dwell_s)
+        # 1b) Aperture: a misaligned aperture moves the field with focus (practice cone-angle).
+        if self.aperture and mag <= self.aperture_max_mag:
+            align_aperture(live, wobble_m=0.35 * curve_width_m(mag), log=prep)
 
         state: dict[str, Any] = {"count": 0, "current": None, "mag": mag}
         store: list[tuple[float, Settings, np.ndarray]] = []
@@ -259,11 +294,15 @@ class PreparedCalibrator:
         c = live.get()
         initial = Settings(focus_m=safe_wd_guard(float(c["focus"])), brightness=float(c["brightness"]),
                            contrast=float(c["contrast"]), stig_x=float(c["stigX"]), stig_y=float(c["stigY"]))
-        stage = live.session.readouts().get("stage") if hasattr(live, "session") else None
+        stage = _req(live, live.session.readouts).get("stage") if hasattr(live, "session") else None
         prior = (stage or {}).get("wd") if self.use_wd_prior else None
         stig_on = mag >= self.stig_min_mag
         opts = dict(mag=mag, set_mag=set_mag, max_frames=self.max_frames, **self.options,
                     **({} if stig_on else {"stig_frames": 0}))
+        if prior and self.focus_window_m:
+            opts.update(focus_min_m=max(0.00305, float(prior) - self.focus_window_m),
+                        focus_max_m=min(0.040, float(prior) + self.focus_window_m))
+            initial = replace(initial, focus_m=float(np.clip(initial.focus_m, opts["focus_min_m"], opts["focus_max_m"])))
 
         def align(start: Settings, focus_prior: float | None) -> Result:
             """2)-4) One v2.1 pass: focus search; at the target magnification, before the
@@ -274,7 +313,21 @@ class PreparedCalibrator:
                 hook = lambda cur, obs: jump(capture, cur, state["mag"], store, res, live)  # noqa: E731
             return adaptive_align(capture, start, focus_prior_m=focus_prior, log=res.log, before_stig=hook, **opts)
 
-        r = align(initial, float(prior) if prior else None)
+        r = self._gate(live, align(initial, float(prior) if prior else None), prep, "first pass")
+        # 4b) Remedy retry (v2.2.1): the first pass failed on an uncoated, charging specimen.
+        if r.status != "ready" and self.coat == "auto" and self.retry_remedy:
+            rd = _req(live, live.session.readouts)
+            if rd.get("charging") and rd.get("coat") in (None, "none") and not rd.get("lowVac"):
+                done = apply_remedy(live, self.remedy, log=prep)
+                prep.add(step="remedy_retry", remedy=done, first_status=r.status)
+                if done != "failed":
+                    live.set(res=self.fast_res, dwell=self.fast_dwell_s)
+                    state["current"] = None
+                    store.clear()
+                    res.line_foci = None
+                    c = live.get()
+                    start = replace(initial, brightness=float(c["brightness"]), contrast=float(c["contrast"]))
+                    r = self._gate(live, align(start, float(prior) if prior else None), prep, "after remedy")
         # 5) Only when this field cannot be aligned (a hold), or its structure runs in one direction
         #    (a line focus without a perpendicular one: no stigmator signal), survey at low
         #    magnification, move to a patch with texture in all directions and align there. Focus
@@ -294,7 +347,8 @@ class PreparedCalibrator:
                 c = live.get()
                 base = r.frame.actual if r.status == "ready" else initial
                 start2 = replace(base, brightness=float(c["brightness"]), contrast=float(c["contrast"]))
-                r2 = align(start2, None if r.status == "ready" else (float(prior) if prior else None))
+                r2 = self._gate(live, align(start2, None if r.status == "ready" else (float(prior) if prior else None)),
+                                prep, "patch")
                 prep.add(step="patch_alignment", status=r2.status, stigmation=r2.stigmation,
                          first_status=r.status, first_stigmation=r.stigmation, first_line_foci=first)
                 if r2.status == "ready" or r.status != "ready":
@@ -316,6 +370,19 @@ class PreparedCalibrator:
                                sharpness_score=float(sharpness_objective(img)), frames_used=counter["frames"])
 
     # ------------------------------------------------------------------------------------------
+    def _gate(self, live, r: Result, prep: PrepLog, where: str) -> Result:
+        """v2.2.1: no "ready" on frames spoiled by charging streaks (one extra frame, only when more
+        than 10 % of the final frame's rows are bright lines)."""
+        if not self.streak_gate or r.status != "ready":
+            return r
+        chk = streak_check(live, r.frame.image)
+        if chk["streaky"]:
+            prep.add(step="streak_gate", where=where, **chk)
+            return replace(r, status="hold_charging_streaks")
+        if chk.get("frames"):
+            prep.add(step="streak_gate", where=where, **chk)
+        return r
+
     def _line_focus_jump(self, capture: Callable[[Settings], Frame], cur: Settings, mag: float,
                          store: list, res: V22Result, live) -> Settings:
         """If the focus sits on a line focus: find the other one, jump focus to the midpoint and the

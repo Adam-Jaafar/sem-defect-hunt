@@ -128,6 +128,8 @@ def adaptive_align(
     before_stig: Callable[[Settings, Observation], Settings | None] | None = None,
     stig_fresh: bool = False,
     stig_revisit: bool = False,
+    focus_min_m: float = _FOCUS_MIN_M,
+    focus_max_m: float = _FOCUS_MAX_M,
 ) -> Result:
     """Coarse-to-fine focus and per-axis stigmation (v2.1).
 
@@ -136,7 +138,8 @@ def adaptive_align(
     coarse stage; without it the coarse search runs at the target magnification). The
     last returned frame is always at the reported final settings and target magnification.
 
-    v2.2 options (off in v2.1): `stig_fresh` starts each stigmator axis with a fresh frame at the
+    v2.2 options (off in v2.1): `focus_min_m` / `focus_max_m` bound every focus search (default the
+    lens range, 3.05 to 40 mm); `stig_fresh` starts each stigmator axis with a fresh frame at the
     current settings and judges the gain against it, not against an older best frame (on a
     charging specimen the score wanders by +-4 % within seconds at fixed settings, which blocked
     real corrections). `stig_revisit` searches an uncorrected axis again after the other axis was
@@ -301,7 +304,7 @@ def adaptive_align(
         """Frames at the centre and +-0.6 W; is there a clear peak among them?"""
         obs = [first if first is not None else take(center, label)]
         for sgn in (-1, 1):
-            f = float(np.clip(center.focus_m + sgn * 0.6 * w, _FOCUS_MIN_M, _FOCUS_MAX_M))
+            f = float(np.clip(center.focus_m + sgn * 0.6 * w, focus_min_m, focus_max_m))
             obs.append(take(replace(center, focus_m=f), label))
         top = max(obs, key=score)
         return top, any(distinct(top, o, strong=True) for o in obs if o is not top), obs
@@ -312,12 +315,12 @@ def adaptive_align(
     #    target magnification: in the sandbox the best focus sat 80-105 um below it.
     prior_f = None
     if focus_prior_m is not None:
-        prior_f = float(np.clip(focus_prior_m + prior_offset_m, _FOCUS_MIN_M, _FOCUS_MAX_M))
+        prior_f = float(np.clip(focus_prior_m + prior_offset_m, focus_min_m, focus_max_m))
     if not visible and prior_f is not None and abs(prior_f - cur.focus_m) > 0.6 * w:
         top, visible, more = probe_at(replace(cur, focus_m=prior_f), "prior", None)
         fine_obs += more
     if visible:
-        s_fine, o_fine, ok, obs = search(top.actual, "focus_m", 0.3 * w, 0.1 * w, _FOCUS_MIN_M, _FOCUS_MAX_M,
+        s_fine, o_fine, ok, obs = search(top.actual, "focus_m", 0.3 * w, 0.1 * w, focus_min_m, focus_max_m,
                                          budget=fine_frames, known=top)
         fine_obs += obs
     else:
@@ -335,14 +338,14 @@ def adaptive_align(
                 break
             o_c = take(candidate, "coarse_exposure")
         # The fine stage refines anyway, so the coarse bracket only needs to shrink to ~0.3 wc.
-        s_c, _, ok_c, _ = search(o_c.actual, "focus_m", 0.5 * wc, 0.15 * wc, _FOCUS_MIN_M, _FOCUS_MAX_M,
+        s_c, _, ok_c, _ = search(o_c.actual, "focus_m", 0.5 * wc, 0.15 * wc, focus_min_m, focus_max_m,
                                  budget=coarse_frames, known=o_c)
         zoom(float(mag))
         if not ok_c:
             take(base.actual, "restore")
             return done("hold_flat_curve", "skipped")
         s_c = replace(s_c, brightness=base.actual.brightness, contrast=base.actual.contrast)
-        s_fine, o_fine, ok, obs = search(s_c, "focus_m", 0.6 * w, 0.1 * w, _FOCUS_MIN_M, _FOCUS_MAX_M,
+        s_fine, o_fine, ok, obs = search(s_c, "focus_m", 0.6 * w, 0.1 * w, focus_min_m, focus_max_m,
                                          budget=fine_frames)
         fine_obs += obs
     cur, best_obs = s_fine, o_fine
@@ -355,7 +358,7 @@ def adaptive_align(
         s_new = before_stig(cur, best_obs)
         if s_new is not None and s_new != cur:
             cur, best_obs = s_new, take(s_new, "line_focus")
-            s_t, o_t, _, _ = search(cur, "focus_m", 0.3 * w, 0.08 * w, _FOCUS_MIN_M, _FOCUS_MAX_M,
+            s_t, o_t, _, _ = search(cur, "focus_m", 0.3 * w, 0.08 * w, focus_min_m, focus_max_m,
                                     budget=4, known=best_obs)
             if score(o_t) > score(best_obs):
                 cur, best_obs = s_t, o_t
@@ -393,7 +396,7 @@ def adaptive_align(
         if not changed:
             break
         if max_frames - len(trace) >= 4:
-            s_t, o_t, _, _ = search(cur, "focus_m", 0.3 * w, 0.08 * w, _FOCUS_MIN_M, _FOCUS_MAX_M,
+            s_t, o_t, _, _ = search(cur, "focus_m", 0.3 * w, 0.08 * w, focus_min_m, focus_max_m,
                                     budget=min(4, max_frames - len(trace) - 2), known=best_obs)
             if score(o_t) > (1 + gain_tol) * score(best_obs) + gain_floor * floor_scale:
                 cur, best_obs = s_t, o_t

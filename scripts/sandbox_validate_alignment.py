@@ -174,11 +174,17 @@ def run_method(method: str, live: LiveAlignmentSession, start: dict,
                 log_path.write_text(json.dumps(cal.last_log, indent=0), encoding="utf-8")
         r = cal.last_result
         return r.status, r.stigmation, r.trace[0].quality.texture_ratio
-    if method in ("v22", "v22_nolfa", "v22_walk", "v22_probe"):
+    if method in ("v22", "v22_nolfa", "v22_walk", "v22_probe", "v221", "v221_d10", "v221_d30"):
         # v2.2 reads everything from the live session (it may coat, moves the stage and returns it).
-        # "v22" is the current default (line-focus walk since 16 Dec 2026; the v22_10k_far run used the probe).
+        # "v22" / "v22_walk": v2.2 as validated in v22w_10k_far (walk, no streak gate, no remedy retry);
+        # "v22_probe": the line-focus probe (v22_10k_far); "v221": the current defaults (v2.2.1: streak
+        # gate and remedy retry on).
+        # "v221_d10" / "v221_d30": v2.2.1 with a 10 / 30 us fast-scan dwell (low-signal test).
+        v221 = method.startswith("v221")
         cal = PreparedCalibrator(line_focus=method != "v22_nolfa",
-                                 lfa_method="probe" if method == "v22_probe" else "walk")
+                                 lfa_method="probe" if method == "v22_probe" else "walk",
+                                 streak_gate=v221, retry_remedy=v221,
+                                 fast_dwell_s={"v221_d10": 10e-6, "v221_d30": 30e-6}.get(method, 3e-6))
         try:
             cal.align_column(live)
         finally:
@@ -220,10 +226,20 @@ def main() -> None:
     ap.add_argument("--draw-as", type=int, default=0, metavar="N",
                     help="draw the method order as if there were N methods (N >= number of methods), so a "
                          "run with fewer methods gets the same starts as an earlier run with N methods")
+    ap.add_argument("--column", nargs="*", default=[], metavar="KEY=VALUE",
+                    help="column settings for the methods (e.g. detector=bse hv=4000 spot=6), applied after the "
+                         "reference; the optical-quality frame goes back to the reference column")
     ap.add_argument("--coat", nargs="*", default=[], metavar="SPECIMEN",
                     help="Au-coat these specimens before the reference, so every method sees the same coated "
                          "specimen (the start draws depend on the specimen order only)")
     args = ap.parse_args()
+    column = {}
+    for kv in args.column:
+        key, val = kv.split("=", 1)
+        try:
+            column[key] = int(val) if val.lstrip("-").isdigit() else float(val)
+        except ValueError:
+            column[key] = val
 
     out = ROOT / "outputs" / "sandbox" / "validation" / args.tag
     out.mkdir(parents=True, exist_ok=True)
@@ -275,6 +291,16 @@ def main() -> None:
                 (out / f"reference_{name}.json").write_text(json.dumps(ref, indent=1, default=str), encoding="utf-8")
                 base = ref["auto"]
                 sweep_ref = ref.get("sweep", base)
+                ref_column = {kk: live.get()[kk] for kk in column}
+                if column:  # does the column change move the best focus? (the simulator's autos there)
+                    live.set(**column)
+                    live.acquire()
+                    ref["autos_column"] = [run_auto(live, a) for a in ("autoCB", "autoFocus", "autoStig", "autoFocus")]
+                    ref["auto_column"] = optics(live)
+                    live.set(**ref_column, **{kk: base[kk] for kk in OPTICS})
+                    live.acquire()
+                    (out / f"reference_{name}.json").write_text(json.dumps(ref, indent=1, default=str), encoding="utf-8")
+                    print(f"[{name}] reference under {column}: {ref['auto_column']}", flush=True)
                 sharp_ref = float(np.mean(ref["check_sharp_ref"]))
                 fr = ref.get("freshness", {})
                 print(f"[{name}] reference {base} | sweep-auto {ref.get('sweep_minus_auto')} | "
@@ -293,7 +319,7 @@ def main() -> None:
                              "contrast": float(np.clip(base["contrast"] + rng.uniform(-12, 12), 0, 100))}
                     order = rng.permutation(max(len(args.methods), args.draw_as))
                     for method in [args.methods[i] for i in order if i < len(args.methods)]:
-                        live.set(**FAST, mag=args.mag, **start, **stage0)  # v2.2 moves the stage
+                        live.set(**FAST, mag=args.mag, **start, **stage0, **column)  # v2.2 moves the stage
                         live.acquire()
                         live.reset_cost()
                         err, texture0 = "", float("nan")
@@ -308,6 +334,8 @@ def main() -> None:
                         stage_end = {k: float(live.get()[k]) for k in ("stageX", "stageY")}
                         if stage_end != stage0:  # judge every method on the start field
                             live.set(**stage0)
+                        if column:
+                            live.set(**ref_column)
                         live.set(**CHECK, brightness=base["brightness"], contrast=base["contrast"],
                                  focus=end["focus"], stigX=end["stigX"], stigY=end["stigY"])
                         img = live.acquire()[0]
