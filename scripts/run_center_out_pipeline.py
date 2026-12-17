@@ -78,10 +78,10 @@ class SafeSubmitSession:
         return self._inner.give_up()
 
     def submit(self, **kwargs):
-        if not self._challenge_id.startswith("try-"):
-            raise RuntimeError(f"SAFETY ABORT: Refusing submit() for non-practice challenge '{self._challenge_id}'.")
         if not self._allow_submit:
             return {"dry_run": True, "submitted": False, "correct": False, "reason": "dry_run_no_allow_submit", **kwargs}
+        if not self._challenge_id.startswith("try-"):
+            raise RuntimeError(f"SAFETY ABORT: Refusing submit() for non-practice challenge '{self._challenge_id}'.")
         return self._inner.submit(**kwargs)
 
 
@@ -116,7 +116,7 @@ def build_agent(vlm: GeminiSEMVerifier) -> CenterOutAgent:
 
 def _run_sandbox(client: object, agent: CenterOutAgent, specimen: str, seed: int, brief: str) -> None:
     raw_session = call_with_503_retry(lambda: client.session(specimen, seed=seed))  # type: ignore[attr-defined]
-    session = RetryingSession(raw_session)
+    session = SafeSubmitSession(RetryingSession(raw_session), challenge_id="sandbox", allow_submit=False)
     try:
         res = agent.run_locate_task(session, brief=brief)
         print(
