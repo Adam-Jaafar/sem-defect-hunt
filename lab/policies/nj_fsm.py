@@ -78,6 +78,9 @@ DEFAULTS: dict[str, Any] = {
     "min_sharp_ratio": 1.15,       # best / worst sharpness of the bracket; below: no clear peak
     # stigmator at the verify magnification: bracket stigX then stigY (0 points: skip)
     "stig_points": 3,
+    "stig_once": False,            # scan the stigmator for the first candidate only and reuse it for the next ones:
+                                   # astigmatism is a column property (Mengkun, sandbox 16 Dec: optimum within
+                                   # +-0.003 over +-200 um of stage, at 2k, 5k and 10k, on cpu and mems)
     "stig_step": 0.15,
     # golden reference: compare each frame with defect-free frames of the same place (lab.recog.golden)
     "detect_mode": "adam",         # adam: DefectDetector on the frame alone | golden: difference to the atlas
@@ -673,6 +676,11 @@ class _Run:
         n = int(p["stig_points"])
         if n < 3:
             return
+        if p.get("stig_once") and getattr(self, "_stig_scanned", False):
+            self.log.append({"stig": "reused", "stigX": round(float(self.c.get("stigX", 0.0)), 4),
+                             "stigY": round(float(self.c.get("stigY", 0.0)), 4)})
+            return
+        self._stig_scanned = True
         for key in ("stigX", "stigY"):
             if self.actions_left() <= p["reserve_actions"] + n:
                 return

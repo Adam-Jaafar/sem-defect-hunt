@@ -91,6 +91,12 @@ DEFAULTS: dict[str, Any] = {
                                    # sandbox cone rehearsals (7 seeds, 16 Dec) it found the full grid's best within
                                    # 0.5 step for refocus and 1D stigmator with 3.4-4 frames instead of 7-9. The first
                                    # coarse focus scan stays a full grid: it has to see both focal lines.
+    "adaptive_fine": None,         # the 30000x fine stage on its own: None follows adaptive_search
+    "rescue": False,               # no answer from the area (no ok frame, or still blurred): measure it once more
+                                   # on full grids when at least rescue_actions and rescue_s are left. Costs nothing
+                                   # on runs that answer the first time
+    "rescue_actions": 70,
+    "rescue_s": 250.0,
 }
 
 
@@ -170,6 +176,11 @@ class _Run(FsmRun):
             half = max(0.5 * float(c.info.get("side_m", 60e-6)) - p["area_margin_um"] * 1e-6, 2e-6)
             p["candidate_boxes_um"] = f"{(tx - half) * 1e6:.2f},{(tx + half) * 1e6:.2f},{(ty - half) * 1e6:.2f},{(ty + half) * 1e6:.2f}"
             value = self.measure_area(tx, ty)
+            if value is None and p.get("rescue") and self.actions_left() >= int(p["rescue_actions"]) \
+                    and self.time_left() >= float(p["rescue_s"]):
+                self.log.append({"rescue": True, "actions_left": self.actions_left(), "time_left_s": round(self.time_left(), 1)})
+                p["adaptive_search"], p["adaptive_fine"] = False, False
+                value = self.measure_area(tx, ty)
         if value is None:
             value = float(p["prior_angle_rad"])
             self.log.append({"answer": "prior"})
@@ -479,7 +490,8 @@ class _Run(FsmRun):
         """Bracket of ``key`` at measure_mag, centre-out, scored by w1090: vertex of a parabola fitted to w1090^2
         (w^2 = w0^2 + (c blur)^2) when at least 4 frames are ok and it opens upwards; else the centre. Sets key.
         adaptive_search: a climb on -w^2 over the same reach, 3-point parabola."""
-        if self.p.get("adaptive_search"):
+        fine = self.p.get("adaptive_fine")
+        if self.p.get("adaptive_search") if fine is None else fine:
             def score(k):
                 if self.actions_left() <= self.p["reserve_actions"] + int(self.p["measure_frames"]) + 1 \
                         or self.time_left() < self.p["time_reserve_s"]:

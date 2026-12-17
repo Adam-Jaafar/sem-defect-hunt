@@ -53,6 +53,21 @@ class TestChargeAwareFocus(unittest.TestCase):
             self.assertEqual(len(surveys), len(set(surveys)), tid)    # each survey tile exposed once
 
 
+    def test_stig_once_reuses_the_first_scan(self):
+        from lab.policies import nj_fsm
+
+        task = load_tasks()["hunt-gap-particle"]
+        for once, calls in ((False, 4), (True, 2)):
+            s = LabSession(task, ProxyEnv(task, np.random.default_rng(1)), TM)
+            r = nj_fsm._Run(s, task, {**nj_fsm.DEFAULTS, "stig_once": once})
+            seen = []
+            r.bracket = lambda key, c, st, n, ph: (seen.append(key) or (0.05, 2.0))
+            r.stig()
+            r.stig()
+            self.assertEqual(len(seen), calls, once)
+            self.assertEqual(any(e.get("stig") == "reused" for e in r.log), once)
+            self.assertAlmostEqual(r.c["stigX"], 0.05)
+
     def test_away_directions(self):
         from lab.policies import nj_fsm
 

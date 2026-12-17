@@ -56,7 +56,7 @@ class FakeEnv:
 class TestCone(unittest.TestCase):
     truth = (0.1, -0.3)
 
-    def _run(self, area=True, **over):
+    def _run(self, area=True, fail_first=False, **over):
         task = load_tasks()["hunt-cone-angle"]
         env = FakeEnv(task)
         s = LabSession(task, env, TM)
@@ -80,6 +80,15 @@ class TestCone(unittest.TestCase):
             R = float(np.hypot(env.controls.get("stigX", 0.0) - self.truth[0], env.controls.get("stigY", 0.0) - self.truth[1]))
             return max(0.05, 0.8 - 3.5 * max(0.0, R - 0.02)) if R < 0.2 else 0.05
         r._contrast = contrast
+        if fail_first:                     # the first pass over the area gives no answer, as on engine seeds 9023, 9024
+            calls, first = [], r.measure_area
+
+            def measure_area(tx, ty):
+                calls.append(dict(r.p))
+                v = first(tx, ty)
+                return None if len(calls) == 1 else v
+            r.measure_area = measure_area
+            r._calls = calls
         try:
             r.run()
         except RunOver:
@@ -125,6 +134,28 @@ class TestCone(unittest.TestCase):
         self.assertTrue(any(e.get("adaptive") for e in r.log))
         self.assertLess(s.actions, s0.actions - 10)
         self.assertLess(sum(1 for t in env.trace if t[0] == 30000), sum(1 for t in env0.trace if t[0] == 30000))
+
+    def test_adaptive_fine_false_keeps_the_fine_grid(self):
+        s0, env0, _ = self._run()
+        s, env, r = self._run(adaptive_search=True, adaptive_fine=False)
+        self.assertTrue(s.submission["correct"])
+        n = lambda e, mag: sum(1 for t in e.trace if t[0] == mag)        # noqa: E731
+        self.assertEqual(n(env, 30000), n(env0, 30000))
+        self.assertLess(n(env, 5000), n(env0, 5000))
+        self.assertLess(s.actions, s0.actions)
+
+    def test_rescue_measures_once_more_on_full_grids(self):
+        s, env, r = self._run(fail_first=True, adaptive_search=True, rescue=True)
+        self.assertEqual(len(r._calls), 2)
+        self.assertTrue(r._calls[0]["adaptive_search"])
+        self.assertFalse(r._calls[1]["adaptive_search"] or r._calls[1]["adaptive_fine"])
+        self.assertTrue(any(e.get("rescue") for e in r.log))
+        self.assertTrue(s.submission["correct"])
+        s, env, r = self._run(fail_first=True, adaptive_search=True)            # off by default: the prior
+        self.assertEqual(len(r._calls), 1)
+        self.assertTrue(any(e.get("answer") == "prior" for e in r.log))
+        s, env, r = self._run(fail_first=True, rescue=True, rescue_actions=149)   # not enough budget left
+        self.assertEqual(len(r._calls), 1)
 
     def test_climb(self):
         f = lambda k: -(k - 2.3) ** 2                                   # noqa: E731
