@@ -1,0 +1,10 @@
+time_est,build,practice_task,coat,answered_by,server_verdict,agent_was_sure,server_seconds,actions,touch_alarm
+2026-12-17 16:59,6130f92,patch-etched,none,nj,correct,yes,15.7,14,no
+2026-12-17 16:59,6130f92,pad-crack,none,jie,correct,yes,29.5,26,no
+2026-12-17 17:02,6130f92,track-short,carbon,strict,correct,no,183.7,137,no
+2026-12-17 17:12,6130f92,cone-angle,none,nj,correct,no,95.6,81,no
+2026-12-17 17:17,6130f92,patch-unetched,none,jie,correct,yes,22.5,22,no
+2026-12-17 17:18,6130f92,particle-find,carbon,nj,correct,yes,42.4,42,no
+2026-12-17 17:20,6130f92,particle-size,carbon,nj,correct,yes,99.7,71,no
+2026-12-17 17:24,6130f92,track-crack,carbon,nj,correct,yes,125.9,90,no
+2026-12-17 17:29,6130f92,gap-particle,none,grain,correct,yes,84.4,66,no
