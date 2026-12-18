@@ -4,8 +4,7 @@ Team Nano_jacket. The scored rounds of our runner (this branch), and what the la
 
 ## How every run is made
 - Each hunt was started only after a written approval for that hunt id. One hunt at a time, one attempt, never restarted, never given up.
-- Command: `bash scored.sh .env.bak_mengkun <hunt id>` ([scored.sh](scored.sh), run from `~/nano_jacket` on the server, under nohup).
-  - The launcher accepts only our three key files and refuses `.env` (Olivia_Zhang's key, which teammates use for their own runs).
+- Command: `bash scored.sh .env.<operator> <hunt id>` ([scored.sh](scored.sh), run from the project folder on the team server, under nohup).
 - Code: commit e6e42b8 (= GitHub nj/integration-v1 0323177), `lab/data/live_params.json` as committed, no overrides.
 - Logs (server, not in git): `logs/scored_<hunt id>_<HHMM>.log`; traces and frames: `results/scored/<date>_<HHMM>_<hunt id>_<operator>/`.
 - Score check: score = 1000 · q · exp(−t/900) − 50 · alarms. The server's t is wall time minus the time it waited for the engine. The verdict does not report t, so q is bounded from two estimates: the instrument clock (a lower bound on t) and the wall time (an upper bound).
@@ -13,10 +12,10 @@ Team Nano_jacket. The scored rounds of our runner (this branch), and what the la
 ## Operators
 | Operator | Key file | Used by | Scored hunts done |
 |---|---|---|---|
-| Olivia_Zhang | .env | teammates (not this runner) | patch-etched 932.81, pad-crack 948.08, patch-unetched 952.78, gap-particle 847.51 (leaderboard, 20:40) |
-| Mengkun_Tian | .env.bak_mengkun | us | all 9 done, 8224.35 |
-| Yichen | .env.candA | free | none |
-| SEM_JEPA_Yichen | .env.candB | us (fast variant) | track-crack, track-short, pad-crack, gap-particle |
+| Olivia_Zhang | operator key file | the menu runner (last section) | all 9 done: see the last section |
+| Mengkun_Tian | operator key file | us | all 9 done, 8224.35 |
+| Yichen | operator key file | free | none |
+| SEM_JEPA_Yichen | operator key file | us (fast variant) | track-crack, track-short, pad-crack, gap-particle |
 
 ## Runs (Mengkun_Tian)
 | # | Hunt | Start → end | Verdict | Score | Actions | Clock / wall | Top score then |
@@ -132,5 +131,41 @@ Tried and not adopted: track and gap without the column (0/6: not sharp); gap wi
 - pad-crack fast: faster (22 actions, 36 s wall) but the answer quality fell: q ≈ 0.91–0.93 (Mengkun's default run: q ≈ 1.0). Without the stigmator scan and with the short verify focus, the final centring was less exact. Lesson: on locate hunts the verify steps carry q; prune the search, not the final centring.
 - gap-particle fast (column focus series over the full ±90 µm with 5 points, fine scans of 4 pictures, then a 3-point stigmator touch-up on the grain): correct, but no faster. The column needed 47 actions here (39–43 in practice: one more series was added), and with the 6 touch-up pictures the run took 81 actions, as many as the default. Practice for this variant: 3/5 right.
 
+## Runs of the menu runner (Olivia_Zhang and SEM_JEPA_Yichen, folder `runners/` of this branch)
+The menu runner (`run_scored.py`) reads team, operator and type from `/v1/me`, takes the key at a hidden prompt, and starts
+a scored hunt only when exactly one attempt is left and no other session is open. Times are Central; t is the server's
+`run.time_used` read just before the answer.
+
+| Time | Hunt | Operator | Build | Verdict | Score | t [s] | Actions | Team best? |
+|---|---|---|---|---|---|---|---|---|
+| 17:17 | patch-etched | Olivia_Zhang | e312037 | correct | 932.81 | 13.1 | 15 | |
+| 18:41 | pad-crack | Olivia_Zhang | e312037 | correct | 948.08 | 26.6 | 28 | **yes** |
+| 18:46 | patch-unetched | Olivia_Zhang | e312037 | correct | 952.78 | 24.7 | 22 | (until 21:41) |
+| 18:49 | gap-particle | Olivia_Zhang | e312037 | correct | 847.51 | 108.3 | 81 | |
+| 20:40 | particle-find | Olivia_Zhang | 4016e56 | correct | 959.92 | 21.6 | 21 | **yes** |
+| 21:16 | track-short | Olivia_Zhang | ac89d8c | correct | 936.39 | 45.7 | 41 | **yes** |
+| 21:17 | track-crack | Olivia_Zhang | ac89d8c | correct | 902.68 | 51.7 | 46 | |
+| 21:23 | cone-angle | Olivia_Zhang | 4016e56 | correct | 895.46 | 63.0 | 62 | |
+| 21:35 | particle-find | SEM_JEPA_Yichen | ac89d8c | correct | 958.00 | 24.3 | 23 | |
+| 21:36 | particle-size | SEM_JEPA_Yichen | ac89d8c | correct | 964.55 | 30.5 | 31 | |
+| 21:40 | patch-etched | SEM_JEPA_Yichen | ac89d8c | correct | 934.62 | 11.6 | 15 | **yes** |
+| 21:41 | patch-unetched | SEM_JEPA_Yichen | ac89d8c | correct | 957.82 | 20.0 | 22 | **yes** |
+| ~21:50 | cone-angle | SEM_JEPA_Yichen | ac89d8c | correct | 900.68 | — | — | |
+| ~21:50 | particle-size | Olivia_Zhang | ac89d8c | correct | 901.39 | — | — | |
+
+Menu runner: 14 of 14 scored runs correct. Team: all 27 scored runs (three operators × nine hunts) correct.
+
+The last two rows are from the leaderboard; their local logs were not kept, so t and actions are not given.
+
+- **Builds.** e312037: the menu runner with Jie Fan's practice agent bb22c08 (rehearsal 9/9). 4016e56: e312037 with
+  `nj` first and 20 candidates on particle-find, guarded stage moves. ac89d8c: e312037 with the lab of `nj/integration-v1` at 44eb2a2
+  and `live_params_fast.json`, one fine stigmator round on the track hunts; particle, track and cone hunts run the nj
+  policy with its preludes (solver `yj`).
+- **Practice before scoring.** ac89d8c: track-short and track-crack right on practice at 40.5 s and 47.3 s instrument
+  clock (fast version scored: 45.9 s and 52.6 s). 4016e56: particle-find right twice (t 19.8 s and 22.6 s).
+- **Lesson.** All fourteen answers were right; the gains came from fewer actions. q is not reported by the server: the
+  q values in this file are estimates from the score and the bounds on t. Practice t is a
+  guide only: track-crack ran in 47.3 s clock on practice, but its scored run (902.68) did not beat 906.39.
+
 ## Credits
-The runner and the per-hunt settings are the team's work: Jie Fan (column alignment, grain solver for gap-particle, cone v2 and its angle network C), Mengkun Tian (the ideas behind the fast variant: adaptive alignment, fewer adjustments, faster search), Olivia Zhang, Yichen Yang, Adam Jaafar, Yilong Dai. Details per hunt are in [SOLUTIONS.md](SOLUTIONS.md).
+Contributions of all six members (integrated components and experimental research) are listed in [SOLUTIONS.md](SOLUTIONS.md), section 6.

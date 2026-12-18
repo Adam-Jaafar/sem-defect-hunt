@@ -6,7 +6,7 @@ risks we know of. No keys and no `.env` files are in this branch.
 
 **Scored result (17 December, 18:00 to 18:30 Central, operator Mengkun_Tian, commit e6e42b8 = 0323177): 9 of 9 correct, 8224.35 points.** Every run, its score check and where later attempts can gain: [SCORED_RUNS.md](SCORED_RUNS.md).
 
-**Best version per hunt** (team best 8366.55 after the second round; which version produced each best run, and why): [BEST_VERSIONS.md](BEST_VERSIONS.md).
+**Best version per hunt** (final team result 8377.79, 9 of 9 correct; which version produced each best run, and why): [BEST_VERSIONS.md](BEST_VERSIONS.md).
 
 **Terms used below.**
 - **Live**: practice problems on the competition server; the verdicts come from the server. Practice problems come from
@@ -181,29 +181,30 @@ Tests: `python -m pytest lab/tests` (197 passed).
 
 ## 6. Who contributed what
 
-- **Jie Fan**:
-  - the carbon coat prelude;
-  - column alignment (`lab/jie/column.py`) and the gun watch during the run (`lab/jie/beam.py`);
-  - the gap-particle chain (`lab/jie/grain.py`, `streaks.py`, policy `jie_gap`);
-  - cone-angle v2 (`nj_cone_jie`, its wide-angle estimate);
-  - a second size measurement (`lab/jie/size.py`, off: in the ENGINE it passed its own checks in 0 of 96 runs).
+Integrated in the final scored pipeline:
+- **Jie Fan** — the menu runner (`runners/`), used for 14 scored runs and producing 5 of the 9 team bests: adaptive
+  per-hunt decision policy and multi-solver orchestration, answer-quality verification before submitting, the scored-run
+  guard and crash recovery, integration of the nj lab and the final speed optimization (builds e312037, 4016e56,
+  ac89d8c). Instrument and hunt components used by both runners: column alignment and gun watch (`lab/jie/column.py`,
+  `beam.py`), the carbon-coat prelude, the gap-particle grain solver and streak removal (`grain.py`, `streaks.py`,
+  policy `jie_gap`), cone-angle v2 with its wide-angle estimate (`nj_cone_jie`), and the patch and pad-crack solvers.
+- **Yilong Dai** — the `lab/` pipeline and nj runner: the `nj_*` policies, reference-free detectors and recognisers, the
+  angle network C, the particle size correction, the fast parameter set for the track hunts, and the practice and
+  simulator (ENGINE) evaluation of every setting.
+- **Mengkun Tian** — the gun-alignment model behind the gun guard, the charging and coating findings the coat builds on,
+  the v2.2.1 prepared calibrator, and the ideas behind the fast version (adaptive alignment, fewer adjustments, faster
+  search).
+- **Olivia Zhang** — the metrology comparison behind the backscattered-electron particle measurement (outer-edge fit,
+  per-case method evaluation) and the unetched-film procedure (first frame, fast scan axis).
 
-  These are copied from his branch `jie-hackathon3-practice-agent` (088844a, 90eb904). Only the imports were changed.
-- **Mengkun Tian**:
-  - the gun-alignment model behind `gun_guard.py`;
-  - the charging and coat findings that the coat builds on;
-  - the v2.2.1 calibrator (`main` 2354631);
-  - an operator key for practice.
-- **Olivia Zhang**: the metrology comparison that led to the BSE particle measurement, and the unetched-film procedure
-  (first frame, fast axis).
-- **Yichen Yang**: operator keys for practice, and the v8 second opinion on the track hunts (tested; not merged, see
-  `EVAL_TEAM_METHODS.md`).
-- **Adam Jaafar**: the repository and the original prototype.
-- **Yilong Dai** (Nano_jacket):
-  - the `lab/` pipeline, the `nj_*` policies and detectors;
-  - the angle network C;
-  - the size correction, the scored-run guard;
-  - the practice and ENGINE evaluation behind the table above.
+Experimental research (evaluated, not in the final scored path):
+- **Adam Jaafar** — the repository and the original four-stage prototype (`src/sem_defect_hunt`), including its search
+  strategy: low-dwell outward-spiral and centre-out tiling of the stage with periodicity-based defect detection.
+- **Yichen Yang** — learned representations for SEM frames (JEPA / U-Net, branch `yyang3025/jepa-unet`) with nine-task
+  field acquisition and calibration tools, and a second-opinion detector for the track hunts (see `EVAL_TEAM_METHODS.md`).
+- **Mengkun Tian** — sandbox validation of the v2.2 alignment and calibration (branch `mengkun/v2.2-sandbox-validation`).
+
+All six members took part in testing, practice runs and the scored rounds. AI coding assistants were used during development.
 
 Earlier notes: [HANDOVER.md](HANDOVER.md) has the night settings and the 10:00 acceptance. [EVAL_TEAM_METHODS.md](EVAL_TEAM_METHODS.md)
 covers the offline evaluation of team methods that were not merged.

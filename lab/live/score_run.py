@@ -1,5 +1,5 @@
 """Start ONE scored challenge and play it with the same code as the practice runs (Prompt 5). Requires Yilong's written
-approval ("批准开始 <challenge id>") for that id in the current message; the id must be given twice (--approved and the
+approval ("approve start <challenge id>") for that id in the current message; the id must be given twice (--approved and the
 environment variable NJ_APPROVED), so that no default or typo can start a run.
 
     NJ_APPROVED=hunt-pad-crack python -m lab.live.score_run --challenge hunt-pad-crack --approved hunt-pad-crack

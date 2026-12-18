@@ -1,15 +1,17 @@
-# Nano_jacket documents (branch `nj/integration-v1`)
+# Nano_jacket documents (branch `nano-jacket-final`)
 
 Team Nano_jacket's documents for challenge 3.2 (SEM Defect Hunt). They give the scored results, the method behind
 each result, and how to run it again.
 
 ## Start here
+0. **[PROJECT_SUMMARY.md](PROJECT_SUMMARY.md)**: the 1–2 page summary of the project.
 1. **[BEST_VERSIONS.md](BEST_VERSIONS.md)** has the best result per hunt, which version produced it, how to run it
-   again, why it is the best we have, and the validation accuracy of each version. The team best is 8366.55 on
-   17 December.
+   again, why it is the best we have, and the validation accuracy of each version. The final team result is **8377.79, 9 of 9 correct** (leaderboard, 17 December 21:58 Central).
 2. **[SCORED_RUNS.md](SCORED_RUNS.md)** records every scored run of this runner. It covers two rounds:
    - Mengkun_Tian, default version: 9 of 9 correct, 8224.35;
-   - SEM_JEPA_Yichen, fast version: track-crack, track-short, pad-crack and gap-particle.
+   - SEM_JEPA_Yichen, fast version: track-crack, track-short, pad-crack and gap-particle;
+   - the menu runner (`run_scored.py`, folder `runners/` of this branch): Olivia_Zhang (9 hunts) and SEM_JEPA_Yichen
+     (6 hunts), with five of the nine team bests.
 
    For each run it gives the actions, the time, the score check and the lessons learned.
 3. **[SOLUTIONS.md](SOLUTIONS.md)** explains how each hunt is solved, which settings are used and the practice and
