@@ -106,6 +106,9 @@ def again(img, px, reach=.8):
 
 
 SEARCH, LOOK = 1250., 4000.
+STIG_TOUCH = 0.                                                  # speed variant (jie_gap col_stig_touch): after the grain focus, 3-point stigX and
+                                                                 # stigY scans of +-STIG_TOUCH at the grain (0 = off, as in Jie's solver)
+STIG_EXT = 2                                                     # extra steps when the touch-up best is at an end (col_stig_ext)
 ACROSS = 18                                                     # pixels of the grain in the last picture: the server wants at least 15
 
 
@@ -178,6 +181,35 @@ def solve(session, out, send, note=print):
             best = offs[i]
             if 0 < i < 4 and 2 * E[i] > E[i - 1] + E[i + 1]:
                 best += 3. * (E[i + 1] - E[i - 1]) / (2 * E[i] - E[i - 1] - E[i + 1])
+            if STIG_TOUCH > 0:                                   # a short stigmator touch-up on the grain, scored like the focus
+                c0 = session.get()
+                st = {'stigX': float(c0.get('stigX', 0.)), 'stigY': float(c0.get('stigY', 0.))}
+                for k in ('stigX', 'stigY'):
+                    S, ds = [], np.array((-STIG_TOUCH, 0., STIG_TOUCH))
+                    for d in ds:
+                        img, ro = shot(x, y, last_mag, focus=focus + float(best) * 1e-6, **{**st, k: st[k] + float(d)})
+                        n = int(.9e-6 / ro['pixel'])
+                        q = cv2.GaussianBlur(img[384 - n:384 + n, 512 - n:512 + n].astype('f'), (0, 0), 1.2)
+                        gx, gy = np.gradient(q)
+                        S.append(float(np.percentile(np.hypot(gx, gy), 98)))
+                    for _ in range(STIG_EXT):                    # adaptive: best at an end of the scan -> one more step that way
+                        j = int(np.argmax(S))
+                        if 0 < j < len(ds) - 1:
+                            break
+                        d = float(ds[j] + (STIG_TOUCH if j == len(ds) - 1 else -STIG_TOUCH))
+                        img, ro = shot(x, y, last_mag, focus=focus + float(best) * 1e-6, **{**st, k: st[k] + d})
+                        n = int(.9e-6 / ro['pixel'])
+                        q = cv2.GaussianBlur(img[384 - n:384 + n, 512 - n:512 + n].astype('f'), (0, 0), 1.2)
+                        gx, gy = np.gradient(q)
+                        e = float(np.percentile(np.hypot(gx, gy), 98))
+                        ds, S = (np.r_[ds, d], S + [e]) if j == len(ds) - 1 else (np.r_[d, ds], [e] + S)
+                    j = int(np.argmax(S))
+                    v = float(ds[j])
+                    if 0 < j < len(ds) - 1 and 2 * S[j] > S[j - 1] + S[j + 1]:
+                        v = float(ds[j] + np.clip(STIG_TOUCH * (S[j + 1] - S[j - 1]) / (2 * (2 * S[j] - S[j - 1] - S[j + 1])), -STIG_TOUCH, STIG_TOUCH))
+                    st[k] = st[k] + v
+                    note(f"  stig touch {k}: {[round(e) for e in S]} -> {v:+.3f}")
+                session.set(**st)
             img, ro = shot(x, y, last_mag, focus=focus + float(best) * 1e-6)
             last = [q for q in here(img, ro) if math.hypot(q[0] - x, q[1] - y) < .6e-6]
             note(f"  grain at ({x * 1e6:.2f}, {y * 1e6:.2f}) um: signal {z:.1f}, {z2:.1f}, {last[0][2] if last else 0:.1f}; focus {best:+.1f} um, "

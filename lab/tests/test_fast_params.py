@@ -11,7 +11,9 @@ def test_fast_differs_only_in_tested_hunts():
     base = json.loads((DATA / "live_params.json").read_text())
     fast = json.loads((DATA / "live_params_fast.json").read_text())
     changed = sorted(k for k in fast if k.startswith("hunt-") and fast[k] != base.get(k))
-    assert changed == ["hunt-pad-crack", "hunt-track-crack", "hunt-track-short"]
+    assert changed == ["hunt-gap-particle", "hunt-pad-crack", "hunt-track-crack", "hunt-track-short"]
+    g = fast["hunt-gap-particle"]
+    assert g["policy"] == "jie_gap" and g["params"]["col_stig_touch"] == 0.06 and g["params"]["col_stig_ext"] == 0
     assert sorted(k for k in base if k.startswith("hunt-")) == sorted(k for k in fast if k.startswith("hunt-"))
     for k in ("hunt-track-short", "hunt-track-crack"):
         assert fast[k]["flags"]["jie_column"] is True
@@ -35,3 +37,8 @@ def test_column_defaults_unchanged():
         assert sig.parameters["fine_rounds"].default == 4
         assert sig.parameters["narrow"].default is False
     assert list(column.OFFS) == [0, -90, 90, -60, 60, -30, 30]
+
+
+def test_grain_touch_off_by_default():
+    from lab.jie import grain
+    assert grain.STIG_TOUCH == 0.0

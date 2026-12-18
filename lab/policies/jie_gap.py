@@ -103,7 +103,8 @@ def run(gun: Any, task: Any, rng: Any, params: dict) -> None:
     else:
         try:
             col = column.align(session, "gap-particle", out=out, fine_rounds=int(params.get("col_fine_rounds", 4)),
-                                 narrow=bool(params.get("col_narrow")))
+                                 narrow=bool(params.get("col_narrow")),
+                                 wide_mode=params.get("col_wide"), fine4=params.get("col_fine4"))
         except Exception as exc:  # noqa: BLE001  (as in his runner: the solver still plays with the start column)
             col = {"ok": False, "why": f"{type(exc).__name__}: {exc}"[:300]}
     (out / "column.json").write_text(json.dumps(col, indent=1, default=str))
@@ -129,6 +130,8 @@ def run(gun: Any, task: Any, rng: Any, params: dict) -> None:
         sess.submit(x=float(answer["x"]), y=float(answer["y"]))     # raises RunOver
         return {}
 
+    grain.STIG_TOUCH = float(params.get("col_stig_touch", 0.) or 0.)   # speed variant; 0 = Jie's solver as it is
+    grain.STIG_EXT = int(params.get("col_stig_ext", 2))
     seen_at: list[tuple[float, float, float]] = []
 
     def note(m: str) -> None:

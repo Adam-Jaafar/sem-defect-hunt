@@ -1,13 +1,13 @@
 # Scored runs — SEM Defect Hunt (challenge 3.2), 17 Dec 2026
 
-Team Nano_jacket. The first official scored round of our runner (this branch), and what the later attempts can gain. Times are US Central (server clock). The solution methods are described in [SOLUTIONS.md](SOLUTIONS.md).
+Team Nano_jacket. The scored rounds of our runner (this branch), and what the later attempts can gain. Times are US Central (server clock). The solution methods are described in [SOLUTIONS.md](SOLUTIONS.md).
 
 ## How every run is made
 - Each hunt was started only after a written approval for that hunt id. One hunt at a time, one attempt, never restarted, never given up.
 - Command: `bash scored.sh .env.bak_mengkun <hunt id>` ([scored.sh](scored.sh), run from `~/nano_jacket` on the server, under nohup).
   - The launcher accepts only our three key files and refuses `.env` (Olivia_Zhang's key, which teammates use for their own runs).
 - Code: commit e6e42b8 (= GitHub nj/integration-v1 0323177), `lab/data/live_params.json` as committed, no overrides.
-- Logs (server, not in git): `logs/scored_<hunt id>_<HHMM>.log`; traces and frames: `results/scored/<date>_<HHMM>_<hunt id>_bak_mengkun/`.
+- Logs (server, not in git): `logs/scored_<hunt id>_<HHMM>.log`; traces and frames: `results/scored/<date>_<HHMM>_<hunt id>_<operator>/`.
 - Score check: score = 1000 · q · exp(−t/900) − 50 · alarms. The server's t is wall time minus the time it waited for the engine. The verdict does not report t, so q is bounded from two estimates: the instrument clock (a lower bound on t) and the wall time (an upper bound).
 
 ## Operators
@@ -16,7 +16,7 @@ Team Nano_jacket. The first official scored round of our runner (this branch), a
 | Olivia_Zhang | .env | teammates (not this runner) | patch-etched 932.8 |
 | Mengkun_Tian | .env.bak_mengkun | us | all 9 done, 8224.35 |
 | Yichen | .env.candA | free | none |
-| SEM_JEPA_Yichen | .env.candB | free | none |
+| SEM_JEPA_Yichen | .env.candB | us (fast variant) | track-crack, track-short, pad-crack, gap-particle |
 
 ## Runs (Mengkun_Tian)
 | # | Hunt | Start → end | Verdict | Score | Actions | Clock / wall | Top score then |
@@ -120,6 +120,17 @@ Selected with `NJ_LIVE_PARAMS=<path to live_params_fast.json>` (score_run, pract
 | pad-crack | no pre-focus bracket, verify focus 3 × 20 µm, no stigmator scan | 2/2 right | 15–16 s (31.6 s) |
 
 Tried and not adopted: track and gap without the column (0/6: not sharp); gap with a narrowed column (1/4), with two fine rounds (1/2 and one no-answer); cone with fewer focus and stigmator points (no fewer actions); low voltage instead of the carbon coat (the coat costs 4 actions, about 4 s).
+
+## Runs (SEM_JEPA_Yichen, fast variant; track and pad at commit 1da1da4, gap with the touch-up of this commit)
+| # | Hunt | Start → end | Verdict | Score | Actions | Clock / wall | vs Mengkun |
+|---|---|---|---|---|---|---|---|
+| 1 | track-crack | 19:52:40 → 19:54:40 | correct | 906.39 | 50 | 52.6 s / 86.3 s | 849.37 → 906.39 (+57.0) |
+| 2 | track-short | 19:55:19 → 19:57:04 | correct | 933.40 | 45 | 45.9 s / 72.5 s | 873.25 → 933.40 (+60.2) |
+| 3 | pad-crack | 19:59:17 → 20:00:27 | correct | 894.56 | 22 | 29.9 s / 36.1 s | 947.11 stays the team best (−52.6) |
+| 4 | gap-particle | 20:27:35 → 20:30:25 | correct | 852.67 | 81 | 82.8 s / 136.5 s | 862.51 stays the team best (−9.8) |
+
+- pad-crack fast: faster (22 actions, 36 s wall) but the answer quality fell: q ≈ 0.91–0.93 (Mengkun's default run: q ≈ 1.0). Without the stigmator scan and with the short verify focus, the final centring was less exact. Lesson: on locate hunts the verify steps carry q; prune the search, not the final centring.
+- gap-particle fast (column focus series over the full ±90 µm with 5 points, fine scans of 4 pictures, then a 3-point stigmator touch-up on the grain): correct, but no faster. The column needed 47 actions here (39–43 in practice: one more series was added), and with the 6 touch-up pictures the run took 81 actions, as many as the default. Practice for this variant: 3/5 right.
 
 ## Credits
 The runner and the per-hunt settings are the team's work: Jie Fan (column alignment, grain solver for gap-particle, cone v2 and its angle network C), Mengkun Tian (the ideas behind the fast variant: adaptive alignment, fewer adjustments, faster search), Olivia Zhang, Yichen Yang, Adam Jaafar, Yilong Dai. Details per hunt are in [SOLUTIONS.md](SOLUTIONS.md).

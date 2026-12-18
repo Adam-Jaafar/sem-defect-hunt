@@ -33,6 +33,7 @@ MORE = np.array((-130, 130, -170, 170), float)                   # when the shar
 MOST = 1.3
 NARROW_OFFS = np.array((0, -60, 60, -30, 30), float)            # speed variant (narrow=True): no +-90
 NARROW_MORE = np.array((-90, 90), float)
+SPAN_OFFS = np.array((0, -90, 90, -45, 45), float)               # speed variant (wide='span'): the full +-90 span, 5 points
 NARROW_FINE = np.array((0, 1.5, -1.5, 0), float)                 # speed variant: 4 pictures per fine scan, not 6
 
 
@@ -186,16 +187,18 @@ def fit(RA, RB, dA, dB):
     return (*map(float, r.x), float(np.sqrt(2 * r.cost / len(r.fun))))
 
 
-def align(session, task, actions=0, out=None, fine_rounds=4, narrow=False):
+def align(session, task, actions=0, out=None, fine_rounds=4, narrow=False, wide_mode=None, fine4=None):
     """One try at the known place of the chip. When that fails, a second one at the best place of an overview."""
-    info = align_once(session, task, actions, out, fine_rounds=fine_rounds, narrow=narrow)
+    info = align_once(session, task, actions, out, fine_rounds=fine_rounds, narrow=narrow, wide_mode=wide_mode, fine4=fine4)
     if not info['ok'] and info['centre']['ok'] and 'place' not in info and info['actions'] < 45:
-        again = align_once(session, task, actions + info['actions'], out, info, fine_rounds=fine_rounds, narrow=narrow)
+        again = align_once(session, task, actions + info['actions'], out, info, fine_rounds=fine_rounds, narrow=narrow, wide_mode=wide_mode, fine4=fine4)
         info = dict(again, actions=info['actions'] + again['actions'], gun=info['gun'], before={k: v for k, v in info.items() if k != 'gun'})
     return info
 
 
-def align_once(session, task, actions=0, out=None, before=None, fine_rounds=4, narrow=False):
+def align_once(session, task, actions=0, out=None, before=None, fine_rounds=4, narrow=False, wide_mode=None, fine4=None):
+    wide_mode = wide_mode or ('narrow' if narrow else 'full')
+    fine4 = bool(narrow) if fine4 is None else bool(fine4)
     """Returns dict(ok, stigX, stigY, f0, focus, rms, ...). The session is left level, at its start beam settings, with gun, aperture and
     stigmator centre aligned. When ok, the stigmators and the focus found are set; when not, or after an error, the start values are. `sure`: both stigmators
     also settled in the fine series."""
@@ -257,7 +260,7 @@ def align_once(session, task, actions=0, out=None, before=None, fine_rounds=4, n
 
     def wide(first, two):
         """The series, and more focus values when one of a pair is sharpest at an end."""
-        offs, more = (NARROW_OFFS, NARROW_MORE) if narrow else (OFFS, MORE)
+        offs, more = {'narrow': (NARROW_OFFS, NARROW_MORE), 'span': (SPAN_OFFS, MORE)}.get(wide_mode, (OFFS, MORE))
         E, o = series(offs, first), offs
         i = o[E[:, two].argmax(0)]
         if abs(i).max() == abs(offs).max():
@@ -279,12 +282,13 @@ def align_once(session, task, actions=0, out=None, before=None, fine_rounds=4, n
             if ok:                                               # once more, finer, with the correction applied
                 info['second'] = []
                 step = F.get('step', 25.)
-                o = step * (NARROW_FINE if narrow else np.array((0, 2, -2, 1, -1, 0), float))     # the middle first and last: charging changes the contrast meanwhile
+                o = step * (NARROW_FINE if fine4 else np.array((0, 2, -2, 1, -1, 0), float))     # the middle first and last: charging changes the contrast meanwhile
                 near = F.get('close')
                 near = dict(mag=near['mag'], stageX=near['xy'][0] * 1e-6, stageY=near['xy'][1] * 1e-6) if near else {}
                 rounds = ([[0, 1], [2, 3]] * 2)[:max(0, int(fine_rounds))]      # speed variant: fewer fine scans (default 4)
                 info['fine_rounds'] = len(rounds)
                 info['narrow'] = bool(narrow)
+                info['wide_mode'], info['fine4'] = wide_mode, fine4
                 f0_first = float(f0)
                 done, last = set(), {}                           # the axes whose last change was small; the last change [um]
                 for group in rounds:
