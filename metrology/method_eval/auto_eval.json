@@ -1,0 +1,175 @@
+[
+ {
+  "case": "try-hunt-particle-find",
+  "cls": "circle",
+  "method": "outer_circle",
+  "score": 0.3445696058030441,
+  "best8": 0.35261979488162015,
+  "best8_method": "outer_circle",
+  "geometry": {
+   "circularity": 0.9536293269738836,
+   "aspect": 1.005665730153848,
+   "solidity": 0.9803649557143335,
+   "corners": 8,
+   "right_angles": false
+  },
+  "size": 4.4793079437198376e-06,
+  "dims": {
+   "major": 5.432703706554617e-06,
+   "minor": 5.105554747907458e-06,
+   "u": 1.3272077791283917e-07
+  }
+ },
+ {
+  "case": "try-hunt-particle-size",
+  "cls": "circle",
+  "method": "outer_circle",
+  "score": 0.013048907157555393,
+  "best8": 0.013077747394550669,
+  "best8_method": "outer_circle",
+  "geometry": {
+   "circularity": 0.9891182226144919,
+   "aspect": 1.0133928644459456,
+   "solidity": 0.9954529148851402,
+   "corners": 8,
+   "right_angles": false
+  },
+  "size": 9.97138480129471e-06,
+  "dims": {
+   "major": 1.0072139195983442e-05,
+   "minor": 9.864880910901506e-06,
+   "u": 7.715495086616653e-09
+  }
+ },
+ {
+  "case": "try-hunt-pad-crack",
+  "cls": "line",
+  "method": "fitline_box_width",
+  "score": 0.038151441310632236,
+  "best8": 0.0010743492148908593,
+  "best8_method": "otsu_area",
+  "geometry": {
+   "circularity": 0.21947539531833385,
+   "aspect": 12.13333284166118,
+   "solidity": 0.9527342291899074,
+   "corners": 2,
+   "right_angles": false
+  },
+  "size": 2.1952290977909122e-05,
+  "dims": {
+   "length": 2.1952290977909122e-05,
+   "width": 1.1484368006538844e-06,
+   "u_width": 6.810088173594656e-09,
+   "orientation": 1.5711838450491897
+  }
+ },
+ {
+  "case": "try-hunt-patch-unetched",
+  "cls": "square",
+  "method": "rect_erf_sides",
+  "score": 0.11156234374974539,
+  "best8": 1.662197630738101,
+  "best8_method": "halfmax_area",
+  "geometry": {
+   "circularity": 0.8373826981022129,
+   "aspect": 1.1643937247567884,
+   "solidity": 0.986585391575753,
+   "corners": 4,
+   "right_angles": true
+  },
+  "size": 2.6090382239230447e-05,
+  "dims": {
+   "side_a": 2.269379176298455e-05,
+   "side_b": 2.9995342008004264e-05,
+   "u_a": 2.915324686138333e-08,
+   "u_b": 2.201819154706076e-08,
+   "angle_deg": -3.1221303939819336
+  }
+ },
+ {
+  "case": "try-hunt-patch-etched",
+  "cls": "square",
+  "method": "rect_erf_sides",
+  "score": 0.03349928189205153,
+  "best8": 0.03504310197272406,
+  "best8_method": "halfmax_area",
+  "geometry": {
+   "circularity": 0.771834939324102,
+   "aspect": 1.007247024542978,
+   "solidity": 0.9776482337366655,
+   "corners": 4,
+   "right_angles": true
+  },
+  "size": 2.125732214248411e-05,
+  "dims": {
+   "side_a": 3.084194083275175e-05,
+   "side_b": 1.4651274610756348e-05,
+   "u_a": 3.674178168226613e-06,
+   "u_b": 2.7852569693746803e-06,
+   "angle_deg": -0.35367316007614136
+  }
+ },
+ {
+  "case": "try-hunt-gap-particle",
+  "cls": "circle",
+  "method": "outer_circle",
+  "score": 0.0018226912407508953,
+  "best8": 0.0012664629504082476,
+  "best8_method": "ransac_ellipse",
+  "geometry": {
+   "circularity": 0.9701831439889812,
+   "aspect": 1.0,
+   "solidity": 0.9804772234264811,
+   "corners": 6,
+   "right_angles": false
+  },
+  "size": 6.429278967152175e-07,
+  "dims": {
+   "major": 6.817951258271933e-07,
+   "minor": 6.075447127223015e-07,
+   "u": 2.260192869809981e-09
+  }
+ },
+ {
+  "case": "try-hunt-track-crack",
+  "cls": "irregular",
+  "method": "halfmax_area_feret",
+  "score": 0.18748072380927766,
+  "best8": 0.08568482732375528,
+  "best8_method": "radial_erf",
+  "geometry": {
+   "circularity": 0.2536954098816006,
+   "aspect": 1.118343216636381,
+   "solidity": 0.6870554988617416,
+   "corners": 8,
+   "right_angles": false
+  },
+  "size": 3.5107376513893387e-06,
+  "dims": {
+   "feret_max": 5.261434806349947e-06,
+   "feret_min": 3.5139973958333336e-06,
+   "area": 9.680251377557094e-12
+  }
+ },
+ {
+  "case": "try-hunt-track-short",
+  "cls": "irregular",
+  "method": "halfmax_area_feret",
+  "score": 0.38053685579624325,
+  "best8": 0.5485116261979384,
+  "best8_method": "halfmax_area",
+  "geometry": {
+   "circularity": 0.24804858379306408,
+   "aspect": 2.4383561421119326,
+   "solidity": 0.6451766385153692,
+   "corners": 3,
+   "right_angles": false
+  },
+  "size": 1.2748861826122972e-06,
+  "dims": {
+   "feret_max": 2.6282697444623506e-06,
+   "feret_min": 1.086732862685616e-06,
+   "area": 1.2765349500308125e-12
+  }
+ }
+]

@@ -1,0 +1,456 @@
+{
+ "n_per_case": 5,
+ "seed": 0,
+ "runtime_s": 123.5,
+ "original": [
+  {
+   "kind": "disk",
+   "true_px": 30,
+   "mean": 29.67,
+   "bias_pct": -1.11,
+   "sd_pct": 1.23
+  },
+  {
+   "kind": "disk",
+   "true_px": 60,
+   "mean": 59.83,
+   "bias_pct": -0.28,
+   "sd_pct": 0.24
+  },
+  {
+   "kind": "disk",
+   "true_px": 120,
+   "mean": 119.89,
+   "bias_pct": -0.09,
+   "sd_pct": 0.03
+  },
+  {
+   "kind": "disk",
+   "true_px": 240,
+   "mean": 239.99,
+   "bias_pct": -0.01,
+   "sd_pct": 0.04
+  },
+  {
+   "kind": "square",
+   "true_px": 30,
+   "mean": 30.07,
+   "bias_pct": 0.23,
+   "sd_pct": 0.93
+  },
+  {
+   "kind": "square",
+   "true_px": 60,
+   "mean": 60.03,
+   "bias_pct": 0.04,
+   "sd_pct": 0.4
+  },
+  {
+   "kind": "square",
+   "true_px": 120,
+   "mean": 119.95,
+   "bias_pct": -0.05,
+   "sd_pct": 0.11
+  },
+  {
+   "kind": "square",
+   "true_px": 240,
+   "mean": 239.94,
+   "bias_pct": -0.03,
+   "sd_pct": 0.06
+  },
+  {
+   "kind": "gap",
+   "true_px": 30,
+   "mean": 30.0,
+   "bias_pct": -0.01,
+   "sd_pct": 0.15
+  },
+  {
+   "kind": "gap",
+   "true_px": 60,
+   "mean": 59.98,
+   "bias_pct": -0.03,
+   "sd_pct": 0.04
+  },
+  {
+   "kind": "gap",
+   "true_px": 120,
+   "mean": 120.03,
+   "bias_pct": 0.02,
+   "sd_pct": 0.01
+  },
+  {
+   "kind": "gap",
+   "true_px": 240,
+   "mean": 240.04,
+   "bias_pct": 0.01,
+   "sd_pct": 0.01
+  }
+ ],
+ "extended": [
+  {
+   "method": "shape_descriptors",
+   "quantity": "feret_max (ellipse major)",
+   "a": 60,
+   "b": 30,
+   "true": 60,
+   "mean": 59.57630179964501,
+   "bias_pct": -0.7061636672583186,
+   "sd_pct": 0.765277358976938
+  },
+  {
+   "method": "shape_descriptors",
+   "quantity": "feret_min (ellipse minor)",
+   "a": 60,
+   "b": 30,
+   "true": 30,
+   "mean": 30.340216192120756,
+   "bias_pct": 1.134053973735855,
+   "sd_pct": 1.3392812689486855
+  },
+  {
+   "method": "shape_descriptors",
+   "quantity": "area (ellipse)",
+   "a": 60,
+   "b": 30,
+   "true": 1413.7166941154069,
+   "mean": 1398.565869140625,
+   "bias_pct": -1.0717016385140818,
+   "sd_pct": 0.8778986932034166
+  },
+  {
+   "method": "shape_descriptors",
+   "quantity": "feret_max (ellipse major)",
+   "a": 120,
+   "b": 60,
+   "true": 120,
+   "mean": 119.82016529037278,
+   "bias_pct": -0.14986225802267938,
+   "sd_pct": 0.4655261488501088
+  },
+  {
+   "method": "shape_descriptors",
+   "quantity": "feret_min (ellipse minor)",
+   "a": 120,
+   "b": 60,
+   "true": 60,
+   "mean": 60.7126377087542,
+   "bias_pct": 1.187729514590335,
+   "sd_pct": 0.38638864461044053
+  },
+  {
+   "method": "shape_descriptors",
+   "quantity": "area (ellipse)",
+   "a": 120,
+   "b": 60,
+   "true": 5654.8667764616275,
+   "mean": 5636.52548828125,
+   "bias_pct": -0.32434518628667725,
+   "sd_pct": 0.37636736867756165
+  },
+  {
+   "method": "shape_descriptors",
+   "quantity": "feret_max (ellipse major)",
+   "a": 240,
+   "b": 120,
+   "true": 240,
+   "mean": 240.13260010685744,
+   "bias_pct": 0.05525004452393271,
+   "sd_pct": 0.19633021519605992
+  },
+  {
+   "method": "shape_descriptors",
+   "quantity": "feret_min (ellipse minor)",
+   "a": 240,
+   "b": 120,
+   "true": 120,
+   "mean": 120.82497119896657,
+   "bias_pct": 0.6874759991388046,
+   "sd_pct": 0.1870607392420061
+  },
+  {
+   "method": "shape_descriptors",
+   "quantity": "area (ellipse)",
+   "a": 240,
+   "b": 120,
+   "true": 22619.46710584651,
+   "mean": 22594.0302734375,
+   "bias_pct": -0.11245548929150224,
+   "sd_pct": 0.08644638181073074
+  },
+  {
+   "method": "defect_dimensions (sigma self-estimated)",
+   "quantity": "crack width",
+   "length": 300,
+   "width": 4,
+   "true": 4,
+   "mean": 3.7064823034093863,
+   "bias_pct": -7.337942414765342,
+   "sd_pct": 85.25423544908985
+  },
+  {
+   "method": "defect_dimensions (sigma known = 2.5 px)",
+   "quantity": "crack width",
+   "length": 300,
+   "width": 4,
+   "true": 4,
+   "mean": 4.836521730264508,
+   "bias_pct": 20.913043256612696,
+   "sd_pct": 15.35662327025069
+  },
+  {
+   "method": "defect_dimensions (sigma self-estimated)",
+   "quantity": "crack width",
+   "length": 300,
+   "width": 8,
+   "true": 8,
+   "mean": 7.573613344544045,
+   "bias_pct": -5.32983319319944,
+   "sd_pct": 15.254062757109693
+  },
+  {
+   "method": "defect_dimensions (sigma known = 2.5 px)",
+   "quantity": "crack width",
+   "length": 300,
+   "width": 8,
+   "true": 8,
+   "mean": 8.3897019448675,
+   "bias_pct": 4.871274310843754,
+   "sd_pct": 2.7578886697917424
+  },
+  {
+   "method": "defect_dimensions (sigma self-estimated)",
+   "quantity": "crack width",
+   "length": 300,
+   "width": 12,
+   "true": 12,
+   "mean": 11.913205429468885,
+   "bias_pct": -0.7232880877592921,
+   "sd_pct": 2.6034653987479257
+  },
+  {
+   "method": "defect_dimensions (sigma known = 2.5 px)",
+   "quantity": "crack width",
+   "length": 300,
+   "width": 12,
+   "true": 12,
+   "mean": 12.1133133836334,
+   "bias_pct": 0.9442781969450031,
+   "sd_pct": 1.4005018244133456
+  },
+  {
+   "method": "defect_dimensions (sigma self-estimated)",
+   "quantity": "crack width",
+   "length": 300,
+   "width": 16,
+   "true": 16,
+   "mean": 15.950729698937996,
+   "bias_pct": -0.3079393816375231,
+   "sd_pct": 0.8871852333717514
+  },
+  {
+   "method": "defect_dimensions (sigma known = 2.5 px)",
+   "quantity": "crack width",
+   "length": 300,
+   "width": 16,
+   "true": 16,
+   "mean": 16.02167768687988,
+   "bias_pct": 0.13548554299924742,
+   "sd_pct": 0.696330626931366
+  },
+  {
+   "method": "defect_dimensions (sigma self-estimated)",
+   "quantity": "crack width",
+   "length": 300,
+   "width": 32,
+   "true": 32,
+   "mean": 32.02683113843984,
+   "bias_pct": 0.0838473076244961,
+   "sd_pct": 0.22161582333122928
+  },
+  {
+   "method": "defect_dimensions (sigma known = 2.5 px)",
+   "quantity": "crack width",
+   "length": 300,
+   "width": 32,
+   "true": 32,
+   "mean": 32.02641554809541,
+   "bias_pct": 0.082548587798148,
+   "sd_pct": 0.1898044108655323
+  },
+  {
+   "method": "defect_dimensions",
+   "quantity": "crack length",
+   "length": 300,
+   "width": 8,
+   "true": 300,
+   "mean": 300.7462497089854,
+   "bias_pct": 0.2487499029951247,
+   "sd_pct": 0.21804440975512898
+  },
+  {
+   "method": "shape_descriptors (tilt-corrected)",
+   "quantity": "eq_diameter (disk, tilt)",
+   "a": 120,
+   "b": 120,
+   "tilt": 0.0,
+   "true": 120,
+   "mean": 119.87201356909365,
+   "bias_pct": -0.10665535908862249,
+   "sd_pct": 0.05156651879395935
+  },
+  {
+   "method": "line_angle (tilt-corrected)",
+   "quantity": "in-plane angle [rad]",
+   "a": 500,
+   "b": 200,
+   "tilt": 0.0,
+   "true": 0.6,
+   "mean": 0.6051907485155246,
+   "bias_pct": 0.8651247525874317,
+   "sd_pct": 1.147738805476175
+  },
+  {
+   "method": "shape_descriptors (tilt-corrected)",
+   "quantity": "eq_diameter (disk, tilt)",
+   "a": 120,
+   "b": 120,
+   "tilt": 0.35,
+   "true": 120,
+   "mean": 119.85971047543651,
+   "bias_pct": -0.11690793713623766,
+   "sd_pct": 0.07598147936898303
+  },
+  {
+   "method": "line_angle (tilt-corrected)",
+   "quantity": "in-plane angle [rad]",
+   "a": 500,
+   "b": 200,
+   "tilt": 0.35,
+   "true": 0.6,
+   "mean": 0.6025965227058128,
+   "bias_pct": 0.4327537843021312,
+   "sd_pct": 1.9017240497532315
+  },
+  {
+   "method": "shape_descriptors (tilt-corrected)",
+   "quantity": "eq_diameter (disk, tilt)",
+   "a": 120,
+   "b": 120,
+   "tilt": 0.7,
+   "true": 120,
+   "mean": 119.83536979395853,
+   "bias_pct": -0.13719183836788792,
+   "sd_pct": 0.08117675713280524
+  },
+  {
+   "method": "line_angle (tilt-corrected)",
+   "quantity": "in-plane angle [rad]",
+   "a": 500,
+   "b": 200,
+   "tilt": 0.7,
+   "true": 0.6,
+   "mean": 0.6055659367576569,
+   "bias_pct": 0.9276561262761551,
+   "sd_pct": 1.3133537407342786
+  },
+  {
+   "method": "ring_radii -> sidewall_angle_topdown",
+   "quantity": "sidewall angle [rad], h=60px",
+   "a": 200,
+   "b": 160,
+   "true": 0.3217505543966422,
+   "mean": 0.31762773999085103,
+   "bias_pct": -1.2813697908065451,
+   "sd_pct": 1.281265029096063
+  },
+  {
+   "method": "particle_diameter (quality sweep)",
+   "quantity": "diameter, 120 px disk",
+   "a": 120,
+   "b": 120,
+   "blur": 1.5,
+   "noise": 0.04,
+   "true": 120,
+   "mean": 119.95618903224076,
+   "bias_pct": -0.036509139799368505,
+   "sd_pct": 0.017761195101749856
+  },
+  {
+   "method": "particle_diameter (quality sweep)",
+   "quantity": "diameter, 120 px disk",
+   "a": 120,
+   "b": 120,
+   "blur": 2.5,
+   "noise": 0.08,
+   "true": 120,
+   "mean": 119.88856750756068,
+   "bias_pct": -0.09286041036610015,
+   "sd_pct": 0.026697471632672134
+  },
+  {
+   "method": "particle_diameter (quality sweep)",
+   "quantity": "diameter, 120 px disk",
+   "a": 120,
+   "b": 120,
+   "blur": 4.0,
+   "noise": 0.15,
+   "true": 120,
+   "mean": 119.87990982534723,
+   "bias_pct": -0.10007514554397783,
+   "sd_pct": 0.47408141293144107
+  },
+  {
+   "method": "particle_diameter (quality sweep)",
+   "quantity": "diameter, 120 px disk",
+   "a": 120,
+   "b": 120,
+   "blur": 6.0,
+   "noise": 0.25,
+   "true": 120,
+   "mean": 118.40423348882726,
+   "bias_pct": -1.329805425977284,
+   "sd_pct": 0.363654908974371
+  },
+  {
+   "method": "sidewall_angle_tilted + height_from_tilt (analytic)",
+   "quantity": "alpha [rad]",
+   "tilt": 0.35,
+   "true": 0.6,
+   "mean": 0.5999999999999999,
+   "bias_pct": -1.8503717077085944e-14,
+   "sd_pct": 0.0,
+   "note": "height 6e-07 m (true 6e-07)"
+  },
+  {
+   "method": "sidewall_angle_tilted + height_from_tilt (analytic)",
+   "quantity": "alpha [rad]",
+   "tilt": 0.52,
+   "true": 0.8,
+   "mean": 0.7999999999999999,
+   "bias_pct": -1.3877787807814457e-14,
+   "sd_pct": 0.0,
+   "note": "height 2e-06 m (true 2e-06)"
+  },
+  {
+   "method": "sidewall_angle_near_wall (analytic, far wall hidden)",
+   "quantity": "alpha [rad]",
+   "tilt": 0.35,
+   "true": 0.1,
+   "mean": 0.09999999999999994,
+   "bias_pct": -6.938893903907228e-14,
+   "sd_pct": 0.0
+  },
+  {
+   "method": "sidewall_angle_near_wall (analytic, far wall hidden)",
+   "quantity": "alpha [rad]",
+   "tilt": 0.7,
+   "true": 0.05,
+   "mean": 0.050000000000000065,
+   "bias_pct": 1.249000902703301e-13,
+   "sd_pct": 0.0
+  }
+ ],
+ "conditions": "1024x768, blur sigma 2.5 px, Gaussian noise 0.08 (contrast 0.4), 300 scan dashes, 4x supersampled truth, unless stated"
+}
