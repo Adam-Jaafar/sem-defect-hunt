@@ -6,6 +6,8 @@ risks we know of. No keys and no `.env` files are in this branch.
 
 **Scored result (17 December, 18:00 to 18:30 Central, operator Mengkun_Tian, commit e6e42b8 = 0323177): 9 of 9 correct, 8224.35 points.** Every run, its score check and where later attempts can gain: [SCORED_RUNS.md](SCORED_RUNS.md).
 
+**Best version per hunt** (team best 8366.55 after the second round; which version produced each best run, and why): [BEST_VERSIONS.md](BEST_VERSIONS.md).
+
 **Terms used below.**
 - **Live**: practice problems on the competition server; the verdicts come from the server. Practice problems come from
   a small pool and repeat. "Distinct" counts samples told apart by their first frame and answer.

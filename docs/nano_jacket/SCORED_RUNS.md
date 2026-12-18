@@ -13,7 +13,7 @@ Team Nano_jacket. The scored rounds of our runner (this branch), and what the la
 ## Operators
 | Operator | Key file | Used by | Scored hunts done |
 |---|---|---|---|
-| Olivia_Zhang | .env | teammates (not this runner) | patch-etched 932.8 |
+| Olivia_Zhang | .env | teammates (not this runner) | patch-etched 932.81, pad-crack 948.08, patch-unetched 952.78, gap-particle 847.51 (leaderboard, 20:40) |
 | Mengkun_Tian | .env.bak_mengkun | us | all 9 done, 8224.35 |
 | Yichen | .env.candA | free | none |
 | SEM_JEPA_Yichen | .env.candB | us (fast variant) | track-crack, track-short, pad-crack, gap-particle |
