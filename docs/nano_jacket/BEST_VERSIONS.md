@@ -42,6 +42,14 @@ Every version was validated on practice problems before it was run scored. Pract
 scored runs: the competition server judges each answer as right or wrong and awards 0 points. Practice uses no scored
 answers. The ENGINE column gives results from the public simulator, run offline on our own seeds.
 
+| Version | Practice result |
+|---|---|
+| Default, final settings | 98 of 102 right (96 %) |
+| Fast version | the two track hunts 11/11, pad-crack 2/2 |
+| Scored runs of this runner | all 13 judged correct |
+
+Per hunt:
+
 | Hunt | Version | Practice, these settings (distinct samples) | Final rehearsal, 17:44 | ENGINE | Scored |
 |---|---|---|---|---|---|
 | patch-etched | default | 7/7 on 17 Dec; 10/11 including 16 Dec (11) | 1/1 | 19/20 | 1/1 |
@@ -61,7 +69,8 @@ answers. The ENGINE column gives results from the public simulator, run offline 
   - The four misses were on the particle hunts. On particle-find, one run found no candidate that passed its checks.
     On particle-size, three size readings fell outside the 4 % tolerance.
 - **Fast version.**
-  - On practice it was right in 13 of 13 runs on the track hunts and 2 of 2 on pad-crack.
+  - On practice it was right in 11 of 11 runs on the track hunts (7 on track-short, 4 on track-crack) and 2 of 2 on
+    pad-crack.
   - On pad-crack it is not our best version, because the scored answer quality fell (see below).
 - **Scored runs.** All 13 scored runs of this runner were judged correct: 9 in the first round and 4 in the second.
 
