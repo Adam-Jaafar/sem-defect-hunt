@@ -177,7 +177,7 @@ NJ_ENV_FILE=... NJ_APPROVED=hunt-pad-crack python -m lab.live.score_run --challe
 The cone network weights (`angle_net` in `live_params.json`) are a file on the team server, not in git. Without them,
 the cone policy falls back to the formula.
 
-Tests: `python -m pytest lab/tests` (193 passed).
+Tests: `python -m pytest lab/tests` (197 passed).
 
 ## 6. Who contributed what
 

@@ -36,6 +36,50 @@ are described in [SOLUTIONS.md](SOLUTIONS.md).
 
   The head of `nj/integration-v1` therefore runs the same settings for every hunt.
 
+## Validation of each best version
+
+Every version was validated on practice problems before it was run scored. Practice runs go through the same flow as
+scored runs: the competition server judges each answer as right or wrong and awards 0 points. Practice uses no scored
+answers. The ENGINE column gives results from the public simulator, run offline on our own seeds.
+
+| Hunt | Version | Practice, these settings (distinct samples) | Final rehearsal, 17:44 | ENGINE | Scored |
+|---|---|---|---|---|---|
+| patch-etched | default | 7/7 on 17 Dec; 10/11 including 16 Dec (11) | 1/1 | 19/20 | 1/1 |
+| track-short | fast | 7/7, of which 3/3 with the final survey order; default version 9/9 (9) | 1/1 (default) | default 20/20 | 2/2 (default and fast) |
+| track-crack | fast | 4/4, of which 3/3 with the final settings; default version 8/8 (7) | 1/1 (default) | default 20/20 | 2/2 (default and fast) |
+| cone-angle | default | 8/8 (cones of 6.4–12.4°) | 1/1 | 4–10°: 40/40; 10–16°: 11/20 | 1/1 |
+| gap-particle | default | 8/8 (7) | 1/1 | 19/20 | 1/1 |
+| pad-crack | default | 6/6 (5) | 1/1 | +180 ± 22 points per run against the previous setting, wins/losses 20/0 | 1/1 |
+| particle-find | default | 8/9 at the emulated scored beam | 1/1 | 54/60 | 1/1 |
+| particle-size | default | 14/15 at the practice beam (about 14), and 15/17 at the emulated scored beam | 1/1 | 5–10 µm: 58/60; 3.5–6.5 µm at the scored beam: 45/60 | 1/1 |
+| patch-unetched | default | 6/6 (5) | 1/1 | 20/20 | 1/1 |
+
+### What the table shows
+- **Default version.**
+  - On practice, the final default settings were right in 89 of 93 runs. With the final rehearsal on the scored
+    commit, they were right in 98 of 102 runs (96 %).
+  - The four misses were on the particle hunts. On particle-find, one run found no candidate that passed its checks.
+    On particle-size, three size readings fell outside the 4 % tolerance.
+- **Fast version.**
+  - On practice it was right in 13 of 13 runs on the track hunts and 2 of 2 on pad-crack.
+  - On pad-crack it is not our best version, because the scored answer quality fell (see below).
+- **Scored runs.** All 13 scored runs of this runner were judged correct: 9 in the first round and 4 in the second.
+
+### Variants that were tested and not used
+| Variant | Practice result | Why it was not used |
+|---|---|---|
+| gap-particle with the column's span focus series, 4-picture fine scans and the stigmator touch-up | 3/5 (span alone 2/4) | It was correct when run scored, but no faster (852.67) |
+| track and gap without the column alignment | 0/6 | The target was not sharp |
+| cone-angle with fewer focus points | wrong | It took no fewer actions |
+
+### Limits of the validation
+- **Small, repeating pool.** The practice pool repeats: each hunt has 4–14 distinct practice samples.
+- **The fast version is lightly tested.** It has only 4–7 practice runs per hunt.
+- **Practice gives no answer quality.** Practice reports right or wrong but no q, so changes to answer quality cannot
+  be measured there.
+- **Different start beams.** The scored starts use different beams on four hunts (SOLUTIONS.md, section 4). The
+  particle hunts were therefore also validated at an emulated scored beam.
+
 ## How to run a best version again
 
 Run these on the team server from `~/nano_jacket`, one scored hunt per operator. The wrapper is [scored.sh](scored.sh).

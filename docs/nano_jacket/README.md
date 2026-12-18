@@ -5,7 +5,8 @@ each result, and how to run it again.
 
 ## Start here
 1. **[BEST_VERSIONS.md](BEST_VERSIONS.md)** has the best result per hunt, which version produced it, how to run it
-   again, and why it is the best we have. The team best is 8366.55 on 17 December.
+   again, why it is the best we have, and the validation accuracy of each version. The team best is 8366.55 on
+   17 December.
 2. **[SCORED_RUNS.md](SCORED_RUNS.md)** records every scored run of this runner. It covers two rounds:
    - Mengkun_Tian, default version: 9 of 9 correct, 8224.35;
    - SEM_JEPA_Yichen, fast version: track-crack, track-short, pad-crack and gap-particle.
