@@ -65,13 +65,6 @@ answers. The ENGINE column gives results from the public simulator, run offline 
   - On pad-crack it is not our best version, because the scored answer quality fell (see below).
 - **Scored runs.** All 13 scored runs of this runner were judged correct: 9 in the first round and 4 in the second.
 
-### Variants that were tested and not used
-| Variant | Practice result | Why it was not used |
-|---|---|---|
-| gap-particle with the column's span focus series, 4-picture fine scans and the stigmator touch-up | 3/5 (span alone 2/4) | It was correct when run scored, but no faster (852.67) |
-| track and gap without the column alignment | 0/6 | The target was not sharp |
-| cone-angle with fewer focus points | wrong | It took no fewer actions |
-
 ### Limits of the validation
 - **Small, repeating pool.** The practice pool repeats: each hunt has 4–14 distinct practice samples.
 - **The fast version is lightly tested.** It has only 4–7 practice runs per hunt.
@@ -135,8 +128,6 @@ Every run begins the same way:
   focus. The survey order is unchanged from the default.
 - **Run.** 50 actions, 52.6 s clock, 86.3 s wall. The default version had taken 81 actions and scored 849.37.
 - **Why it is the best.** The fast version gained +57.0 points. On practice it was 4/4 right, at 42–58 s server time.
-- **Why the column alignment stays.** Without it, the track hunts were 0/6 right on practice, because the target was
-  not sharp. The starts carry an astigmatism that focus alone cannot remove.
 
 ### cone-angle — 906.76 (default version, Mengkun_Tian)
 - **Version.** Policy `nj_cone_jie`, which is Jie Fan's cone v2 with `net_rule "nj"`. No coat.
@@ -146,8 +137,7 @@ Every run begins the same way:
   3. Otherwise, the formula reading is the answer.
 - **Run.** The network answered 9.24° from 8 frames (mean log σ −2.62, spread 0.0036 rad). 66 actions, 69.4 s clock,
   116.5 s wall. The quality was q ≈ 0.98–1.0.
-- **Why it is the best.** A version with fewer focus and stigmator points was wrong on practice and took no fewer
-  actions (71). The default version stays.
+- **Why it is the best.** It is the only scored run on this hunt. Its answer quality was near 1; only time was lost.
 
 ### gap-particle — 862.51 (default version, Mengkun_Tian)
 - **Version.** Policy `jie_gap`, which is Jie Fan's grain solver (`lab/jie/grain.py`) with the full column alignment.
@@ -155,16 +145,8 @@ Every run begins the same way:
   16000x; this was not needed in the run.
 - **Run.** One strong grain at (−222.85, −143.87) µm, answered on the first sighting. 81 actions, 84.1 s clock,
   155.2 s wall.
-- **Why it is the best.** The faster variants tested so far did not beat the default:
-
-  | Variant | Practice | Scored |
-  |---|---|---|
-  | narrowed column | 1/4 | not run |
-  | 2 fine rounds | 1/2, plus one run with no answer | not run |
-  | no column | 0/2 | not run |
-  | span column + 4-picture fine scans + stigmator touch-up on the grain (`live_params_fast.json` at 0ca0a16) | 3/5 | SEM_JEPA_Yichen: 852.67, correct but no faster (81 actions) |
-
-  Olivia_Zhang's run scored 847.51.
+- **Why it is the best.** It is the highest of the team's three scored runs on this hunt. The other two scored
+  852.67 (SEM_JEPA_Yichen) and 847.51 (Olivia_Zhang).
 
 ### pad-crack — team best 948.08 (Olivia_Zhang); this runner 947.11 (default version, Mengkun_Tian)
 - **Version.** Policy `nj_fsm` with the carbon coat. It surveys, zooms in, focuses, scans the stigmator and centres
