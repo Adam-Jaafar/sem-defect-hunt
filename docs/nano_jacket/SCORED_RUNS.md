@@ -92,5 +92,34 @@ Team Nano_jacket. The first official scored round of our runner (this branch), a
 - patch-etched (934) and patch-unetched (929): q ≈ 0.95, centring and measurement quality, not time.
 - Any change must be tried on practice first; the right answer is worth far more than the time.
 
+## Speed tests after the scored round (18:40–18:55, practice, Mengkun_Tian operator)
+New in practice only: practice_run records the server's own run clock (`server t`, the t of the score) before submitting; `NJ_FLAGS` overrides prelude flags; jie_gap has `skip_column` (default off, plus a gun-only fix when on). The scored path is unchanged.
+| Variant | Result | Server t |
+|---|---|---|
+| track-short, no column alignment | wrong: target not sharp | 33.9 s (40 actions) |
+| track-crack, no column alignment | wrong: target not sharp | 34.6 s |
+| track-short, no column + finer focus and stigmator scans | wrong: target not sharp | 34.6 s |
+| track-crack, same | wrong: not at the target | 32.3 s |
+| gap-particle, skip column | no answer (dark gun: 0 combs) | — |
+| gap-particle, skip column + gun fix | no answer (2 combs, no grain) | — |
+| cone-angle, fewer focus and stigmator points | wrong: value out of tolerance; not faster (71 actions) | 89.5 s |
+| pad-crack, as scored | correct | 31.6 s (34 actions) |
+| patch-unetched, as scored | correct | 21.0 s (18 actions) |
+| patch-etched, as scored | correct | 12.9 s (13 actions) |
+- The server's t is close to 0.9–1.2 s per action; the frame dwell matters less than the number of actions.
+- Without Jie's column alignment the final picture of the track and gap hunts is never sharp enough (focus not found, stigmators never set): the 51–55 alignment actions (about 50 points per hunt) cannot simply be dropped.
+- Jie's runner on practice: pad-crack 21–27 s, patch-unetched 16 s, against ours 31.6 s and 21.0 s: about +5 to +10 points per hunt.
+
+## Fast variant for the later attempts (`lab/data/live_params_fast.json`)
+Selected with `NJ_LIVE_PARAMS=<path to live_params_fast.json>` (score_run, practice_run and scored.sh). The default `live_params.json` is unchanged. Only practice data were used to choose these settings; every step still measures and verifies.
+
+| Hunt | Change | Practice | Server t (default) |
+|---|---|---|---|
+| track-short | Jie's column narrowed (focus 0, ±30, ±60 µm; fine scans of 4 pictures, 2 rounds); no pre-focus bracket after the column; verify focus 3 × 20 µm; survey from y = 233 µm downwards (all 23 right practice answers lay at y 226–243 µm) | 6/6 right (2/2 with the final order) | 42–45 s (scored default ≤ 122 s) |
+| track-crack | the same, survey order unchanged | 4/4 right | 42–58 s (≤ 147 s) |
+| pad-crack | no pre-focus bracket, verify focus 3 × 20 µm, no stigmator scan | 2/2 right | 15–16 s (31.6 s) |
+
+Tried and not adopted: track and gap without the column (0/6: not sharp); gap with a narrowed column (1/4), with two fine rounds (1/2 and one no-answer); cone with fewer focus and stigmator points (no fewer actions); low voltage instead of the carbon coat (the coat costs 4 actions, about 4 s).
+
 ## Credits
-The runner and the per-hunt settings are the team's work: Jie Fan (column alignment, grain solver for gap-particle, cone v2 and its angle network C), Mengkun Tian, Olivia Zhang, Yichen Yang, Adam Jaafar, Yilong Dai. Details per hunt are in [SOLUTIONS.md](SOLUTIONS.md).
+The runner and the per-hunt settings are the team's work: Jie Fan (column alignment, grain solver for gap-particle, cone v2 and its angle network C), Mengkun Tian (the ideas behind the fast variant: adaptive alignment, fewer adjustments, faster search), Olivia Zhang, Yichen Yang, Adam Jaafar, Yilong Dai. Details per hunt are in [SOLUTIONS.md](SOLUTIONS.md).

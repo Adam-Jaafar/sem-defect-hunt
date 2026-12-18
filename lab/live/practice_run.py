@@ -75,6 +75,11 @@ class PracticeLabSession(LiveLabSession):
         self.submission = {"answer": answer, "t": round(self.t, 2), "wall_t": round(self.wall_t, 2), "actions": self.actions + 1,
                            "controls": {k: self.controls.get(k) for k in ("stageX", "stageY", "mag", "focus", "stigX", "stigY", "hv", "spot", "detector")}}
         self.actions += 1
+        try:  # practice only: the server's own clock of this run (the t of the score), one extra read
+            run = (self.box.state() or {}).get("run") or {}
+            self.submission["server_t"] = run.get("time_used")
+        except Exception as e:  # never let the measurement stop the answer
+            self.submission["server_t"] = f"error {type(e).__name__}"
         ratios = [float(q) for q in os.environ.get("NJ_SIZE_PROBE", "").split(",") if q.strip()] if value is not None else []
         if ratios:
             # Practice-only calibration of the size reading (never in score_run): answer value*ratio in turn until one
@@ -190,7 +195,8 @@ def play(flags: dict, task: Any, policy: str, params: dict, sess: Any, gun: Any,
                 t0 = time.time()
                 th = Throttled(sess.box)
                 steady = beam.Steady(th, note=lambda m: print(m, flush=True))
-                col = column.align(steady, jt, actions=sess.actions, out=out)
+                col = column.align(steady, jt, actions=sess.actions, out=out, fine_rounds=int(flags.get("jie_column_fine_rounds") or 4),
+                                   narrow=bool(flags.get("jie_column_narrow")))
                 sess.actions += int(col.get("actions") or 0)
                 if col.get("ok"):
                     steady.set(stigX=col["stigX"], stigY=col["stigY"], focus=col["focus"])
@@ -335,9 +341,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"refused: {cid!r} is not a practice problem")
         return 3
     task = load_tasks()[cid[len("try-"):]]
-    live = json.loads((Path(__file__).resolve().parents[1] / "data" / "live_params.json").read_text()).get(task.id, {})
+    live = json.loads(Path(os.environ.get("NJ_LIVE_PARAMS") or Path(__file__).resolve().parents[1] / "data" / "live_params.json").read_text()).get(task.id, {})
     params = {**live.get("params", {}), **json.loads(args.params)}
     flags = resolve_flags(live, args)
+    if os.environ.get("NJ_FLAGS"):              # practice only: try other prelude flags without editing live_params
+        flags.update(json.loads(os.environ["NJ_FLAGS"]))
     op = Path(os.environ.get("NJ_ENV_FILE", ".env")).name.split(".")[-1]
     out = ROOT / "results" / "practice" / f"{time.strftime('%Y-%m-%d_%H%M')}_{cid}_{op}"
     out.mkdir(parents=True, exist_ok=True)
@@ -378,7 +386,7 @@ def main(argv: list[str] | None = None) -> int:
             except Exception as exc:  # noqa: BLE001
                 print(f"  give-up: {type(exc).__name__}", flush=True)
     sub = sess.submission or {}
-    print(f"{cid}: {sess.status}, {sess.actions} actions, {sess.t:.1f} s clock, {sess.wall_t:.1f} s wall, {sess.n_frames} frames; "
+    print(f"{cid}: {sess.status}, {sess.actions} actions, {sess.t:.1f} s clock, {sess.wall_t:.1f} s wall, server t {(sess.submission or {}).get('server_t')}, {sess.n_frames} frames; "
           f"answer {sub.get('answer')}; verdict {sub.get('response')}", flush=True)
     return 0
 

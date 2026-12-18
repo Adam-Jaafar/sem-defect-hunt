@@ -24,7 +24,7 @@ import traceback
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]                                  # results/ goes here
-PARAMS = Path(__file__).resolve().parents[1] / "data" / "live_params.json"   # the same file practice_run reads
+PARAMS = Path(os.environ.get("NJ_LIVE_PARAMS") or Path(__file__).resolve().parents[1] / "data" / "live_params.json")   # the same file practice_run reads; NJ_LIVE_PARAMS selects another set (fast variant)
 SCORED = re.compile(r"^hunt-[a-z-]+$")
 
 
@@ -92,7 +92,7 @@ def main(argv: list[str] | None = None) -> int:
     out = ROOT / "results" / "scored" / f"{time.strftime('%Y-%m-%d_%H%M')}_{cid}_{op}"
     out.mkdir(parents=True, exist_ok=True)
     (out / "config.json").write_text(json.dumps({"challenge": cid, "policy": live.get("policy"), "params": params, "flags": flags,
-                                                 "resume": args.resume}, indent=1))
+                                                 "resume": args.resume, "params_file": str(PARAMS)}, indent=1))
     client = SandboxClient(log_path=out / "requests.jsonl", max_rps=8.0)
     client.quiet_s = args.quiet_s
     client.context = {"block": "scored", "task": cid}

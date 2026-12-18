@@ -12,10 +12,11 @@ case "$extra" in ""|--resume) ;; *) echo "refused: unknown option $extra"; exit 
 envf=~/nano_jacket/$env_name
 [ -f "$envf" ] || { echo "refused: $envf does not exist"; exit 3; }
 cd ~/nano_jacket/sem-defect-hunt || exit 3
+if [ -n "${NJ_LIVE_PARAMS:-}" ]; then [ -f "$NJ_LIVE_PARAMS" ] || { echo "refused: $NJ_LIVE_PARAMS does not exist"; exit 3; }; export NJ_LIVE_PARAMS; fi
 source ../.venv/bin/activate
 export CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=$PWD NJ_ENV_FILE=$envf NJ_APPROVED=$cid
 unset NJ_SIZE_PROBE
 log=~/nano_jacket/logs/scored_${cid}_$(date +%H%M).log
-echo "$(date +%H:%M:%S) scored $cid operator $env_name ${extra:-start} (commit $(git rev-parse --short HEAD))" | tee "$log"
+echo "$(date +%H:%M:%S) scored $cid operator $env_name ${extra:-start} (commit $(git rev-parse --short HEAD), params ${NJ_LIVE_PARAMS:-lab/data/live_params.json})" | tee "$log"
 python -m lab.live.score_run --challenge "$cid" --approved "$cid" --quiet-s 30 $extra 2>&1 | tee -a "$log"
 echo "$(date +%H:%M:%S) exit ${PIPESTATUS[0]}" | tee -a "$log"

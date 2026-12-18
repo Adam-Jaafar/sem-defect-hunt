@@ -1,0 +1,225 @@
+{
+ "_about": "Live parameters per hunt (nj policies). Sources: Fable request 01 seed 731 (asic, soimems), real-frame thresholds in lab.recog; one seed only until the seed-7 sessions. hv/spot/contrast/brightness go into the first write: the track starts (3-3.5 kV spot 7) charge the insulator.",
+ "hunt-track-crack": {
+  "policy": "nj_fsm",
+  "params": {
+   "detect_mode": "reffree",
+   "hunt_hv": 5500,
+   "hunt_spot": 5,
+   "hunt_contrast": 60.0,
+   "hunt_brightness": 11.0,
+   "survey_dwell": 1e-06,
+   "survey_res": "1024x768",
+   "pre_focus": false,
+   "survey_mag": 2350.0,
+   "golden_min_snr": 8.0,
+   "survey_points_um": "-462.0,-131.05;-462.0,-90.55;-462.0,-50.05;-462.0,-9.55;-462.0,30.95;-462.0,71.45;-462.0,111.95;-462.0,152.45;-462.0,192.95;-462.0,233.45",
+   "candidate_boxes_um": "-486,-438,-148,250",
+   "pre_focus_away_um": "-58.00,-3.95",
+   "focus_away_fields": 2.5,
+   "focus_away_axis": "x",
+   "drift_ref_um": "-520.0,-135.0",
+   "pre_focus_field_um": "56.0,0",
+   "focus_walk_fields": 1.0,
+   "focus_offset_um": -91.5,
+   "min_zoom_ratio": 2.8,
+   "fine_focus_points": 3,
+   "fine_focus_step_um": 20.0
+  },
+  "charging": "Request 04 (2026-12-15): asic charges at 5.5 kV spot 5 on every re-exposure (fresh 0.31 -> 0.73 in 5 frames; 9400x second frame 0.94). Survey tiles do not overlap; both focus brackets run on the neighbouring band; the candidate gets one zoom and one verify frame.",
+  "drift": "Pre-focus sweep on the lower left window corner (-520, -135) um, a non-periodic field outside both bands; one frame there after the survey at a sampled focus gives the drift direction (helper, DriftTracker).",
+  "focus": "Track s11 rehearsal (2026-12-16): a focus bracket on the blank corner only measures the charge (sharpness 0.28 -> 0.08 over 5 frames) and chose the end, -120 um from focus. Now: one frame at the corner (drift pair), the pre-focus bracket on the neighbouring band with each frame on a fresh field; the candidate brackets walk the same way; a flat bracket keeps the prior wd - 91.5 um (asic atlas s7/s11/s731: -90 to -93 um at 2350x).",
+  "flags": {
+   "coat": "c",
+   "jie_column": true,
+   "jie_column_narrow": true,
+   "jie_column_fine_rounds": 2
+  },
+  "fast_note": "17 Dec 19:30 fast variant: Jie column narrowed (focus 0,+-30,+-60; fine scans 4 pictures, 2 rounds), no pre-focus bracket after the column, verify focus 3 x 20 um. Practice 6/6 right, server t 51-64 s (scored default: 81 actions)."
+ },
+ "hunt-track-short": {
+  "policy": "nj_fsm",
+  "params": {
+   "detect_mode": "reffree",
+   "hunt_hv": 5500,
+   "hunt_spot": 5,
+   "hunt_contrast": 60.0,
+   "hunt_brightness": 11.0,
+   "survey_dwell": 1e-06,
+   "survey_res": "1024x768",
+   "pre_focus": false,
+   "survey_mag": 2350.0,
+   "golden_min_snr": 8.0,
+   "survey_points_um": "-414.5,233.45;-414.5,192.95;-414.5,152.45;-414.5,111.95;-414.5,71.45;-414.5,30.95;-414.5,-9.55;-414.5,-50.05;-414.5,-90.55;-414.5,-131.05",
+   "candidate_boxes_um": "-437,-392,-148,250",
+   "expected_diam_um": 1.2,
+   "pre_focus_away_um": "-105.50,-3.95",
+   "focus_away_fields": -2.5,
+   "focus_away_axis": "x",
+   "drift_ref_um": "-520.0,-135.0",
+   "pre_focus_field_um": "-56.0,0",
+   "focus_walk_fields": 1.0,
+   "focus_offset_um": -91.5,
+   "blob_k_sigma": 25.0,
+   "fine_focus_points": 3,
+   "fine_focus_step_um": 20.0
+  },
+  "charging": "Request 04 (2026-12-15): asic charges at 5.5 kV spot 5 on every re-exposure (fresh 0.31 -> 0.73 in 5 frames; 9400x second frame 0.94). Survey tiles do not overlap; both focus brackets run on the neighbouring band; the candidate gets one zoom and one verify frame.",
+  "focus": "Track s11 rehearsal (2026-12-16): a focus bracket on the blank corner only measures the charge (sharpness 0.28 -> 0.08 over 5 frames) and chose the end, -120 um from focus. Now: one frame at the corner (drift pair), the pre-focus bracket on the neighbouring band with each frame on a fresh field; the candidate brackets walk the same way; a flat bracket keeps the prior wd - 91.5 um (asic atlas s7/s11/s731: -90 to -93 um at 2350x).",
+  "flags": {
+   "coat": "c",
+   "jie_column": true,
+   "jie_column_narrow": true,
+   "jie_column_fine_rounds": 2
+  },
+  "fast_note": "17 Dec 19:30 fast variant: Jie column narrowed (focus 0,+-30,+-60; fine scans 4 pictures, 2 rounds), no pre-focus bracket after the column, verify focus 3 x 20 um. Practice 6/6 right, server t 51-64 s (scored default: 81 actions). Survey order top first (y 233 um down): all 23 right practice answers of track-short lay at y 226-243 um; the full survey still follows. Practice 2/2 right, server t 42-45 s."
+ },
+ "hunt-pad-crack": {
+  "policy": "nj_fsm",
+  "params": {
+   "detect_mode": "reffree",
+   "hunt_hv": 5500,
+   "hunt_spot": 5,
+   "hunt_contrast": 60.0,
+   "hunt_brightness": 11.0,
+   "survey_dwell": 1e-06,
+   "survey_res": "1024x768",
+   "pre_focus": false,
+   "survey_mag": 1000.0,
+   "golden_min_snr": 7.0,
+   "survey_points_um": "520.3,250.6;520.3,150.4;520.3,50.4;520.3,-49.6;520.3,-149.5;520.3,-249.7;-520.2,0.6",
+   "candidate_boxes_um": "489.7,550.9,220,281.2;489.7,550.9,119.8,181;489.7,550.9,19.8,81;489.7,550.9,-80.2,-19;489.7,550.9,-180.1,-118.9;489.7,550.9,-280.3,-219.1;-550.8,-489.6,-30,31.2",
+   "focus_away_fields": 1.0,
+   "focus_away_axis": "x_out",
+   "fine_focus_points": 3,
+   "fine_focus_step_um": 20.0,
+   "stig_points": 0
+  },
+  "flags": {
+   "coat": "c"
+  },
+  "fast_note": "17 Dec 19:20 fast variant: no pre-focus, verify focus 3 x 20 um, no stigmator scan. Practice 1/1 right, server t 15.2 s (default 31.6 s)."
+ },
+ "hunt-gap-particle": {
+  "policy": "jie_gap",
+  "params": {
+   "detect_mode": "reffree",
+   "hunt_hv": 5500,
+   "hunt_spot": 5,
+   "hunt_contrast": 60.0,
+   "hunt_brightness": 11.0,
+   "survey_dwell": 1e-06,
+   "survey_res": "1024x768",
+   "pre_focus": true,
+   "survey_mag": 1650.0,
+   "golden_min_snr": 8.0,
+   "survey_points_um": "141.9,-77.9;141.9,-26;141.9,26;141.9,77.9;211.1,-77.9;211.1,-26;211.1,26;211.1,77.9;-211.1,-77.9;-211.1,-26;-211.1,26;-211.1,77.9;-141.9,-77.9;-141.9,-26;-141.9,26;-141.9,77.9",
+   "candidate_boxes_um": "112,241,-100,100;-241,-112,-100,100",
+   "survey2_mag": 2500.0,
+   "survey2_points_um": "130.78,-85.72;176.5,-85.72;222.22,-85.72;130.78,-51.43;176.5,-51.43;222.22,-51.43;130.78,-17.14;176.5,-17.14;222.22,-17.14;130.78,17.15;176.5,17.15;222.22,17.15;130.78,51.44;176.5,51.44;222.22,51.44;130.78,85.72;176.5,85.72;222.22,85.72;-222.22,-85.72;-176.5,-85.72;-130.78,-85.72;-222.22,-51.43;-176.5,-51.43;-130.78,-51.43;-222.22,-17.14;-176.5,-17.14;-130.78,-17.14;-222.22,17.15;-176.5,17.15;-130.78,17.15;-222.22,51.44;-176.5,51.44;-130.78,51.44;-222.22,85.72;-176.5,85.72;-130.78,85.72",
+   "focus_away_fields": 1.5,
+   "focus_away_axis": "x_box",
+   "comb_overview_mag": 250.0,
+   "box_x_margin_um": 8.0
+  },
+  "comb": "find_combs (helper f9cf3f2) on a 250x overview at (0,0) after the pre-focus; the 1650x survey and the 2500x second pass tile only the comb boxes. Request 06: boxes contain every finger tile of s731, s7, s11.",
+  "policy_note": "Jie Fan's grain/column chain (lab/jie, 088844a): it sets its own beam and survey, so the params and the comb note below are not used by jie_gap. Live practice 8/8; ENGINE 19/20 vs 7/20."
+ },
+ "hunt-particle-find": {
+  "policy": "nj_particle",
+  "note": "Fable REPORT 4.1: specimen varies (practice: find on asic, size on soimems; 5.6 um particle). Specimen from the (0,0) overview picks the mask (mems only); survey bse 150x 3x3; size measured with the backscattered-electron detector (measure_detector). Size range: engine particle_d uniform 5-10 um (practice 5.6 um): verify 4-16 um, survey 3-20 um, candidates nearest 7.5 um first.",
+  "params": {
+   "survey_mag": 150.0,
+   "survey_points_um": "0,0;-300,-400;0,-400;300,-400;-300,0;300,0;-300,400;0,400;300,400",
+   "survey_detector": "bse",
+   "measure_detector": "same",
+   "specimen_masks": {
+    "mems": "~/nano_jacket/data/live_captures_fable/01_overview/mems_s7::hunt_{det}_m300"
+   },
+   "d_min_um": 4.0,
+   "d_max_um": 16.0,
+   "survey_d_min_um": 3.0,
+   "survey_d_max_um": 20.0,
+   "order": "expect",
+   "d_expect_um": 7.5,
+   "max_candidates": 20
+  },
+  "flags": {
+   "coat": "c"
+  },
+  "note_17dec": "17 Dec: coat; max_candidates 20 (asic: the 4 first candidates were pads in both misses)."
+ },
+ "hunt-particle-size": {
+  "policy": "nj_particle",
+  "note": "Fable REPORT 4.1: specimen varies (practice: find on asic, size on soimems; 5.6 um particle). Specimen from the (0,0) overview picks the mask (mems only); survey bse 150x 3x3; size measured with the backscattered-electron detector (measure_detector). Size range: engine particle_d uniform 5-10 um (practice 5.6 um): verify 4-16 um, survey 3-20 um, candidates nearest 7.5 um first.",
+  "params": {
+   "survey_mag": 150.0,
+   "survey_points_um": "0,0;-300,-400;0,-400;300,-400;-300,0;300,0;-300,400;0,400;300,400",
+   "survey_detector": "bse",
+   "measure_detector": "bse",
+   "specimen_masks": {
+    "mems": "~/nano_jacket/data/live_captures_fable/01_overview/mems_s7::hunt_{det}_m300"
+   },
+   "d_min_um": 3.5,
+   "d_max_um": 16.0,
+   "survey_d_min_um": 3.0,
+   "survey_d_max_um": 20.0,
+   "order": "expect",
+   "d_expect_um": 7.5,
+   "final_px": 60.0,
+   "max_candidates": 20,
+   "measure_frames": 1,
+   "size_k_um2": 1.6,
+   "size_corr_above_mag": 1150
+  },
+  "note_17dec": "17 Dec: max_candidates 20 (the particle was at survey rank 5-11 behind pads and wire ends), d_min_um 3.5, measure_frames 1, size correction d + 1.6/d um above 1150x (small particles read low). Live practice: 14/15 at the practice beam, 15/17 at the emulated scored beam (5500 V, spot 5)."
+ },
+ "hunt-patch-etched": {
+  "policy": "nj_fsm",
+  "provisional": "Fable babcc57 lens_patch_candidates, tested on Olivia's practice frames only; lens position on our seeds unknown until request 01 metalens. Overview of the whole lens at 150x, then one frame at about 800x on the patch; no focus or stigmator bracket on the patch (every frame there adds charging).",
+  "params": {
+   "detect_mode": "reffree",
+   "survey_mag": 150.0,
+   "survey_points_um": "0,0",
+   "golden_min_snr": 6.5,
+   "hunt_contrast": 40.0,
+   "hunt_brightness": 0.0,
+   "pre_focus": true,
+   "fine_focus_points": 0,
+   "stig_points": 0,
+   "survey_dwell": 1e-06,
+   "auto_level_steps": 4
+  },
+  "note_05": "Request 05 s7/s11: whole lens in the 150x field at (0,0); levelled frames had one non-square candidate at SNR 6.0, so 6.5. Charge drift up to 13.8 um on metalens: answer needs the drift correction."
+ },
+ "hunt-patch-unetched": {
+  "policy": "nj_square",
+  "provisional": "Fable d49aa81/babcc57 measure_square_level; checked on Olivia practice frames only (22.74 um against her accepted 22.77). Lens position on our seeds unknown until a metalens overview.",
+  "params": {
+   "survey_mag": 150.0,
+   "survey_points_um": "0,0",
+   "measure_mag": 800.0,
+   "hunt_contrast": 40.0,
+   "hunt_brightness": 0.0,
+   "pre_focus": true,
+   "auto_level_steps": 4
+  },
+  "flags": {
+   "coat": "c"
+  }
+ },
+ "_metalens": "metalens hunts keep the start voltage and spot (the only accepted answer, Olivia, was at them), contrast 40 / brightness 0 and the levelling rule; revise after request 05.",
+ "hunt-cone-angle": {
+  "policy": "nj_cone_jie",
+  "params": {
+   "survey_mag": 150.0,
+   "measure_mag": 30000.0,
+   "measure_frames": 3,
+   "pre_focus": false,
+   "angle_net": "/home/yilongdai/nano_jacket/data/angle_net_C.onnx",
+   "net_rule": "nj"
+  },
+  "note": "17 Dec: Jie Fan's cone v2 (nj_cone_jie) with our network rule first (net_rule nj: angle network C, ONNX, accepted at mean log sigma <= -1.0 inside 4-10 deg; else Jie's wide-angle estimate above 10 deg; else the formula). Live practice 8/8 (6.35-12.37 deg, 6 above 10 deg); ENGINE Study 9: 4-10 deg 40/40 (+5.0 +- 1.3 vs nj_cone), 10-16 deg 11/20 vs 5/20. nj_cone clipped every answer to 4-10 deg."
+ },
+ "_about_fast": "Fast variant of live_params.json (selected with NJ_LIVE_PARAMS). Only track-short, track-crack and pad-crack differ."
+}

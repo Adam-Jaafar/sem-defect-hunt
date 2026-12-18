@@ -31,6 +31,9 @@ TASKS = {'track-crack': 'asic', 'track-short': 'asic', 'gap-particle': 'soimems'
 OFFS = np.array((0, -90, 90, -60, 60, -30, 30), float)
 MORE = np.array((-130, 130, -170, 170), float)                   # when the sharpness is still rising at both ends (track-short needed 0.9)
 MOST = 1.3
+NARROW_OFFS = np.array((0, -60, 60, -30, 30), float)            # speed variant (narrow=True): no +-90
+NARROW_MORE = np.array((-90, 90), float)
+NARROW_FINE = np.array((0, 1.5, -1.5, 0), float)                 # speed variant: 4 pictures per fine scan, not 6
 
 
 class Plain:
@@ -183,16 +186,16 @@ def fit(RA, RB, dA, dB):
     return (*map(float, r.x), float(np.sqrt(2 * r.cost / len(r.fun))))
 
 
-def align(session, task, actions=0, out=None):
+def align(session, task, actions=0, out=None, fine_rounds=4, narrow=False):
     """One try at the known place of the chip. When that fails, a second one at the best place of an overview."""
-    info = align_once(session, task, actions, out)
+    info = align_once(session, task, actions, out, fine_rounds=fine_rounds, narrow=narrow)
     if not info['ok'] and info['centre']['ok'] and 'place' not in info and info['actions'] < 45:
-        again = align_once(session, task, actions + info['actions'], out, info)
+        again = align_once(session, task, actions + info['actions'], out, info, fine_rounds=fine_rounds, narrow=narrow)
         info = dict(again, actions=info['actions'] + again['actions'], gun=info['gun'], before={k: v for k, v in info.items() if k != 'gun'})
     return info
 
 
-def align_once(session, task, actions=0, out=None, before=None):
+def align_once(session, task, actions=0, out=None, before=None, fine_rounds=4, narrow=False):
     """Returns dict(ok, stigX, stigY, f0, focus, rms, ...). The session is left level, at its start beam settings, with gun, aperture and
     stigmator centre aligned. When ok, the stigmators and the focus found are set; when not, or after an error, the start values are. `sure`: both stigmators
     also settled in the fine series."""
@@ -254,10 +257,11 @@ def align_once(session, task, actions=0, out=None, before=None):
 
     def wide(first, two):
         """The series, and more focus values when one of a pair is sharpest at an end."""
-        E, o = series(OFFS, first), OFFS
+        offs, more = (NARROW_OFFS, NARROW_MORE) if narrow else (OFFS, MORE)
+        E, o = series(offs, first), offs
         i = o[E[:, two].argmax(0)]
-        if abs(i).max() == 90:
-            E, o = np.r_[E, series(MORE, {})], np.r_[OFFS, MORE]
+        if abs(i).max() == abs(offs).max():
+            E, o = np.r_[E, series(more, {})], np.r_[offs, more]
         return E, o
 
     try:
@@ -275,10 +279,12 @@ def align_once(session, task, actions=0, out=None, before=None):
             if ok:                                               # once more, finer, with the correction applied
                 info['second'] = []
                 step = F.get('step', 25.)
-                o = step * np.array((0, 2, -2, 1, -1, 0), float)     # the middle first and last: charging changes the contrast meanwhile
+                o = step * (NARROW_FINE if narrow else np.array((0, 2, -2, 1, -1, 0), float))     # the middle first and last: charging changes the contrast meanwhile
                 near = F.get('close')
                 near = dict(mag=near['mag'], stageX=near['xy'][0] * 1e-6, stageY=near['xy'][1] * 1e-6) if near else {}
-                rounds = [[0, 1], [2, 3]] * 2
+                rounds = ([[0, 1], [2, 3]] * 2)[:max(0, int(fine_rounds))]      # speed variant: fewer fine scans (default 4)
+                info['fine_rounds'] = len(rounds)
+                info['narrow'] = bool(narrow)
                 f0_first = float(f0)
                 done, last = set(), {}                           # the axes whose last change was small; the last change [um]
                 for group in rounds:

@@ -93,10 +93,19 @@ def run(gun: Any, task: Any, rng: Any, params: dict) -> None:
     session = beam.Steady(th, note=lambda m: print(m, flush=True))
     sess.phase = "jie_column"
     col: dict[str, Any] = {"ok": False}
-    try:
-        col = column.align(session, "gap-particle", out=out)
-    except Exception as exc:  # noqa: BLE001  (as in his runner: the solver still plays with the start column)
-        col = {"ok": False, "why": f"{type(exc).__name__}: {exc}"[:300]}
+    if params.get("skip_column"):              # speed variant: the solver plays with the start column (practice first)
+        col = {"ok": False, "why": "skipped (skip_column)"}
+        try:                                   # the start gun is dark (4-6 % on the scored starts): fix only that
+            gun.align_gun()
+            col["gun"] = getattr(gun, "gun_log", None)
+        except Exception as exc:  # noqa: BLE001
+            col["gun_error"] = f"{type(exc).__name__}: {exc}"[:200]
+    else:
+        try:
+            col = column.align(session, "gap-particle", out=out, fine_rounds=int(params.get("col_fine_rounds", 4)),
+                                 narrow=bool(params.get("col_narrow")))
+        except Exception as exc:  # noqa: BLE001  (as in his runner: the solver still plays with the start column)
+            col = {"ok": False, "why": f"{type(exc).__name__}: {exc}"[:300]}
     (out / "column.json").write_text(json.dumps(col, indent=1, default=str))
     print("  jie column:", {k: v for k, v in col.items() if k in ("ok", "sure", "spec", "rms", "why", "actions")}, flush=True)
     if col.get("ok"):
